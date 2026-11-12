@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'DIVIGEMS.com — GEMS · JEWELS · DIVINE')</title>
+    <title>@yield('title', 'DIVINGEMS.com — GEMS · JEWELS · DIVINE')</title>
     <meta name="description" content="@yield('meta_description', 'Meaningful gemstone jewellery inspired by zodiac wisdom, sacred symbols and timeless craft.')">
-    <link rel="stylesheet" href="{{ asset('css/divigems.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/divingems.css') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 <body>
@@ -25,7 +25,7 @@
                     <polygon points="50,38 60,50 50,62 40,50" fill="currentColor" opacity="0.6"/>
                 </svg>
                 <div class="brand-text">
-                    <span class="brand-title">DIVIGEMS<span>.com</span></span>
+                    <span class="brand-title">DIVINGEMS<span>.com</span></span>
                     <span class="brand-tagline">GEMS · JEWELS · DIVINE</span>
                 </div>
             </a>
@@ -136,7 +136,7 @@
                             <path d="M20.3 20.3 L31.6 31.6 M68.4 68.4 L79.7 79.7 M20.3 79.7 L31.6 68.4 M68.4 31.6 L79.7 20.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
                         </svg>
                         <div class="brand-text">
-                            <span class="brand-title">DIVIGEMS<span>.com</span></span>
+                            <span class="brand-title">DIVINGEMS<span>.com</span></span>
                             <span class="brand-tagline">GEMS · JEWELS · DIVINE</span>
                         </div>
                     </a>
@@ -162,7 +162,7 @@
                     <h4 class="footer-col-title">About</h4>
                     <ul class="footer-links">
                         <li><a href="{{ route('journal.index') }}" class="footer-link">Our Story</a></li>
-                        <li><a href="{{ route('journal.index') }}" class="footer-link">The DIVIGEMS Journal</a></li>
+                        <li><a href="{{ route('journal.index') }}" class="footer-link">The DIVINGEMS Journal</a></li>
                         <li><a href="{{ route('home') }}#community" class="footer-link">Community</a></li>
                         <li><a href="{{ route('order.track') }}" class="footer-link">Track Your Order</a></li>
                     </ul>
@@ -182,7 +182,7 @@
                 <!-- Stay Connected Newsletter -->
                 <div class="footer-newsletter-box">
                     <h4 class="footer-col-title">Stay Connected</h4>
-                    <p class="footer-newsletter-text">Get collection updates, new arrivals and mindful stories from DIVIGEMS.</p>
+                    <p class="footer-newsletter-text">Get collection updates, new arrivals and mindful stories from DIVINGEMS.</p>
                     <form action="{{ route('newsletter.subscribe') }}" method="POST" class="newsletter-form">
                         @csrf
                         <input type="email" name="email" class="newsletter-input" placeholder="Enter your email address" required>
@@ -194,13 +194,13 @@
                         </button>
                     </form>
                     <div class="footer-social-icons">
-                        <a href="https://instagram.com/divigems" target="_blank" class="footer-social-link" title="Instagram">
+                        <a href="https://instagram.com/divingems" target="_blank" class="footer-social-link" title="Instagram">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                         </a>
-                        <a href="https://youtube.com/@divigems" target="_blank" class="footer-social-link" title="YouTube">
+                        <a href="https://youtube.com/@divingems" target="_blank" class="footer-social-link" title="YouTube">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="currentColor"></polygon></svg>
                         </a>
-                        <a href="https://facebook.com/divigems" target="_blank" class="footer-social-link" title="Facebook">
+                        <a href="https://facebook.com/divingems" target="_blank" class="footer-social-link" title="Facebook">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
                         </a>
                     </div>
@@ -209,7 +209,7 @@
 
             <!-- Footer Bottom -->
             <div class="footer-bottom">
-                <div>© {{ date('Y') }} DIVIGEMS.com. All Rights Reserved.</div>
+                <div>© {{ date('Y') }} DIVINGEMS.com. All Rights Reserved.</div>
                 <div class="footer-legal-links">
                     <a href="#">Privacy Policy</a>
                     <a href="#">Terms of Service</a>
@@ -223,7 +223,7 @@
     <div class="modal-backdrop" id="searchModal">
         <div class="modal-window" style="max-width: 600px;">
             <button type="button" class="modal-close-btn" id="closeSearchBtn">&times;</button>
-            <h3 class="modal-title">Search DIVIGEMS</h3>
+            <h3 class="modal-title">Search DIVINGEMS</h3>
             <p style="font-size: 0.88rem; color: #666; margin-bottom: 20px;">Find natural gemstones, zodiac bracelets, gold & silver, and sacred essentials.</p>
             <form action="{{ route('collections') }}" method="GET">
                 <div class="form-group">

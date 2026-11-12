@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Manage Articles & Guides — DIVIGEMS Admin')
+@section('title', 'Manage Articles & Guides — DIVINGEMS Admin')
 @section('breadcrumb', 'Content / Blog & Articles')
 
 @section('content')

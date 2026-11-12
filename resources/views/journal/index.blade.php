@@ -1,6 +1,6 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
-@section('title', 'The DIVIGEMS Journal — Stories with Meaning')
+@section('title', 'The DIVINGEMS Journal — Stories with Meaning')
 @section('meta_description', 'A thoughtful space for gemstones, tradition and everyday beauty.')
 
 @section('content')
@@ -8,7 +8,7 @@
     <!-- Journal Hero Header (03-blog-articles.png) -->
     <section class="container-wide journal-hero-header">
         <div class="journal-eyebrow">Stories with Meaning</div>
-        <h1 class="journal-main-title">The DIVIGEMS Journal</h1>
+        <h1 class="journal-main-title">The DIVINGEMS Journal</h1>
         <p class="journal-main-sub">A thoughtful space for gemstones, tradition and everyday beauty.</p>
 
         <!-- Filter Pills & Search Bar -->
@@ -96,11 +96,11 @@
         </div>
     </section>
 
-    <!-- Notes from DIVIGEMS Newsletter Banner (03-blog-articles.png) -->
+    <!-- Notes from DIVINGEMS Newsletter Banner (03-blog-articles.png) -->
     <div style="background-color: #F8F3EA; border-top: 1px solid var(--border-card); border-bottom: 1px solid var(--border-card); padding: 36px 0;">
         <div class="container-wide" style="display: flex; align-items: center; justify-content: space-between; gap: 40px;">
             <div style="max-width: 480px;">
-                <h3 style="font-family: var(--font-serif); font-size: 1.8rem; margin-bottom: 4px;">Notes from DIVIGEMS</h3>
+                <h3 style="font-family: var(--font-serif); font-size: 1.8rem; margin-bottom: 4px;">Notes from DIVINGEMS</h3>
                 <p style="font-size: 0.9rem; color: #555;">Fresh stories, simple guides and inspiration from the world of gemstones and jewellery.</p>
             </div>
             <form action="{{ route('newsletter.subscribe') }}" method="POST" style="display: flex; min-width: 400px;">

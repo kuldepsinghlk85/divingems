@@ -1,6 +1,6 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
-@section('title', 'DIVIGEMS.com — GEMS · JEWELS · DIVINE')
+@section('title', 'DIVINGEMS.com — GEMS · JEWELS · DIVINE')
 
 @section('content')
 
@@ -129,11 +129,11 @@
         </div>
     </section>
 
-    <!-- 5. The DIVIGEMS Journal (01-homepage.png) -->
+    <!-- 5. The DIVINGEMS Journal (01-homepage.png) -->
     <section class="journal-section">
         <div class="container-wide">
             <div class="section-heading-wrap">
-                <h2 class="section-heading-title">The DIVIGEMS Journal</h2>
+                <h2 class="section-heading-title">The DIVINGEMS Journal</h2>
                 <p class="section-heading-subtitle">Insights, stories and simple guides on gemstones, zodiac wisdom and mindful living.</p>
             </div>
 
@@ -158,12 +158,12 @@
         <div class="container-wide">
             <div class="section-heading-wrap">
                 <h2 class="section-heading-title">Join Our Community</h2>
-                <p class="section-heading-subtitle">Be part of the DIVIGEMS family for inspiration, updates and new collections.</p>
+                <p class="section-heading-subtitle">Be part of the DIVINGEMS family for inspiration, updates and new collections.</p>
             </div>
 
             <div class="community-cards-grid">
                 <!-- Instagram Card -->
-                <a href="https://instagram.com/divigems" target="_blank" class="community-card-horizontal">
+                <a href="https://instagram.com/divingems" target="_blank" class="community-card-horizontal">
                     <div class="community-icon">
                         <!-- Instagram color gradient camera icon -->
                         <svg width="40" height="40" viewBox="0 0 48 48">
@@ -188,7 +188,7 @@
                 </a>
 
                 <!-- YouTube Card -->
-                <a href="https://youtube.com/@divigems" target="_blank" class="community-card-horizontal">
+                <a href="https://youtube.com/@divingems" target="_blank" class="community-card-horizontal">
                     <div class="community-icon">
                         <svg width="40" height="40" viewBox="0 0 48 48">
                             <rect width="48" height="48" rx="10" fill="#FF0000" />
@@ -202,7 +202,7 @@
                 </a>
 
                 <!-- Facebook Card -->
-                <a href="https://facebook.com/divigems" target="_blank" class="community-card-horizontal">
+                <a href="https://facebook.com/divingems" target="_blank" class="community-card-horizontal">
                     <div class="community-icon">
                         <svg width="40" height="40" viewBox="0 0 48 48">
                             <circle cx="24" cy="24" r="22" fill="#1877F2" />

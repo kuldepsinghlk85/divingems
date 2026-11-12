@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Smart CSV Import — DIVIGEMS Admin')
+@section('title', 'Smart CSV Import — DIVINGEMS Admin')
 @section('breadcrumb', 'Catalogue / Smart Import')
 
 @section('content')

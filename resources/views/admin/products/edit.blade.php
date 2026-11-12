@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Edit ' . $product->name . ' — DIVIGEMS Admin')
+@section('title', 'Edit ' . $product->name . ' — DIVINGEMS Admin')
 @section('breadcrumb', 'Catalogue / Edit Product')
 
 @section('content')

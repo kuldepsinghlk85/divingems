@@ -28,10 +28,10 @@ class NewsletterController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Thank you for subscribing to DIVIGEMS stories and updates.',
+                'message' => 'Thank you for subscribing to DIVINGEMS stories and updates.',
             ]);
         }
 
-        return back()->with('success', 'Thank you for subscribing to DIVIGEMS stories and updates.');
+        return back()->with('success', 'Thank you for subscribing to DIVINGEMS stories and updates.');
     }
 }

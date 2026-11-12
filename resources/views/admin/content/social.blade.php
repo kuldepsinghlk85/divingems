@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Social Media Hub — DIVIGEMS Admin')
+@section('title', 'Social Media Hub — DIVINGEMS Admin')
 @section('breadcrumb', 'Content / Social Media Hub')
 
 @section('content')
@@ -22,7 +22,7 @@
     @endif
 
     <div style="background: #FFF9ED; border-left: 3px solid #A67C37; padding: 14px 18px; margin-bottom: 25px; font-size: 0.88rem; color: #694C12;">
-        <strong>Strict Brand Policy:</strong> Only official URLs are displayed. If an official account is not configured or left blank, the button will cleanly indicate unconfigured or link to official DIVIGEMS channels without claiming fake follower counts or simulated live feeds.
+        <strong>Strict Brand Policy:</strong> Only official URLs are displayed. If an official account is not configured or left blank, the button will cleanly indicate unconfigured or link to official DIVINGEMS channels without claiming fake follower counts or simulated live feeds.
     </div>
 
     <form action="{{ route('admin.social.update') }}" method="POST">
@@ -61,7 +61,7 @@
 
                             <div class="admin-form-group">
                                 <label class="admin-label">Target URL (Official Profile)</label>
-                                <input type="url" name="links[{{ $index }}][url]" value="{{ old('links.'.$index.'.url', $link->url) }}" class="admin-input" placeholder="https://instagram.com/divigems">
+                                <input type="url" name="links[{{ $index }}][url]" value="{{ old('links.'.$index.'.url', $link->url) }}" class="admin-input" placeholder="https://instagram.com/divingems">
                             </div>
 
                             <div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #f0ede6;">

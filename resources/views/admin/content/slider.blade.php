@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Homepage Slider & Showcase — DIVIGEMS Admin')
+@section('title', 'Homepage Slider & Showcase — DIVINGEMS Admin')
 @section('breadcrumb', 'Content / Homepage Slider')
 
 @section('content')

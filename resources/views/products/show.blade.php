@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $product->name . ' — DIVIGEMS.com')
+@section('title', $product->name . ' — DIVINGEMS.com')
 @section('meta_description', $product->short_description)
 
 @section('content')
@@ -194,7 +194,7 @@
             <div style="background-color: #F8F3EA; border: 1px solid #DFD5C4; padding: 24px; border-radius: 4px;">
                 <h4 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 14px;">Material & Gemstone Specifications</h4>
                 <p style="font-size: 0.92rem; color: #555; margin-bottom: 20px;">
-                    Each piece at DIVIGEMS is inspected for structural integrity, mineral purity, and metaphysical alignment.
+                    Each piece at DIVINGEMS is inspected for structural integrity, mineral purity, and metaphysical alignment.
                 </p>
                 <table class="specifications-table">
                     <tbody>
@@ -313,7 +313,7 @@
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                     <polyline points="22,6 12,13 2,6"></polyline>
                 </svg>
-                <span>Stay connected with DIVIGEMS.com</span>
+                <span>Stay connected with DIVINGEMS.com</span>
             </div>
             <div class="newsletter-strip-desc">
                 Get updates on new collections, featured pieces and inspiring stories from our world of gems and jewellery.

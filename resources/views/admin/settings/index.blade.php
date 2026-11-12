@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Store Settings — DIVIGEMS Admin')
+@section('title', 'Store Settings — DIVINGEMS Admin')
 @section('breadcrumb', 'Business / Settings')
 
 @section('content')
@@ -27,7 +27,7 @@
 
                 <div class="admin-form-group">
                     <label class="admin-label">Store Legal Name</label>
-                    <input type="text" name="store_name" value="{{ $settings['store_name'] ?? 'DIVIGEMS Luxury Jewels' }}" class="admin-input">
+                    <input type="text" name="store_name" value="{{ $settings['store_name'] ?? 'DIVINGEMS Luxury Jewels' }}" class="admin-input">
                 </div>
 
                 <div class="admin-form-group">
@@ -37,7 +37,7 @@
 
                 <div class="admin-form-group">
                     <label class="admin-label">Official Concierge Email</label>
-                    <input type="email" name="contact_email" value="{{ $settings['contact_email'] ?? 'care@divigems.com' }}" class="admin-input">
+                    <input type="email" name="contact_email" value="{{ $settings['contact_email'] ?? 'care@divingems.com' }}" class="admin-input">
                 </div>
 
                 <div class="admin-form-group">
@@ -47,7 +47,7 @@
 
                 <div class="admin-form-group">
                     <label class="admin-label">Registered Atelier Address</label>
-                    <textarea name="store_address" class="admin-textarea" rows="3">{{ $settings['store_address'] ?? 'DIVIGEMS Haute Horlogerie & Fine Jewels, 108 Sacred Heritage Boulevard, Jaipur, Rajasthan 302001, India' }}</textarea>
+                    <textarea name="store_address" class="admin-textarea" rows="3">{{ $settings['store_address'] ?? 'DIVINGEMS Haute Horlogerie & Fine Jewels, 108 Sacred Heritage Boulevard, Jaipur, Rajasthan 302001, India' }}</textarea>
                 </div>
             </div>
 
@@ -99,7 +99,7 @@
                         </div>
                         <div class="admin-form-group">
                             <label class="admin-label">Sandbox Key ID</label>
-                            <input type="text" name="razorpay_key" value="{{ $settings['razorpay_key'] ?? 'rzp_test_divigems_demo_key' }}" class="admin-input">
+                            <input type="text" name="razorpay_key" value="{{ $settings['razorpay_key'] ?? 'rzp_test_divingems_demo_key' }}" class="admin-input">
                         </div>
                     </div>
 
@@ -107,7 +107,7 @@
                         <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; margin-bottom: 10px; color: #A67C37;">Cash on Delivery (COD) / Direct Atelier Wire</h4>
                         <div class="admin-form-group">
                             <label class="admin-label">Bank Wire / Atelier Transfer Details</label>
-                            <textarea name="bank_wire_instructions" class="admin-textarea" rows="3">{{ $settings['bank_wire_instructions'] ?? 'HDFC Bank, Account: 50200012345678, IFSC: HDFC0001234, Beneficiary: DIVIGEMS HAUTE JEWELS' }}</textarea>
+                            <textarea name="bank_wire_instructions" class="admin-textarea" rows="3">{{ $settings['bank_wire_instructions'] ?? 'HDFC Bank, Account: 50200012345678, IFSC: HDFC0001234, Beneficiary: DIVINGEMS HAUTE JEWELS' }}</textarea>
                         </div>
                     </div>
                 </div>

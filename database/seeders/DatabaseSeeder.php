@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Admin User
         $admin = User::firstOrCreate(
-            ['email' => 'admin@divigems.com'],
+            ['email' => 'admin@divingems.com'],
             [
                 'name' => 'Store Admin',
                 'password' => Hash::make('AdminPassword123!'),
@@ -216,7 +216,7 @@ class DatabaseSeeder extends Seeder
             'is_featured' => true,
             'is_active' => true,
             'care_guide' => 'Silver naturally develops a patina. Clean with a silver polishing cloth to restore brilliant shine.',
-            'delivery_returns' => 'Delivered in a velvet-lined DIVIGEMS presentation box with silver authenticity certificate.',
+            'delivery_returns' => 'Delivered in a velvet-lined DIVINGEMS presentation box with silver authenticity certificate.',
         ]);
         $omPendant->categories()->attach($categories['gold-silver']->id);
         ProductImage::create(['product_id' => $omPendant->id, 'image_path' => 'images/products/om-pendant-card.png', 'alt_text' => 'Om Pendant Sterling Silver', 'is_primary' => true, 'display_order' => 1]);
@@ -710,7 +710,7 @@ class DatabaseSeeder extends Seeder
             'category_id' => $editorialCats['Traditions']->id,
             'title' => 'A closer look at the details',
             'slug' => 'a-closer-look-at-the-details',
-            'subtitle' => 'A behind-the-scenes look at the materials, craftsmanship and thoughtful touches that go into a DIVIGEMS bracelet.',
+            'subtitle' => 'A behind-the-scenes look at the materials, craftsmanship and thoughtful touches that go into a DIVINGEMS bracelet.',
             'type_badge' => 'JOURNAL',
             'read_time' => '6 min read',
             'featured_image' => 'images/blog/article-closer-look-details.png',
@@ -725,7 +725,7 @@ class DatabaseSeeder extends Seeder
             'title' => 'Daily inspiration',
             'description' => 'Discover new looks, meaningful pairings, and ideas for everyday wear.',
             'button_text' => 'CONNECT ON INSTAGRAM',
-            'url' => 'https://instagram.com/divigems',
+            'url' => 'https://instagram.com/divingems',
             'image' => 'images/social/social-instagram.png',
             'display_order' => 1,
             'is_active' => true,
@@ -736,7 +736,7 @@ class DatabaseSeeder extends Seeder
             'title' => 'Stories in motion',
             'description' => 'Watch closer looks, styling ideas, and the stories behind our pieces.',
             'button_text' => 'CONNECT ON YOUTUBE',
-            'url' => 'https://youtube.com/@divigems',
+            'url' => 'https://youtube.com/@divingems',
             'image' => 'images/social/social-youtube.png',
             'display_order' => 2,
             'is_active' => true,
@@ -747,7 +747,7 @@ class DatabaseSeeder extends Seeder
             'title' => 'A shared love for meaning',
             'description' => 'Be part of a like-minded community that values jewellery with purpose.',
             'button_text' => 'CONNECT ON FACEBOOK',
-            'url' => 'https://facebook.com/divigems',
+            'url' => 'https://facebook.com/divingems',
             'image' => 'images/social/social-facebook.png',
             'display_order' => 3,
             'is_active' => true,
@@ -934,9 +934,9 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 11. Store Settings (matches "Store setup" card in 06-admin-dashboard.png!)
-        StoreSetting::set('store_name', 'DIVIGEMS.com', 'general');
+        StoreSetting::set('store_name', 'DIVINGEMS.com', 'general');
         StoreSetting::set('tagline', 'GEMS · JEWELS · DIVINE', 'general');
-        StoreSetting::set('contact_email', 'care@divigems.com', 'contact');
+        StoreSetting::set('contact_email', 'care@divingems.com', 'contact');
         StoreSetting::set('contact_phone', '+91 98765 43210', 'contact');
         StoreSetting::set('contact_address', '108 Sacred Enclave, Gemstone Boulevard, Jaipur, Rajasthan, India', 'contact');
         StoreSetting::set('product_details_configured', '1', 'setup');
@@ -950,7 +950,7 @@ class DatabaseSeeder extends Seeder
         MessageTemplate::create([
             'template_key' => 'order_confirmation',
             'name' => 'Order Confirmation Email',
-            'subject' => 'Thank you for your order with DIVIGEMS - #{order_number}',
+            'subject' => 'Thank you for your order with DIVINGEMS - #{order_number}',
             'body' => 'Dear {customer_name}, your sacred jewellery order #{order_number} for {total} has been received and is being prepared with reverence.',
             'type' => 'email',
             'is_active' => true,

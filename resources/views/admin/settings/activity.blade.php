@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Activity Audit Log — DIVIGEMS Admin')
+@section('title', 'Activity Audit Log — DIVINGEMS Admin')
 @section('breadcrumb', 'Business / Activity Log')
 
 @section('content')

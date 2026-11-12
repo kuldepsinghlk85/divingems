@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'DIVIGEMS Admin Portal')</title>
+    <title>@yield('title', 'DIVINGEMS Admin Portal')</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
@@ -20,7 +20,7 @@
                     <path d="M20.3 20.3 L31.6 31.6 M68.4 68.4 L79.7 79.7 M20.3 79.7 L31.6 68.4 M68.4 31.6 L79.7 20.3" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round" />
                     <polygon points="50,38 60,50 50,62 40,50" fill="#D4AF37" opacity="0.6"/>
                 </svg>
-                <span class="sidebar-brand-name">DIVIGEMS<sup style="font-size: 0.6em;">®</sup></span>
+                <span class="sidebar-brand-name">DIVINGEMS<sup style="font-size: 0.6em;">®</sup></span>
                 <span class="sidebar-brand-sub">ADMIN PANEL</span>
             </a>
         </div>

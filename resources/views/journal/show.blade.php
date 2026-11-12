@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $article->title . ' — The DIVIGEMS Journal')
+@section('title', $article->title . ' — The DIVINGEMS Journal')
 @section('meta_description', $article->subtitle)
 
 @section('content')
@@ -75,7 +75,7 @@
                     <div class="dark-community-eyebrow">COMMUNITY</div>
                     <h2 class="dark-community-title">Stay close to what inspires you.</h2>
                     <p class="dark-community-sub">
-                        Join our community on social media for jewellery inspiration, deeper stories, and a closer look at the world of DIVIGEMS.
+                        Join our community on social media for jewellery inspiration, deeper stories, and a closer look at the world of DIVINGEMS.
                     </p>
                 </div>
 
@@ -88,7 +88,7 @@
                             <p class="dark-social-card-desc">
                                 Discover new looks, meaningful pairings, and ideas for everyday wear.
                             </p>
-                            <a href="https://instagram.com/divigems" target="_blank" class="btn-social-gold">
+                            <a href="https://instagram.com/divingems" target="_blank" class="btn-social-gold">
                                 CONNECT ON INSTAGRAM →
                             </a>
                         </div>
@@ -102,7 +102,7 @@
                             <p class="dark-social-card-desc">
                                 Watch closer looks, styling ideas, and the stories behind our pieces.
                             </p>
-                            <a href="https://youtube.com/@divigems" target="_blank" class="btn-social-gold">
+                            <a href="https://youtube.com/@divingems" target="_blank" class="btn-social-gold">
                                 CONNECT ON YOUTUBE →
                             </a>
                         </div>
@@ -116,7 +116,7 @@
                             <p class="dark-social-card-desc">
                                 Be part of a like-minded community that values jewellery with purpose.
                             </p>
-                            <a href="https://facebook.com/divigems" target="_blank" class="btn-social-gold">
+                            <a href="https://facebook.com/divingems" target="_blank" class="btn-social-gold">
                                 CONNECT ON FACEBOOK →
                             </a>
                         </div>

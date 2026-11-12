@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login — DIVIGEMS</title>
+    <title>Admin Login — DIVINGEMS</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     <style>
         body.login-body {
@@ -37,7 +37,7 @@
                 <path d="M20.3 20.3 L31.6 31.6 M68.4 68.4 L79.7 79.7 M20.3 79.7 L31.6 68.4 M68.4 31.6 L79.7 20.3" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round" />
                 <polygon points="50,38 60,50 50,62 40,50" fill="#D4AF37" opacity="0.6"/>
             </svg>
-            <div style="font-family: 'Cinzel', serif; font-size: 1.4rem; letter-spacing: 0.1em; color: #FFFFFF; font-weight: 600;">DIVIGEMS</div>
+            <div style="font-family: 'Cinzel', serif; font-size: 1.4rem; letter-spacing: 0.1em; color: #FFFFFF; font-weight: 600;">DIVINGEMS</div>
             <div style="font-size: 0.7rem; letter-spacing: 0.25em; color: #9C8255; text-transform: uppercase;">ADMIN PORTAL</div>
         </div>
 
@@ -56,7 +56,7 @@
             @csrf
             <div class="admin-form-group">
                 <label class="admin-label" style="color: #CBC4B5;">Email Address</label>
-                <input type="email" name="email" value="{{ old('email', 'admin@divigems.com') }}" class="admin-input" style="background-color: #242424; border-color: #383838; color: #FFFFFF;" required autofocus>
+                <input type="email" name="email" value="{{ old('email', 'admin@divingems.com') }}" class="admin-input" style="background-color: #242424; border-color: #383838; color: #FFFFFF;" required autofocus>
             </div>
 
             <div class="admin-form-group">
@@ -77,7 +77,7 @@
         </form>
 
         <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #282828; font-size: 0.78rem; color: #78716C;">
-            Demo Credentials: <code style="color: #D4AF37;">admin@divigems.com</code> / <code style="color: #D4AF37;">AdminPassword123!</code>
+            Demo Credentials: <code style="color: #D4AF37;">admin@divingems.com</code> / <code style="color: #D4AF37;">AdminPassword123!</code>
         </div>
     </div>
 

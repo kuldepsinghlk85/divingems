@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Coupons & Vouchers — DIVIGEMS Admin')
+@section('title', 'Coupons & Vouchers — DIVINGEMS Admin')
 @section('breadcrumb', 'Business / Coupons')
 
 @section('content')

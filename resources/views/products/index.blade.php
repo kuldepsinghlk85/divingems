@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($currentCategory ? $currentCategory->name : 'All Collections') . ' — DIVIGEMS.com')
+@section('title', ($currentCategory ? $currentCategory->name : 'All Collections') . ' — DIVINGEMS.com')
 
 @section('content')
 

@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Order ' . $order->order_number . ' — DIVIGEMS Admin')
+@section('title', 'Order ' . $order->order_number . ' — DIVINGEMS Admin')
 @section('breadcrumb', 'Business / Order Details')
 
 @section('content')

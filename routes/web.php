@@ -29,7 +29,7 @@ Route::get('/collections', [ProductController::class, 'index'])->name('collectio
 Route::get('/collection/{slug}', [ProductController::class, 'index'])->name('collection.show');
 Route::get('/product/{slug}', [ProductController::class, 'show'])->name('products.show');
 
-// The DIVIGEMS Journal
+// The DIVINGEMS Journal
 Route::get('/journal', [JournalController::class, 'index'])->name('journal.index');
 Route::get('/journal/{slug}', [JournalController::class, 'show'])->name('journal.show');
 

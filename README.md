@@ -1,4 +1,4 @@
-# DIVIGEMS.com — Luxury Haute Jewellery & Sacred Gemstones Ecommerce Platform
+# DIVINGEMS.com — Luxury Haute Jewellery & Sacred Gemstones Ecommerce Platform
 
 > **GEMS · JEWELS · DIVINE**  
 > Complete self-hosted PHP & MySQL ecommerce website and administrative portal built to strict visual and functional specifications.
@@ -7,7 +7,7 @@
 
 ## 1. Architectural Overview
 
-DIVIGEMS.com is architected with modern, maintainable **PHP 8.3** and **MySQL 8.0+** using the **Laravel 12** enterprise web framework.
+DIVINGEMS.com is architected with modern, maintainable **PHP 8.3** and **MySQL 8.0+** using the **Laravel 12** enterprise web framework.
 
 ### Technology Stack
 - **Backend**: PHP 8.3+ with `pdo_mysql`, `mysqli`, `gd`, `mbstring`, `openssl`.
@@ -129,7 +129,7 @@ Every page and interaction has been reproduced faithfully from the approved visu
 ## 5. Administrative Access & Credentials
 
 - **Admin Login URL**: [http://localhost:8000/admin/login](http://localhost:8000/admin/login)
-- **Email**: `admin@divigems.com`
+- **Email**: `admin@divingems.com`
 - **Password**: `AdminPassword123!`
 
 ---
@@ -179,4 +179,4 @@ High-resolution Chrome full-page screenshots are preserved in `public/screenshot
 
 ## 8. License
 
-Open-source under the [MIT License](LICENSE). Built for DIVIGEMS.com.
+Open-source under the [MIT License](LICENSE). Built for DIVINGEMS.com.

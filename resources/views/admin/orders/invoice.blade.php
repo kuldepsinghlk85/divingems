@@ -1,8 +1,8 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Tax Invoice — {{ $order->order_number }} — DIVIGEMS</title>
+    <title>Tax Invoice — {{ $order->order_number }} — DIVINGEMS</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     <style>
         body {
@@ -57,12 +57,12 @@
         <div class="invoice-header">
             <div>
                 <div style="font-family: 'Cinzel', serif; font-size: 1.6rem; color: #B6893B; font-weight: 700; letter-spacing: 0.08em;">
-                    DIVIGEMS.com
+                    DIVINGEMS.com
                 </div>
                 <div style="font-size: 0.75rem; letter-spacing: 0.2em; color: #78716C; text-transform: uppercase;">GEMS · JEWELS · DIVINE</div>
                 <div style="font-size: 0.82rem; color: #666; margin-top: 10px; line-height: 1.5;">
                     108 Sacred Enclave, Gemstone Boulevard<br>
-                    Jaipur, Rajasthan, India &bull; care@divigems.com
+                    Jaipur, Rajasthan, India &bull; care@divingems.com
                 </div>
             </div>
 
@@ -144,8 +144,8 @@
         </div>
 
         <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #E8E1D5; text-align: center; font-size: 0.8rem; color: #78716C;">
-            Thank you for patronizing DIVIGEMS. May this consecrated piece bring balance, clarity, and grace.<br>
-            For support or certifications, contact <strong>care@divigems.com</strong>.
+            Thank you for patronizing DIVINGEMS. May this consecrated piece bring balance, clarity, and grace.<br>
+            For support or certifications, contact <strong>care@divingems.com</strong>.
         </div>
 
         <div class="no-print" style="margin-top: 30px; text-align: center;">

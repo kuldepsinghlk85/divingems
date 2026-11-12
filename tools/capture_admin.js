@@ -14,14 +14,21 @@ async function run() {
         '--hide-scrollbars'
     ]);
 
-    // Give Chrome 1 second to start listening
-    await new Promise(r => setTimeout(r, 1200));
+    // Retry fetching version until Chrome starts listening
+    let versionData = null;
+    for (let i = 0; i < 15; i++) {
+        try {
+            await new Promise(r => setTimeout(r, 400));
+            const versionRes = await fetch('http://127.0.0.1:9222/json/version');
+            versionData = await versionRes.json();
+            if (versionData && versionData.webSocketDebuggerUrl) break;
+        } catch (e) {
+            // waiting for Chrome
+        }
+    }
+    const wsUrl = versionData.webSocketDebuggerUrl;
 
     try {
-        const versionRes = await fetch('http://127.0.0.1:9222/json/version');
-        const versionData = await versionRes.json();
-        const wsUrl = versionData.webSocketDebuggerUrl;
-
         const ws = new WebSocket(wsUrl);
         await new Promise((resolve) => ws.onopen = resolve);
 
@@ -71,7 +78,7 @@ async function run() {
         // Fill form and submit
         await tSend('Runtime.evaluate', {
             expression: `
-                document.querySelector('input[name="email"]').value = 'admin@divigems.com';
+                document.querySelector('input[name="email"]').value = 'admin@divingems.com';
                 document.querySelector('input[name="password"]').value = 'AdminPassword123!';
                 document.querySelector('form').submit();
             `

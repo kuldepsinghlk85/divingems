@@ -39,7 +39,7 @@ class CheckoutController extends Controller
         // Payment options - only configured options shown
         $payments = [
             'cod' => ['name' => 'Cash on Delivery (Verified Orders)', 'enabled' => true, 'desc' => 'Pay cash upon delivery of your insured package.'],
-            'bank_transfer' => ['name' => 'Direct Bank Transfer / NEFT / IMPS', 'enabled' => true, 'desc' => 'Transfer directly to DIVIGEMS official merchant account.'],
+            'bank_transfer' => ['name' => 'Direct Bank Transfer / NEFT / IMPS', 'enabled' => true, 'desc' => 'Transfer directly to DIVINGEMS official merchant account.'],
             'razorpay' => ['name' => 'Online Payment (Cards / UPI / NetBanking)', 'enabled' => (bool) StoreSetting::get('payments_configured', 0), 'desc' => 'Instant secure sandbox/gateway payment.'],
         ];
 

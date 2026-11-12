@@ -1,6 +1,6 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
-@section('title', 'Manual Related Pieces Manager — DIVIGEMS Admin')
+@section('title', 'Manual Related Pieces Manager — DIVINGEMS Admin')
 @section('breadcrumb', 'Catalogue / Related Pieces')
 
 @section('content')

@@ -1,6 +1,6 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
-@section('title', 'Order Confirmed — DIVIGEMS.com')
+@section('title', 'Order Confirmed — DIVINGEMS.com')
 
 @section('content')
 
