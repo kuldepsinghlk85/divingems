@@ -1,0 +1,389 @@
+@extends('layouts.app')
+
+@section('title', $product->name . ' — DIVIGEMS.com')
+@section('meta_description', $product->short_description)
+
+@section('content')
+
+    <!-- Breadcrumbs -->
+    <div class="container-wide">
+        <div class="breadcrumbs-bar">
+            <a href="{{ route('home') }}">Home</a>
+            <span>/</span>
+            @if($product->categories->isNotEmpty())
+                <a href="{{ route('collection.show', $product->categories->first()->slug) }}">{{ $product->categories->first()->name }}</a>
+                <span>/</span>
+            @endif
+            <strong>{{ $product->name }}</strong>
+        </div>
+    </div>
+
+    <!-- Product Details Main Layout (02 & 07-Product-Description.png) -->
+    <section class="container-wide">
+        <div class="product-detail-layout">
+            <!-- Left: Gallery -->
+            <div class="product-gallery-wrap">
+                <div class="product-main-image">
+                    <img id="mainProductImg" src="{{ $product->main_image_url }}" alt="{{ $product->name }}">
+                </div>
+                @if($product->images->count() > 1)
+                    <div class="product-thumbs-grid">
+                        @foreach($product->images as $idx => $img)
+                            <div class="product-thumb {{ $idx === 0 ? 'active' : '' }}" onclick="switchMainImage('{{ $img->url }}', this)">
+                                <img src="{{ $img->url }}" alt="{{ $img->alt_text }}">
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <!-- Right: Product Info & Actions -->
+            <div class="product-info-panel">
+                <div class="product-badge-eyebrow">
+                    {{ $product->specifications->where('spec_key', 'Collection')->first()->spec_value ?? 'THE ZODIAC COLLECTION' }}
+                </div>
+                <h1 class="product-headline">{{ $product->name }}</h1>
+                @if($product->subtitle)
+                    <div class="product-sub-italic">{{ $product->subtitle }}</div>
+                @endif
+
+                <!-- Divine Star Divider -->
+                <div class="divine-star-divider">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2l2.4 6.6L21 11l-5.4 4.4L17 22l-5-4-5 4 1.4-6.6L3 11l6.6-2.4z"/>
+                    </svg>
+                </div>
+
+                <!-- Price or Price on request -->
+                <div class="product-price-label">
+                    {{ $product->formatted_price }}
+                </div>
+
+                <!-- Size / Variant Selector -->
+                <div class="variant-selector-group">
+                    <div class="variant-label">Size:</div>
+                    <div class="variant-pills-row" id="sizeSelectorRow">
+                        @php
+                            $sizes = $product->variants->isNotEmpty() 
+                                ? $product->variants 
+                                : collect([
+                                    (object)['id' => null, 'size' => '16 cm'],
+                                    (object)['id' => null, 'size' => '18 cm'],
+                                    (object)['id' => null, 'size' => '20 cm'],
+                                ]);
+                        @endphp
+                        @foreach($sizes as $idx => $v)
+                            <button type="button" 
+                                    class="variant-pill-btn {{ ($v->size === '18 cm' || $idx === 1) ? 'active' : '' }}"
+                                    onclick="selectSize('{{ $v->size }}', '{{ $v->id }}', this)">
+                                {{ $v->size }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Quantity Selector -->
+                <div class="quantity-row">
+                    <span class="variant-label" style="margin-bottom:0;">Quantity:</span>
+                    <div class="quantity-control">
+                        <button type="button" class="quantity-btn" onclick="adjustQty(-1)">−</button>
+                        <input type="text" id="productQuantity" class="quantity-input" value="1" readonly>
+                        <button type="button" class="quantity-btn" onclick="adjustQty(1)">+</button>
+                    </div>
+                </div>
+
+                <!-- Action Button (Enquire vs Add to Bag) -->
+                @if($product->price_type === 'on_request' || empty($product->price))
+                    <!-- Strictly Price on request -> Enquiry modal -->
+                    <button type="button" class="btn-enquire" onclick="handleEnquireClick()">
+                        Enquire About This Piece →
+                    </button>
+                @else
+                    <!-- Priced product -> Shopping Bag Form -->
+                    <form action="{{ route('cart.add') }}" method="POST" id="addToCartForm" style="margin-bottom: 10px;">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        <input type="hidden" name="variant_id" id="selectedVariantId" value="{{ $product->variants->first()->id ?? '' }}">
+                        <input type="hidden" name="size" id="selectedSizeInput" value="18 cm">
+                        <input type="hidden" name="quantity" id="selectedQuantityInput" value="1">
+                        <button type="submit" class="btn-enquire">
+                            Add to Shopping Bag →
+                        </button>
+                    </form>
+                @endif
+
+                <!-- Wishlist Button -->
+                <div style="margin-top: 10px;">
+                    <button type="button" class="btn-wishlist" id="wishlistBtn" onclick="toggleWishlist('{{ $product->id }}')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        Add to Wishlist
+                    </button>
+                </div>
+
+                <!-- Shipping Notice -->
+                <div class="shipping-availability-notice">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="1" y="3" width="15" height="13"></rect>
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                    </svg>
+                    <span>For shipping and availability, please enquire about this piece.</span>
+                </div>
+
+                <!-- Description excerpt -->
+                @if($product->short_description)
+                    <p style="font-size: 0.95rem; color: #57534E; line-height: 1.6; margin-top: 16px;">
+                        {{ $product->short_description }}
+                    </p>
+                @endif
+            </div>
+        </div>
+
+        <!-- Tabs Section (Matching 07-Product-Description.png) -->
+        <div class="product-tabs-header">
+            <button class="product-tab-btn active" onclick="openTab('tab-description', this)">Description</button>
+            <button class="product-tab-btn" onclick="openTab('tab-details', this)">Product Details</button>
+            <button class="product-tab-btn" onclick="openTab('tab-care', this)">Care Guide</button>
+            <button class="product-tab-btn" onclick="openTab('tab-delivery', this)">Delivery & Returns</button>
+        </div>
+
+        <!-- Tab 1: Description -->
+        <div class="product-tab-content active" id="tab-description">
+            <div class="product-description-grid">
+                <div class="product-description-text">
+                    <h3>A piece with personal meaning.</h3>
+                    <p>
+                        {{ $product->description ?: 'Thoughtfully designed, this bracelet brings together striking natural beads and clear crystal accents, centred with a detailed zodiac symbol. It reflects the intensity, depth and self-assured spirit often associated with this sacred talisman.' }}
+                    </p>
+                    <p>
+                        With its bold yet refined look, it pairs effortlessly with everyday styles — from casual to formal — adding a distinctive and personal touch to your jewellery collection.
+                    </p>
+
+                    <!-- Specifications Table in Description -->
+                    <table class="specifications-table">
+                        <tbody>
+                            @if($product->specifications->isNotEmpty())
+                                @foreach($product->specifications as $spec)
+                                    <tr>
+                                        <td>{{ $spec->spec_key }}:</td>
+                                        <td>{{ $spec->spec_value }}</td>
+                                    </tr>
+                                @endforeach
+                            @else
+                                <tr><td>Collection:</td><td>Zodiac Collection</td></tr>
+                                <tr><td>Design:</td><td>Scorpio-inspired bead bracelet</td></tr>
+                                <tr><td>Finish:</td><td>Dark beads with clear accents</td></tr>
+                                <tr><td>Materials:</td><td>Final specifications to be confirmed</td></tr>
+                                <tr><td>Sizing:</td><td>Options subject to availability.</td></tr>
+                            @endif
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="product-macro-image">
+                    <img src="{{ asset('images/products/scorpio-macro-desc.png') }}" alt="{{ $product->name }} Macro Detail">
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Product Details -->
+        <div class="product-tab-content" id="tab-details">
+            <div style="background-color: #F8F3EA; border: 1px solid #DFD5C4; padding: 24px; border-radius: 4px;">
+                <h4 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 14px;">Material & Gemstone Specifications</h4>
+                <p style="font-size: 0.92rem; color: #555; margin-bottom: 20px;">
+                    Each piece at DIVIGEMS is inspected for structural integrity, mineral purity, and metaphysical alignment.
+                </p>
+                <table class="specifications-table">
+                    <tbody>
+                        @foreach($product->specifications as $spec)
+                            <tr>
+                                <td>{{ $spec->spec_key }}</td>
+                                <td>{{ $spec->spec_value }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab 3: Care Guide -->
+        <div class="product-tab-content" id="tab-care">
+            <div style="background-color: #F8F3EA; border: 1px solid #DFD5C4; padding: 24px; border-radius: 4px; max-width: 800px;">
+                <h4 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 14px;">Preserving Your Sacred Jewellery</h4>
+                <p style="font-size: 0.95rem; color: #4D4841; line-height: 1.7; margin-bottom: 14px;">
+                    {{ $product->care_guide ?: 'Your jewellery stays beautiful for longer with simple, mindful habits. Keep your pieces away from perfumes, lotions, and harsh cleaners, as the chemicals can dull their natural shine and affect the finish over time. Store each piece separately in a soft pouch or a lined jewellery box.' }}
+                </p>
+                <a href="{{ route('journal.show', 'small-rituals-for-lasting-beauty') }}" style="color: #9C712C; font-weight: 600; font-size: 0.9rem;">Read our full Jewellery Care Guide →</a>
+            </div>
+        </div>
+
+        <!-- Tab 4: Delivery & Returns -->
+        <div class="product-tab-content" id="tab-delivery">
+            <div style="background-color: #F8F3EA; border: 1px solid #DFD5C4; padding: 24px; border-radius: 4px; max-width: 800px;">
+                <h4 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 14px;">Insured Delivery & Hassle-Free Returns</h4>
+                <p style="font-size: 0.95rem; color: #4D4841; line-height: 1.7;">
+                    {{ $product->delivery_returns ?: 'Each order is consecrated, energetically cleansed, and packed with reverence in tamper-evident packaging. All shipments are fully insured in transit.' }}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Star Divider -->
+    <div class="container-wide">
+        <div class="divine-star-divider" style="margin: 40px 0;">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.4 6.6L21 11l-5.4 4.4L17 22l-5-4-5 4 1.4-6.6L3 11l6.6-2.4z"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Complete Your Collection (Matching 07-Product-Description.png) -->
+    <section class="container-wide">
+        <div class="section-header-with-arrows">
+            <div>
+                <h2 style="font-family: var(--font-serif); font-size: 2.4rem; font-weight: 400; line-height: 1.2;">Complete your collection</h2>
+                <div style="font-family: var(--font-serif); font-style: italic; font-size: 1.15rem; color: #665F55;">More pieces you may love</div>
+            </div>
+            <div class="carousel-nav-arrows">
+                <button type="button" class="carousel-arrow-btn" onclick="scrollCarousel(-1)">‹</button>
+                <button type="button" class="carousel-arrow-btn" onclick="scrollCarousel(1)">›</button>
+            </div>
+        </div>
+
+        <div class="products-grid-4" id="relatedCarousel">
+            @foreach($relatedProducts as $rel)
+                <div class="product-card">
+                    <a href="{{ route('products.show', $rel->slug) }}" class="product-card-img-wrap">
+                        <img src="{{ $rel->main_image_url }}" alt="{{ $rel->name }}">
+                    </a>
+                    <div class="product-card-info">
+                        <h3 class="product-card-title">
+                            <a href="{{ route('products.show', $rel->slug) }}">{{ $rel->name }}</a>
+                        </h3>
+                        <div class="product-card-price">{{ $rel->formatted_price }}</div>
+                        <div class="product-card-actions">
+                            <a href="{{ route('products.show', $rel->slug) }}" class="btn-outline-card">
+                                View Details →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <!-- Star Divider -->
+    <div class="container-wide">
+        <div class="divine-star-divider" style="margin: 40px 0;">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.4 6.6L21 11l-5.4 4.4L17 22l-5-4-5 4 1.4-6.6L3 11l6.6-2.4z"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Recently Viewed (Matching 07-Product-Description.png) -->
+    @if($recentlyViewed->isNotEmpty())
+        <section class="container-wide">
+            <h3 style="font-family: var(--font-serif); font-size: 2rem; font-weight: 400; margin-bottom: 20px;">Recently viewed</h3>
+            <div class="recently-viewed-grid">
+                @foreach($recentlyViewed as $recent)
+                    <div class="recent-product-card">
+                        <img src="{{ $recent->main_image_url }}" alt="{{ $recent->name }}" class="recent-product-img">
+                        <div class="recent-product-info">
+                            <h4 class="recent-product-title">{{ $recent->name }}</h4>
+                            <div class="recent-product-price">{{ $recent->formatted_price }}</div>
+                            <a href="{{ route('products.show', $recent->slug) }}" class="btn-outline-card" style="width: auto; display: inline-flex; padding: 6px 14px;">
+                                View Details →
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    <!-- Newsletter Strip Bar (07-Product-Description.png) -->
+    <div class="newsletter-strip-bar">
+        <div class="container-wide newsletter-strip-inner">
+            <div class="newsletter-strip-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <span>Stay connected with DIVIGEMS.com</span>
+            </div>
+            <div class="newsletter-strip-desc">
+                Get updates on new collections, featured pieces and inspiring stories from our world of gems and jewellery.
+            </div>
+            <form action="{{ route('newsletter.subscribe') }}" method="POST" class="newsletter-strip-form">
+                @csrf
+                <input type="email" name="email" class="form-input" style="border-radius: 2px 0 0 2px;" placeholder="Enter your email address" required>
+                <button type="submit" class="btn-gold" style="border-radius: 0 2px 2px 0; padding: 10px 20px;">Subscribe</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notice banner matching 07 footer -->
+    <div style="background-color: #0E0E0E; color: #8C867B; font-family: var(--font-serif); font-style: italic; font-size: 0.82rem; text-align: center; padding: 10px 0; border-top: 1px solid #222;">
+        Design preview • Final product information to be confirmed.
+    </div>
+
+@endsection
+
+@push('scripts')
+<script>
+    let currentSelectedSize = '18 cm';
+    let currentVariantId = '';
+    let currentQuantity = 1;
+
+    function switchMainImage(url, thumbEl) {
+        document.getElementById('mainProductImg').src = url;
+        document.querySelectorAll('.product-thumb').forEach(t => t.classList.remove('active'));
+        if (thumbEl) thumbEl.classList.add('active');
+    }
+
+    function selectSize(size, variantId, btn) {
+        currentSelectedSize = size;
+        currentVariantId = variantId;
+        document.querySelectorAll('.variant-pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const sizeInput = document.getElementById('selectedSizeInput');
+        if (sizeInput) sizeInput.value = size;
+        const variantInput = document.getElementById('selectedVariantId');
+        if (variantInput) variantInput.value = variantId;
+    }
+
+    function adjustQty(delta) {
+        currentQuantity = Math.max(1, Math.min(10, currentQuantity + delta));
+        document.getElementById('productQuantity').value = currentQuantity;
+        const qtyInput = document.getElementById('selectedQuantityInput');
+        if (qtyInput) qtyInput.value = currentQuantity;
+    }
+
+    function openTab(tabId, btn) {
+        document.querySelectorAll('.product-tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.product-tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function handleEnquireClick() {
+        openEnquiryModal('{{ $product->id }}', '{{ addslashes($product->name) }}', currentSelectedSize, currentQuantity);
+    }
+
+    function scrollCarousel(direction) {
+        const carousel = document.getElementById('relatedCarousel');
+        carousel.scrollBy({ left: direction * 300, behavior: 'smooth' });
+    }
+
+    function toggleWishlist(productId) {
+        const btn = document.getElementById('wishlistBtn');
+        btn.style.color = '#B6893B';
+        btn.innerHTML = '♥ Added to Wishlist';
+    }
+</script>
+@endpush

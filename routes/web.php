@@ -1,0 +1,127 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\JournalController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\EnquiryController;
+use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminProductController;
+use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminEnquiryController;
+use App\Http\Controllers\Admin\AdminArticleController;
+use App\Http\Controllers\Admin\AdminContentController;
+use App\Http\Controllers\Admin\AdminSettingController;
+
+/*
+|--------------------------------------------------------------------------
+| Public Store Routes
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Collections & Catalog
+Route::get('/collections', [ProductController::class, 'index'])->name('collections');
+Route::get('/collection/{slug}', [ProductController::class, 'index'])->name('collection.show');
+Route::get('/product/{slug}', [ProductController::class, 'show'])->name('products.show');
+
+// The DIVIGEMS Journal
+Route::get('/journal', [JournalController::class, 'index'])->name('journal.index');
+Route::get('/journal/{slug}', [JournalController::class, 'show'])->name('journal.show');
+
+// Community
+Route::get('/community', function () {
+    return redirect()->route('home', '#community');
+})->name('community');
+
+// Cart & Wishlist
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
+Route::post('/cart/remove', [CartController::class, 'remove'])->name('cart.remove');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon');
+
+// Checkout & Orders
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
+Route::get('/order/confirmation/{orderNumber}', [CheckoutController::class, 'confirmation'])->name('order.confirmation');
+Route::get('/order/track', [CheckoutController::class, 'track'])->name('order.track');
+
+// Public Enquiries & Newsletter
+Route::post('/enquire', [EnquiryController::class, 'store'])->name('enquire.store');
+Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
+
+/*
+|--------------------------------------------------------------------------
+| Admin Portal Authentication
+|--------------------------------------------------------------------------
+*/
+Route::get('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login');
+Route::post('/admin/login', [AdminAuthController::class, 'authenticate'])->name('admin.authenticate');
+Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
+
+/*
+|--------------------------------------------------------------------------
+| Protected Admin Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', fn() => redirect()->route('admin.dashboard'));
+
+    // Catalogue
+    Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+    Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
+    Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+    Route::get('/products/{id}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
+    Route::put('/products/{id}', [AdminProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{id}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+    
+    // Dedicated Related Products Management
+    Route::get('/related-products', [AdminProductController::class, 'manageRelated'])->name('products.related');
+    Route::post('/related-products', [AdminProductController::class, 'updateRelated'])->name('products.related.update');
+
+    // Smart CSV Import
+    Route::get('/products/import', [AdminProductController::class, 'importForm'])->name('products.import');
+    Route::post('/products/import', [AdminProductController::class, 'processImport'])->name('products.import.process');
+
+    // Orders & Invoices
+    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+    Route::get('/orders/{id}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
+
+    // Product Enquiries
+    Route::get('/enquiries', [AdminEnquiryController::class, 'index'])->name('enquiries.index');
+    Route::get('/enquiries/{id}', [AdminEnquiryController::class, 'show'])->name('enquiries.show');
+    Route::put('/enquiries/{id}', [AdminEnquiryController::class, 'update'])->name('enquiries.update');
+
+    // Content: Articles
+    Route::get('/articles', [AdminArticleController::class, 'index'])->name('articles.index');
+    Route::get('/articles/create', [AdminArticleController::class, 'create'])->name('articles.create');
+    Route::post('/articles', [AdminArticleController::class, 'store'])->name('articles.store');
+    Route::get('/articles/{id}/edit', [AdminArticleController::class, 'edit'])->name('articles.edit');
+    Route::put('/articles/{id}', [AdminArticleController::class, 'update'])->name('articles.update');
+    Route::delete('/articles/{id}', [AdminArticleController::class, 'destroy'])->name('articles.destroy');
+
+    // Content: Slider, Social, Media
+    Route::get('/slider', [AdminContentController::class, 'slider'])->name('slider');
+    Route::post('/slider', [AdminContentController::class, 'updateSlider'])->name('slider.update');
+    Route::get('/social', [AdminContentController::class, 'social'])->name('social');
+    Route::post('/social', [AdminContentController::class, 'updateSocial'])->name('social.update');
+    Route::get('/media', [AdminContentController::class, 'media'])->name('media');
+    Route::post('/media/upload', [AdminContentController::class, 'uploadMedia'])->name('media.upload');
+
+    // Business & Settings
+    Route::get('/settings', [AdminSettingController::class, 'settings'])->name('settings');
+    Route::post('/settings', [AdminSettingController::class, 'updateSettings'])->name('settings.update');
+    Route::get('/coupons', [AdminSettingController::class, 'coupons'])->name('coupons');
+    Route::post('/coupons', [AdminSettingController::class, 'storeCoupon'])->name('coupons.store');
+    Route::get('/subscriptions', [AdminSettingController::class, 'subscriptions'])->name('subscriptions');
+    Route::post('/subscriptions', [AdminSettingController::class, 'updateSubscriptions'])->name('subscriptions.update');
+    Route::get('/activity', [AdminSettingController::class, 'activity'])->name('activity');
+});
