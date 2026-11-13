@@ -100,6 +100,20 @@ class Product extends Model
         return '₹' . number_format($this->sale_price ?: $this->price, 0);
     }
 
+    public function getTitleAttribute(): string
+    {
+        return $this->name ?? '';
+    }
+
+    public function getFeaturedImageAttribute(): string
+    {
+        $primary = $this->images->firstWhere('is_primary', true) ?: $this->images->first();
+        if ($primary && !empty($primary->image_path)) {
+            return $primary->image_path;
+        }
+        return 'images/products/scorpio-bracelet-card.png';
+    }
+
     public function getMainImageUrlAttribute(): string
     {
         $primary = $this->images->firstWhere('is_primary', true) ?: $this->images->first();

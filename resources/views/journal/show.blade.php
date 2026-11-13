@@ -65,8 +65,45 @@
                         @endif
                     </ul>
                 </aside>
-            </div>
         </div>
+
+        <!-- Attached / Recommended Pieces in This Article (Bottom Attachment) -->
+        @php
+            $storyMeta = $article->in_this_story ?: [];
+            $attachedIds = $storyMeta['recommended_products'] ?? [];
+            $attachedProducts = !empty($attachedIds)
+                ? \App\Models\Product::whereIn('id', $attachedIds)->where('is_active', true)->get()
+                : collect();
+        @endphp
+
+        @if($attachedProducts->count() > 0)
+            <section class="container-wide" style="padding: 45px 0 20px; border-top: 1px solid #EAE0CE; margin-top: 40px;">
+                <div class="section-heading-wrap" style="margin: 0 0 28px; text-align: left;">
+                    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #D4AF37; font-weight: 700; margin-bottom: 6px;">FEATURED IN THIS STORY</div>
+                    <h3 class="section-heading-title" style="font-size: 1.85rem; margin: 0; color: #141414;">Shop Pieces Mentioned in this Editorial</h3>
+                </div>
+
+                <div class="product-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px;">
+                    @foreach($attachedProducts as $p)
+                        <div class="product-card" style="border: 1px solid #EAE0CE; border-radius: 4px; overflow: hidden; background: #FFF; padding: 16px; transition: transform 0.2s, box-shadow 0.2s;">
+                            <a href="{{ route('products.show', $p->slug) }}" style="display: block; position: relative; margin-bottom: 12px; background: #FAF7F2; border-radius: 2px; overflow: hidden;">
+                                <img src="{{ $p->main_image_url }}" alt="{{ $p->name }}" style="width: 100%; height: 220px; object-fit: cover;">
+                            </a>
+                            <div style="font-size: 10px; text-transform: uppercase; color: #A67C37; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 4px;">{{ $p->subtitle ?: 'AUTHENTIC GEMSTONE' }}</div>
+                            <h4 style="font-family: var(--font-serif); font-size: 1.15rem; margin: 0 0 8px 0; line-height: 1.3;">
+                                <a href="{{ route('products.show', $p->slug) }}" style="color: #141414; text-decoration: none;">{{ $p->name }}</a>
+                            </h4>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #FAF7F2;">
+                                <div style="font-size: 1.1rem; font-weight: 700; color: #141414;">{{ $p->formatted_price }}</div>
+                                <a href="{{ route('products.show', $p->slug) }}" class="btn-gold" style="font-size: 10px; padding: 7px 14px; text-transform: uppercase; letter-spacing: 1px;">
+                                    View Piece →
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         <!-- Dark Community Section (04-article-social.png) -->
         <section class="dark-community-strip">

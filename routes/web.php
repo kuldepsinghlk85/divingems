@@ -106,9 +106,11 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::get('/related-products', [AdminProductController::class, 'manageRelated'])->name('products.related');
     Route::post('/related-products', [AdminProductController::class, 'updateRelated'])->name('products.related.update');
 
-    // Smart CSV Import
+    // Smart AI Visual & CSV Import
     Route::get('/products/import', [AdminProductController::class, 'importForm'])->name('products.import');
     Route::post('/products/import', [AdminProductController::class, 'processImport'])->name('products.import.process');
+    Route::post('/products/smart-analyze', [AdminProductController::class, 'smartAnalyze'])->name('products.smart.analyze');
+    Route::post('/products/smart-store', [AdminProductController::class, 'smartStore'])->name('products.smart.store');
 
     // Orders & Invoices
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');

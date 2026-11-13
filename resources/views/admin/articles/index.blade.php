@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Manage Articles & Guides — DIVINGEMS Admin')
 @section('breadcrumb', 'Content / Blog & Articles')
@@ -59,7 +59,8 @@
                         </td>
                         <td style="text-align: right;">
                             <div style="display: inline-flex; gap: 8px;">
-                                <a href="{{ route('journal.show', $art->slug) }}" target="_blank" class="btn-admin-table-action">View</a>
+                                <a href="{{ route('admin.articles.edit', $art->id) }}" class="btn-admin-table-action" style="color: #8A6D1C; font-weight: 600;">✏ Edit</a>
+                                <a href="{{ route('journal.show', $art->slug) }}" target="_blank" class="btn-admin-table-action">View ↗</a>
                                 <form action="{{ route('admin.articles.destroy', $art->id) }}" method="POST" onsubmit="return confirm('Delete this article?');" style="display:inline;">
                                     @csrf
                                     @method('DELETE')

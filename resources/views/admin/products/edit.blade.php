@@ -7,155 +7,296 @@
 
     <div class="admin-header-row">
         <div>
-            <h1 class="admin-page-title">Edit Product</h1>
-            <p class="admin-page-sub">{{ $product->name }} (SKU: {{ $product->sku ?: 'N/A' }})</p>
+            <h1 class="admin-page-title">Edit Product & Sacred Jewellery</h1>
+            <p class="admin-page-sub">{{ $product->name }} (SKU: {{ $product->sku ?: 'N/A' }}) — Tabbed Editorial Controls</p>
         </div>
         <div class="admin-header-buttons">
-            <a href="{{ route('products.show', $product->slug) }}" target="_blank" class="btn-admin-white">View on Store ↗</a>
+            <a href="{{ route('products.show', $product->slug) }}" target="_blank" class="btn-admin-gold">View on Store ↗</a>
             <a href="{{ route('admin.products.index') }}" class="btn-admin-white">← Back to Products</a>
         </div>
     </div>
 
-    <form action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
+    @if(session('success'))
+        <div style="background: #E8F5E9; border-left: 3px solid #2E7D32; padding: 12px 18px; margin-bottom: 20px; font-size: 0.9rem; color: #1B5E20; display: flex; align-items: center; gap: 8px;">
+            <strong>✓</strong> <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    <form action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data" id="productEditForm">
         @csrf
         @method('PUT')
 
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
-            <!-- Left Main Column -->
+        <div style="display: grid; grid-template-columns: 2.2fr 1fr; gap: 28px; align-items: start;">
+            
+            <!-- Left Column: Tabbed Product Management -->
             <div>
-                <!-- General Info -->
-                <div class="admin-card">
-                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 16px;">Product Information</h3>
+                <!-- Navigation Tabs Bar -->
+                <div style="display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 2px solid #EAE0CE; padding-bottom: 10px; flex-wrap: wrap;">
+                    <button type="button" id="tabBtnBasic" onclick="switchProductTab('basic')" style="padding: 8px 16px; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; background: #141414; color: #D4AF37;">
+                        📋 Basic Info & Pricing
+                    </button>
+                    <button type="button" id="tabBtnDesc" onclick="switchProductTab('desc')" style="padding: 8px 16px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid #D8CFC4; background: #FAF7F2; color: #333;">
+                        📑 Editorial Description & Care
+                    </button>
+                    <button type="button" id="tabBtnSpecs" onclick="switchProductTab('specs')" style="padding: 8px 16px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid #D8CFC4; background: #FAF7F2; color: #333;">
+                        🔬 Specifications & Lab Report
+                    </button>
+                    <button type="button" id="tabBtnArticles" onclick="switchProductTab('articles')" style="padding: 8px 16px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid #D8CFC4; background: #FAF7F2; color: #333;">
+                        📰 Connected Articles & Guides
+                    </button>
+                </div>
 
-                    <div class="admin-form-group">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                            <label class="admin-label" style="margin: 0;">Product Name (Hindi)</label>
-                            <div style="display: flex; gap: 6px;">
-                                <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#editProdHindiName', 'hi')">
-                                    🎤 हिन्दी में बोलें
-                                </button>
-                                <button type="button" class="transliterate-btn" onclick="transformHindiToEnglish('#editProdHindiName', '#editProdEngName')">
-                                    🔄 Hindi → English
+                <!-- TAB 1: BASIC INFO & PRICING -->
+                <div id="productTabBasic">
+                    <div class="admin-card" style="margin-bottom: 24px;">
+                        <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; margin-bottom: 16px; color: #141414;">
+                            Identity & Titles
+                        </h3>
+
+                        <!-- Hindi Name + Voice Dictation -->
+                        <div class="admin-form-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <label class="admin-label" style="margin: 0;">Product Name (Hindi)</label>
+                                <div style="display: flex; gap: 6px;">
+                                    <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#editProdHindiName', 'hi')">
+                                        🎤 हिन्दी में बोलें
+                                    </button>
+                                    <button type="button" class="transliterate-btn" onclick="transformHindiToEnglish('#editProdHindiName', '#editProdEngName')">
+                                        🔄 Hindi → English
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="text" name="name_hindi" id="editProdHindiName" class="admin-input" value="{{ old('name_hindi', $product->name_hindi) }}" placeholder="e.g. प्राकृतिक रुद्राक्ष ब्रेसलेट">
+                        </div>
+
+                        <!-- English Name + Voice Dictation -->
+                        <div class="admin-form-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <label class="admin-label" style="margin: 0;">Product Name (English) *</label>
+                                <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#editProdEngName', 'en')">
+                                    🎤 Voice
                                 </button>
                             </div>
-                        </div>
-                        <input type="text" name="name_hindi" id="editProdHindiName" class="admin-input" value="{{ $product->name_hindi }}" placeholder="e.g. प्राकृतिक रुद्राक्ष ब्रेसलेट">
-                    </div>
-
-                    <div class="admin-form-group">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                            <label class="admin-label" style="margin: 0;">Product Name (English) *</label>
-                            <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#editProdEngName', 'en')">
-                                🎤 Voice
-                            </button>
-                        </div>
-                        <input type="text" name="name" id="editProdEngName" class="admin-input" value="{{ $product->name }}" required>
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label class="admin-label">Subtitle / Tagline</label>
-                        <input type="text" name="subtitle" class="admin-input" value="{{ $product->subtitle }}">
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label class="admin-label">SKU</label>
-                        <input type="text" name="sku" class="admin-input" value="{{ $product->sku }}">
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label class="admin-label">Short Description</label>
-                        <textarea name="short_description" class="admin-textarea" rows="2">{{ $product->short_description }}</textarea>
-                    </div>
-
-                    <div class="admin-form-group">
-                        <label class="admin-label">Expanded Description</label>
-                        <textarea name="description" class="admin-textarea" rows="5">{{ $product->description }}</textarea>
-                    </div>
-                </div>
-
-                <!-- Pricing & Stock -->
-                <div class="admin-card">
-                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 16px;">Pricing & Inventory</h3>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                        <div class="admin-form-group">
-                            <label class="admin-label">Pricing Type *</label>
-                            <select name="price_type" class="admin-select">
-                                <option value="on_request" {{ $product->price_type === 'on_request' ? 'selected' : '' }}>Price on request (Enquiries Only)</option>
-                                <option value="fixed" {{ $product->price_type === 'fixed' ? 'selected' : '' }}>Fixed Price (Direct Checkout Allowed)</option>
-                            </select>
+                            <input type="text" name="name" id="editProdEngName" class="admin-input" value="{{ old('name', $product->name) }}" required>
                         </div>
 
-                        <div class="admin-form-group">
-                            <label class="admin-label">Price (INR ₹)</label>
-                            <input type="number" step="0.01" name="price" value="{{ $product->price }}" class="admin-input">
-                        </div>
+                        <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px;">
+                            <div class="admin-form-group">
+                                <label class="admin-label">Subtitle / Metaphysical Tagline</label>
+                                <input type="text" name="subtitle" class="admin-input" value="{{ old('subtitle', $product->subtitle) }}" placeholder="e.g. Grounding Resilience · Solar Alignment">
+                            </div>
 
-                        <div class="admin-form-group">
-                            <label class="admin-label">Sale Price (Optional)</label>
-                            <input type="number" step="0.01" name="sale_price" value="{{ $product->sale_price }}" class="admin-input">
+                            <div class="admin-form-group">
+                                <label class="admin-label">SKU (Inventory Identifier)</label>
+                                <input type="text" name="sku" class="admin-input" value="{{ old('sku', $product->sku) }}">
+                            </div>
                         </div>
+                    </div>
 
-                        <div class="admin-form-group">
-                            <label class="admin-label">Stock Quantity</label>
-                            <input type="number" name="stock" value="{{ $product->stock }}" class="admin-input">
+                    <!-- Pricing & Inventory -->
+                    <div class="admin-card">
+                        <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; margin-bottom: 16px; color: #141414;">
+                            Pricing & Inventory
+                        </h3>
+
+                        <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 16px;">
+                            <div class="admin-form-group">
+                                <label class="admin-label">Pricing Type *</label>
+                                <select name="price_type" class="admin-select">
+                                    <option value="fixed" {{ $product->price_type === 'fixed' ? 'selected' : '' }}>Fixed Price (Cart Allowed)</option>
+                                    <option value="on_request" {{ $product->price_type === 'on_request' ? 'selected' : '' }}>Price on Request (Enquiry)</option>
+                                </select>
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label class="admin-label">Price (INR ₹)</label>
+                                <input type="number" step="0.01" name="price" value="{{ old('price', $product->price) }}" class="admin-input">
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label class="admin-label">Sale Price (Optional)</label>
+                                <input type="number" step="0.01" name="sale_price" value="{{ old('sale_price', $product->sale_price) }}" class="admin-input">
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label class="admin-label">In Stock Count</label>
+                                <input type="number" name="stock" value="{{ old('stock', $product->stock) }}" class="admin-input">
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Care Guide & Delivery -->
-                <div class="admin-card">
-                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 16px;">Care & Delivery Details</h3>
+                <!-- TAB 2: EDITORIAL DESCRIPTION & CARE -->
+                <div id="productTabDesc" style="display: none;">
+                    <div class="admin-card" style="margin-bottom: 24px;">
+                        <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; margin-bottom: 16px; color: #141414;">
+                            Editorial Descriptions (Tabbed Presentation on Store)
+                        </h3>
 
-                    <div class="admin-form-group">
-                        <label class="admin-label">Care Guide Instructions</label>
-                        <textarea name="care_guide" class="admin-textarea" rows="3">{{ $product->care_guide }}</textarea>
-                    </div>
+                        <div class="admin-form-group">
+                            <label class="admin-label">Short Summary (Card & Overview)</label>
+                            <textarea name="short_description" class="admin-textarea" rows="2">{{ old('short_description', $product->short_description) }}</textarea>
+                        </div>
 
-                    <div class="admin-form-group">
-                        <label class="admin-label">Delivery & Returns Information</label>
-                        <textarea name="delivery_returns" class="admin-textarea" rows="3">{{ $product->delivery_returns }}</textarea>
+                        <div class="admin-form-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <label class="admin-label" style="margin: 0;">Full Description & Spiritual Craft (HTML)</label>
+                                <span style="font-size: 11px; color: #8A6D1C;">Displayed in primary 'Description' tab</span>
+                            </div>
+                            <textarea name="description" class="admin-textarea" rows="7" style="font-family: monospace; font-size: 13px;">{{ old('description', $product->description) }}</textarea>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div class="admin-form-group">
+                                <label class="admin-label">Care Guide Instructions (Cleansing & Storage)</label>
+                                <textarea name="care_guide" class="admin-textarea" rows="4">{{ old('care_guide', $product->care_guide) }}</textarea>
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label class="admin-label">Delivery, Returns & Laboratory Inclusions</label>
+                                <textarea name="delivery_returns" class="admin-textarea" rows="4">{{ old('delivery_returns', $product->delivery_returns) }}</textarea>
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+                <!-- TAB 3: SPECIFICATIONS & LAB REPORT -->
+                <div id="productTabSpecs" style="display: none;">
+                    <div class="admin-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #FAF7F2; padding-bottom: 10px;">
+                            <div>
+                                <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; margin: 0; color: #141414;">
+                                    Material & Laboratory Specifications
+                                </h3>
+                                <div style="font-size: 11px; color: #78716C;">Rendered in the 'Specifications' table tab on the product details page.</div>
+                            </div>
+                            <button type="button" class="btn-admin-white" onclick="addProductSpecRow()" style="font-size: 11px; padding: 4px 10px;">+ Add Specification</button>
+                        </div>
+
+                        <div id="prodSpecsContainer" style="display: flex; flex-direction: column; gap: 10px;">
+                            @if($product->specifications && $product->specifications->count() > 0)
+                                @foreach($product->specifications as $spec)
+                                    <div style="display: grid; grid-template-columns: 1fr 1.5fr 36px; gap: 10px; align-items: center;">
+                                        <input type="text" name="spec_keys[]" value="{{ $spec->spec_key }}" placeholder="Attribute (e.g. Origin)" class="admin-input" style="font-size: 12px; padding: 6px 10px;">
+                                        <input type="text" name="spec_values[]" value="{{ $spec->spec_value }}" placeholder="Value (e.g. African Natural)" class="admin-input" style="font-size: 12px; padding: 6px 10px;">
+                                        <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: #DC2626; cursor: pointer; font-size: 16px;">✕</button>
+                                    </div>
+                                @endforeach
+                            @else
+                                <div style="display: grid; grid-template-columns: 1fr 1.5fr 36px; gap: 10px; align-items: center;">
+                                    <input type="text" name="spec_keys[]" value="Primary Gemstone" placeholder="Attribute" class="admin-input" style="font-size: 12px; padding: 6px 10px;">
+                                    <input type="text" name="spec_values[]" value="Natural Certified Gemstone" placeholder="Value" class="admin-input" style="font-size: 12px; padding: 6px 10px;">
+                                    <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: #DC2626; cursor: pointer; font-size: 16px;">✕</button>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1.5fr 36px; gap: 10px; align-items: center;">
+                                    <input type="text" name="spec_keys[]" value="Bead Diameter" placeholder="Attribute" class="admin-input" style="font-size: 12px; padding: 6px 10px;">
+                                    <input type="text" name="spec_values[]" value="8 mm Round Beads" placeholder="Value" class="admin-input" style="font-size: 12px; padding: 6px 10px;">
+                                    <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: #DC2626; cursor: pointer; font-size: 16px;">✕</button>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1.5fr 36px; gap: 10px; align-items: center;">
+                                    <input type="text" name="spec_keys[]" value="Certification" placeholder="Attribute" class="admin-input" style="font-size: 12px; padding: 6px 10px;">
+                                    <input type="text" name="spec_values[]" value="Laboratory Verified with Individual Report" placeholder="Value" class="admin-input" style="font-size: 12px; padding: 6px 10px;">
+                                    <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: #DC2626; cursor: pointer; font-size: 16px;">✕</button>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: CONNECTED ARTICLES & GUIDES -->
+                <div id="productTabArticles" style="display: none;">
+                    <div class="admin-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #FAF7F2; padding-bottom: 10px;">
+                            <div>
+                                <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; margin: 0; color: #141414;">
+                                    Connected Journal Articles & Educational Guides
+                                </h3>
+                                <div style="font-size: 11px; color: #78716C;">Articles in the DIVINGEMS Journal that mention or feature this sacred piece.</div>
+                            </div>
+                            <a href="{{ route('admin.articles.create') }}" target="_blank" class="btn-admin-white" style="font-size: 11px; padding: 4px 10px;">+ Write New Article</a>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            @php
+                                $linkedArticles = $articles->filter(function($a) use ($product) {
+                                    $meta = $a->in_this_story ?: [];
+                                    $rec = $meta['recommended_products'] ?? [];
+                                    return in_array($product->id, $rec);
+                                });
+                            @endphp
+
+                            @if($linkedArticles->count() > 0)
+                                @foreach($linkedArticles as $la)
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #EAE0CE; border-radius: 4px; background: #FAF7F2;">
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <img src="{{ $la->image_url }}" style="width: 50px; height: 35px; object-fit: cover; border-radius: 3px;">
+                                            <div>
+                                                <strong style="color: #141414; font-size: 13px;">{{ $la->title }}</strong>
+                                                <div style="font-size: 11px; color: #8A6D1C;">{{ $la->type_badge }} · {{ $la->read_time }}</div>
+                                            </div>
+                                        </div>
+                                        <div style="display: flex; gap: 6px;">
+                                            <a href="{{ route('admin.articles.edit', $la->id) }}" class="btn-admin-white" style="font-size: 11px; padding: 3px 8px;">✏ Edit Article</a>
+                                            <a href="{{ route('journal.show', $la->slug) }}" target="_blank" class="btn-admin-white" style="font-size: 11px; padding: 3px 8px;">View ↗</a>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @else
+                                <div style="text-align: center; padding: 30px; color: #78716C; background: #FAF7F2; border-radius: 4px;">
+                                    <p style="margin: 0 0 10px 0; font-size: 13px;">No journal articles currently attach this product at their bottom.</p>
+                                    <p style="font-size: 11px; color: #8A8175; margin: 0;">You can edit any article in the <a href="{{ route('admin.articles.index') }}" style="color: #A67C37; text-decoration: underline;">Blog & Articles Manager</a> and attach this product under "Attached Products".</p>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
             <!-- Right Sidebar Column -->
             <div>
                 <!-- Save Box -->
-                <div class="admin-card">
-                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 14px;">Publish Controls</h3>
+                <div class="admin-card" style="margin-bottom: 24px; position: sticky; top: 80px;">
+                    <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid #FAF7F2; padding-bottom: 8px;">
+                        Publish Controls
+                    </h3>
                     <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; cursor: pointer;">
                         <input type="checkbox" name="is_active" value="1" {{ $product->is_active ? 'checked' : '' }}>
-                        <span>Published & Visible in Store</span>
+                        <span style="font-size: 13px; font-weight: 600; color: #141414;">Published & Visible in Store</span>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px; cursor: pointer;">
                         <input type="checkbox" name="is_featured" value="1" {{ $product->is_featured ? 'checked' : '' }}>
-                        <span>Feature on Homepage</span>
+                        <span style="font-size: 13px; font-weight: 600; color: #141414;">Feature on Homepage</span>
                     </label>
-                    <button type="submit" class="btn-admin-gold" style="width: 100%; justify-content: center; padding: 12px;">
-                        Update Product
+                    <button type="submit" class="btn-admin-gold" style="width: 100%; justify-content: center; padding: 13px; font-size: 1rem; font-weight: 700;">
+                        💾 Save Product Changes
                     </button>
                 </div>
 
-                <!-- Current Primary Image -->
-                <div class="admin-card">
-                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 14px;">Main Photograph</h3>
+                <!-- Main Photograph & Uploader -->
+                <div class="admin-card" style="margin-bottom: 24px;">
+                    <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin-bottom: 12px;">
+                        Main Photograph
+                    </h3>
                     <div style="text-align: center; margin-bottom: 12px;">
-                        <img id="editProductCoverPreview" src="{{ $product->main_image_url }}" alt="{{ $product->name }}" style="width: 110px; height: 110px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE; margin: 0 auto; display: block; background-color: #F0EAE1;">
+                        <img id="editProductCoverPreview" src="{{ $product->main_image_url }}" alt="{{ $product->name }}" style="width: 120px; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE; margin: 0 auto; display: block; background-color: #F0EAE1;">
                     </div>
-                    <input type="hidden" name="image_path" id="editProductImagePathInput" value="{{ $product->image_path }}">
+                    <input type="hidden" name="image_path" id="editProductImagePathInput" value="{{ $product->featured_image }}">
+                    
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         <button type="button" class="btn-admin-gold" style="justify-content: center; font-size: 12px; padding: 7px 12px;" onclick="openMediaPicker('#editProductImagePathInput', '#editProductCoverPreview')">
                             🖼 Select from Media Library
                         </button>
-                        <input type="file" name="image" class="admin-input" accept="image/*" onchange="previewLocalImage(this)">
+                        <label class="btn-admin-white" style="cursor: pointer; padding: 6px 12px; font-size: 12px; text-align: center; margin: 0;">
+                            📁 Choose Local File
+                            <input type="file" name="image" accept="image/*" style="display: none;" onchange="previewLocalImage(this, '#editProductCoverPreview')">
+                        </label>
                     </div>
-                    <p style="font-size: 0.78rem; color: #78716C; margin-top: 6px;">Choose from media library or upload a replacement photograph.</p>
                 </div>
 
-                <!-- Categories -->
-                <div class="admin-card">
-                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 14px;">Collections</h3>
+                <!-- Collections -->
+                <div class="admin-card" style="margin-bottom: 24px;">
+                    <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin-bottom: 14px;">Collections</h3>
                     <div style="display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto;">
                         @php $selectedCats = $product->categories->pluck('id')->toArray(); @endphp
                         @foreach($categories as $cat)
@@ -169,7 +310,7 @@
 
                 <!-- Zodiac Signs -->
                 <div class="admin-card">
-                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 14px;">Zodiac Associations</h3>
+                    <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin-bottom: 14px;">Zodiac Associations</h3>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 200px; overflow-y: auto;">
                         @php $selectedZodiacs = $product->zodiacSigns->pluck('id')->toArray(); @endphp
                         @foreach($zodiacSigns as $z)
@@ -180,8 +321,50 @@
                         @endforeach
                     </div>
                 </div>
+
             </div>
+
         </div>
     </form>
+
+    <script>
+        function switchProductTab(tab) {
+            const tabs = ['basic', 'desc', 'specs', 'articles'];
+            tabs.forEach(t => {
+                const el = document.getElementById('productTab' + t.charAt(0).toUpperCase() + t.slice(1));
+                const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+                if (t === tab) {
+                    if (el) el.style.display = 'block';
+                    if (btn) {
+                        btn.style.background = '#141414';
+                        btn.style.color = '#D4AF37';
+                        btn.style.border = 'none';
+                    }
+                } else {
+                    if (el) el.style.display = 'none';
+                    if (btn) {
+                        btn.style.background = '#FAF7F2';
+                        btn.style.color = '#333';
+                        btn.style.border = '1px solid #D8CFC4';
+                    }
+                }
+            });
+        }
+
+        function addProductSpecRow() {
+            const cont = document.getElementById('prodSpecsContainer');
+            const row = document.createElement('div');
+            row.style.display = 'grid';
+            row.style.gridTemplateColumns = '1fr 1.5fr 36px';
+            row.style.gap = '10px';
+            row.style.alignItems = 'center';
+            row.innerHTML = `
+                <input type="text" name="spec_keys[]" placeholder="Attribute (e.g. Origin)" class="admin-input" style="font-size: 12px; padding: 6px 10px;">
+                <input type="text" name="spec_values[]" placeholder="Value (e.g. Colombian Natural)" class="admin-input" style="font-size: 12px; padding: 6px 10px;">
+                <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: #DC2626; cursor: pointer; font-size: 16px;">✕</button>
+            `;
+            cont.appendChild(row);
+        }
+    </script>
 
 @endsection

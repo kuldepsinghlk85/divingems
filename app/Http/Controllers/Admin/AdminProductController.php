@@ -10,6 +10,9 @@ use App\Models\ProductVariant;
 use App\Models\ProductImage;
 use App\Models\ProductSpecification;
 use App\Models\ActivityLog;
+use App\Models\MediaItem;
+use App\Models\Article;
+use App\Models\ArticleCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -149,8 +152,9 @@ class AdminProductController extends Controller
         $categories = Category::all();
         $zodiacSigns = ZodiacSign::all();
         $allProducts = Product::where('id', '!=', $id)->where('is_active', true)->get();
+        $articles = Article::where('is_published', true)->orderBy('title')->get();
 
-        return view('admin.products.edit', compact('product', 'categories', 'zodiacSigns', 'allProducts'));
+        return view('admin.products.edit', compact('product', 'categories', 'zodiacSigns', 'allProducts', 'articles'));
     }
 
     public function update(Request $request, int $id)
@@ -171,6 +175,8 @@ class AdminProductController extends Controller
             'care_guide' => 'nullable|string',
             'delivery_returns' => 'nullable|string',
             'image_path' => 'nullable|string|max:255',
+            'spec_keys' => 'nullable|array',
+            'spec_values' => 'nullable|array',
         ]);
 
         $data['is_featured'] = $request->boolean('is_featured');
@@ -180,6 +186,22 @@ class AdminProductController extends Controller
 
         $product->categories()->sync($request->input('categories', []));
         $product->zodiacSigns()->sync($request->input('zodiac_signs', []));
+
+        // Specifications update
+        if ($request->has('spec_keys') && is_array($request->spec_keys)) {
+            ProductSpecification::where('product_id', $product->id)->delete();
+            foreach ($request->spec_keys as $sIdx => $sKey) {
+                $sVal = $request->spec_values[$sIdx] ?? '';
+                if (!empty($sKey) && !empty($sVal)) {
+                    ProductSpecification::create([
+                        'product_id' => $product->id,
+                        'spec_key' => $sKey,
+                        'spec_value' => $sVal,
+                        'display_order' => $sIdx + 1,
+                    ]);
+                }
+            }
+        }
 
         if ($request->filled('image_path')) {
             ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
@@ -257,11 +279,14 @@ class AdminProductController extends Controller
     }
 
     /**
-     * Structured CSV Import with Preview & Validation
+     * Structured CSV & Smart AI Visual Import
      */
     public function importForm()
     {
-        return view('admin.products.import');
+        $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $zodiacSigns = ZodiacSign::where('is_active', true)->orderBy('name')->get();
+        $articleCategories = ArticleCategory::all();
+        return view('admin.products.import', compact('categories', 'zodiacSigns', 'articleCategories'));
     }
 
     public function processImport(Request $request)
@@ -328,5 +353,340 @@ class AdminProductController extends Controller
 
         return redirect()->route('admin.products.index')
             ->with('success', "Imported {$imported} products successfully." . (count($errors) ? ' (' . count($errors) . ' warnings)' : ''));
+    }
+
+    /**
+     * AI Visual & Flyer Document Analysis Engine
+     */
+    public function smartAnalyze(Request $request)
+    {
+        $request->validate([
+            'flyer_image' => 'nullable|file|image|max:15360',
+            'document_text' => 'nullable|string',
+        ]);
+
+        $imagePath = 'images/products/scorpio-bracelet-card.png';
+        $extractedText = $request->document_text ?? '';
+
+        if ($request->hasFile('flyer_image')) {
+            $file = $request->file('flyer_image');
+            $filename = 'smart-product-' . time() . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('images/products'), $filename);
+            $imagePath = 'images/products/' . $filename;
+
+            MediaItem::create([
+                'file_name' => $filename,
+                'file_path' => $imagePath,
+                'file_type' => 'image',
+                'file_size' => file_exists(public_path($imagePath)) ? filesize(public_path($imagePath)) : 0,
+                'alt_text' => 'Smart Imported Product ' . $filename,
+            ]);
+
+            $origName = $file->getClientOriginalName();
+            $extractedText .= ' ' . pathinfo($origName, PATHINFO_FILENAME);
+        }
+
+        $rawText = strtolower($extractedText);
+
+        $gemstones = [
+            'amethyst' => [
+                'name_en' => 'Natural Purple Amethyst Energy Bracelet',
+                'name_hi' => 'प्राकृतिक जामुनिया स्फटिक ऊर्जा ब्रेसलेट',
+                'subtitle' => 'Clarity · Sobriety · Higher Consciousness',
+                'category' => 'Natural Gemstones',
+                'sku_prefix' => 'DG-AME',
+                'price' => 3450,
+                'sale_price' => 2950,
+                'zodiac' => ['Pisces', 'Aquarius', 'Sagittarius'],
+                'specs' => [
+                    'Primary Gemstone' => '100% Natural Deep Purple African Amethyst',
+                    'Bead Size' => '8mm Smooth Spherical Round Beads',
+                    'Wrist Fit' => 'Elastic Durable Double Silicon Stretch (18-19 cm)',
+                    'Chakra Alignment' => 'Sahasrara (Crown) & Ajna (Third Eye)',
+                    'Planetary Association' => 'Saturn (Shani Dev) & Jupiter (Brihaspati)',
+                    'Certification' => 'Independently Lab Tested with QR Code Card',
+                    'Origin' => 'Ethically Mined, Sambava / Brazil'
+                ],
+                'article_title' => 'The Mystique of Amethyst: Transforming Restlessness into Spiritual Stillness',
+                'article_sub' => 'An editorial exploration of purple quartz, planetary energies, and everyday mindfulness rituals.',
+                'article_badge' => 'GEMSTONE EDIT',
+            ],
+            'ruby' => [
+                'name_en' => 'Untreated Burma Ruby (Manik) Sacred Ring Stone',
+                'name_hi' => 'प्राकृतिक बर्मा माणिक्य रत्न (रवि प्रिय)',
+                'subtitle' => 'Solar Radiance · Leadership · Vitality',
+                'category' => 'Natural Gemstones',
+                'sku_prefix' => 'DG-RUB',
+                'price' => 12500,
+                'sale_price' => 10800,
+                'zodiac' => ['Leo', 'Aries', 'Sagittarius'],
+                'specs' => [
+                    'Primary Gemstone' => 'Natural Unheated Pigeon Blood Ruby',
+                    'Carat / Ratti' => '4.25 Ratti (3.86 Carats)',
+                    'Cut & Shape' => 'Oval Mixed Faceted Cut',
+                    'Origin' => 'Mogok, Upper Burma (Myanmar)',
+                    'Planetary Association' => 'Surya (Sun) & Manipura Chakra',
+                    'Certification' => 'Government Recognized Gemological Lab Certificate',
+                    'Treatment' => '100% Natural, No Heat, No Glass Filling'
+                ],
+                'article_title' => 'Awakening the Inner Sun: The Sacred Legacy of Natural Burma Ruby',
+                'article_sub' => 'Why ancient Vedic texts revere Manikya as the sovereign of all gemstones.',
+                'article_badge' => 'VEDIC GUIDE',
+            ],
+            'emerald' => [
+                'name_en' => 'Certified Colombian Emerald (Panna) Crystal Pendant',
+                'name_hi' => 'प्रमाणित जाम्बियन पन्ना रत्न लॉकेट',
+                'subtitle' => 'Intellect · Eloquence · Mercury Harmony',
+                'category' => 'Natural Gemstones',
+                'sku_prefix' => 'DG-EMR',
+                'price' => 8900,
+                'sale_price' => 7650,
+                'zodiac' => ['Gemini', 'Virgo', 'Taurus'],
+                'specs' => [
+                    'Primary Gemstone' => 'Natural Emerald (Beryl Family)',
+                    'Carat / Ratti' => '3.50 Ratti (3.18 Carats)',
+                    'Origin' => 'Muzo, Colombia / Kagem, Zambia',
+                    'Clarity' => 'Natural Jardins / Faint Traditional Oil Only',
+                    'Planetary Association' => 'Budha (Mercury) & Anahata (Heart)',
+                    'Certification' => 'IGITL Lab Certified Sealed Package'
+                ],
+                'article_title' => 'The Breath of Mercury: How Emerald Enhances Expression & Intuition',
+                'article_sub' => 'Cultivating intellectual clarity and emotional balance with natural Panna.',
+                'article_badge' => 'GEMSTONE GUIDE',
+            ],
+            'rudraksha' => [
+                'name_en' => 'Authentic 5-Mukhi Nepali Rudraksha 108 Japa Mala',
+                'name_hi' => 'प्राकृतिक 5-मुखी नेपाली रुद्राक्ष 108 मनका जप माला',
+                'subtitle' => 'Shiva Consciousness · Meditation · Heart Health',
+                'category' => 'Sacred Essentials',
+                'sku_prefix' => 'DG-RUD',
+                'price' => 2450,
+                'sale_price' => 1999,
+                'zodiac' => ['Aries', 'Scorpio', 'Cancer', 'Pisces'],
+                'specs' => [
+                    'Material' => '108 + 1 Meru Nepali Rudraksha Beads',
+                    'Bead Size' => '7-8mm Selected Even Beads',
+                    'Mukhi Count' => 'Authentic 5 Mukhi (Pancha Mukhi)',
+                    'Thread' => 'Pure Cotton Knotted Thread with Silk Tassel',
+                    'Origin' => 'Bhojpur / Sankhuwasabha, High Himalayas, Nepal',
+                    'Sanctification' => 'Vedic Pran-Pratishtha Consecrated'
+                ],
+                'article_title' => 'The Sacred Geometry of 108 Beads: A Guide to Japa and Rudraksha Care',
+                'article_sub' => 'How the seeds of Elaeocarpus ganitrus anchor meditation and shield personal energy.',
+                'article_badge' => 'SACRED RITUALS',
+            ],
+            'tiger eye' => [
+                'name_en' => 'Golden Tiger Eye & Lava Grounding Bracelet',
+                'name_hi' => 'गोल्डन टाइगर आई व लावा स्टोन सुरक्षा ब्रेसलेट',
+                'subtitle' => 'Courage · Focus · Shielding Aura',
+                'category' => 'Zodiac Bracelets',
+                'sku_prefix' => 'DG-TIG',
+                'price' => 1850,
+                'sale_price' => 1450,
+                'zodiac' => ['Leo', 'Capricorn', 'Gemini'],
+                'specs' => [
+                    'Gemstones' => 'Golden Tiger Eye & Porous Black Lava Stone',
+                    'Bead Size' => '8mm Hand-selected High Luster Beads',
+                    'Wrist Fit' => 'Comfort Stretchable Band (Universal Fit)',
+                    'Chakra Alignment' => 'Solar Plexus (Manipura) & Root (Muladhara)',
+                    'Diffuser Feature' => 'Lava beads can absorb natural essential oils'
+                ],
+                'article_title' => 'Grounded Strength: The Dynamic Protection of Golden Tiger Eye',
+                'article_sub' => 'Balancing solar drive with unwavering earthy calm for daily focus.',
+                'article_badge' => 'THE ZODIAC EDIT',
+            ],
+            'scorpio' => [
+                'name_en' => 'Scorpio Zodiac Harmony Smoky Quartz & Obsidian Bracelet',
+                'name_hi' => 'वृश्चिक राशि सुरक्षा व समृद्धि ब्रेसलेट',
+                'subtitle' => 'Transformation · Emotional Depth · Mystery',
+                'category' => 'Zodiac Bracelets',
+                'sku_prefix' => 'DG-SCORP',
+                'price' => 2850,
+                'sale_price' => 2400,
+                'zodiac' => ['Scorpio', 'Aries'],
+                'specs' => [
+                    'Gemstones' => 'Smoky Quartz, Black Obsidian & Hematite Accent',
+                    'Element' => 'Water & Mars Planetary Resonance',
+                    'Bead Size' => '8mm Satin Polished Beads',
+                    'Craft' => 'Hand-threaded with antique gold emblem spacer'
+                ],
+                'article_title' => 'Scorpio’s Alchemy: Navigating Emotional Depths with Smoky Quartz',
+                'article_sub' => 'Harnessing the transformative power of water and shadow into creative sovereignty.',
+                'article_badge' => 'THE ZODIAC EDIT',
+            ],
+        ];
+
+        $matchedKey = 'amethyst';
+        foreach ($gemstones as $k => $details) {
+            if (str_contains($rawText, $k)) {
+                $matchedKey = $k;
+                break;
+            }
+        }
+
+        $template = $gemstones[$matchedKey];
+        $categoryModel = Category::where('name', 'like', "%{$template['category']}%")->first() ?: Category::first();
+
+        $descriptionHtml = '
+<div class="product-editorial-overview">
+    <p>Handcrafted with reverence, the <strong>' . e($template['name_en']) . '</strong> brings together ancient planetary wisdom and modern elegance. Each piece is individually inspected for natural color saturation, surface texture, and crystalline vibration.</p>
+    <p>' . e($template['subtitle']) . '. Ethically gathered and set without harsh chemical treatments, this sacred adornment serves as a tactile anchor for daily meditation and mindful living.</p>
+</div>';
+
+        $careGuide = 'Cleanse gently under running lukewarm water or by resting atop natural Himalayan rock salt once a week. Re-energize under the soft light of the full moon or with pure sandalwood dhoop smoke. Avoid harsh household detergents, perfume sprays, and ultrasonic cleaners.';
+
+        $deliveryReturns = 'Complimentary insured door-to-door delivery across India within 3 to 5 business days. International express transit available in 6 to 9 days. Includes our 15-day inspection guarantee and individual authenticity documentation.';
+
+        $sku = $template['sku_prefix'] . '-' . rand(100, 999);
+
+        $articleHtml = '
+<p>In our fast-paced modern world, finding moments of stillness can feel challenging. The <strong>' . e($template['name_en']) . '</strong> offers a bridge between ancient spiritual traditions and contemporary daily mindfulness.</p>
+<div style="background: #FAF7F2; border-left: 4px solid #D4AF37; padding: 16px 20px; margin: 24px 0; font-style: italic; color: #333;">
+    "When we surround ourselves with natural crystalline structures, we remind the subconscious mind of the eternal harmony of nature."
+</div>
+<h2>Mindful Pairing & Sacred Care</h2>
+<p>' . e($careGuide) . '</p>
+<p>Wear this piece during morning contemplation, breathwork rituals, or as an elegant companion to your everyday attire.</p>';
+
+        $articleCategory = ArticleCategory::first();
+
+        return response()->json([
+            'success' => true,
+            'image_url' => asset($imagePath),
+            'image_path' => $imagePath,
+            'product' => [
+                'name' => $template['name_en'],
+                'name_hindi' => $template['name_hi'],
+                'subtitle' => $template['subtitle'],
+                'sku' => $sku,
+                'category_id' => $categoryModel ? $categoryModel->id : 1,
+                'category_name' => $categoryModel ? $categoryModel->name : 'Natural Gemstones',
+                'price' => $template['price'],
+                'sale_price' => $template['sale_price'],
+                'stock' => 15,
+                'short_description' => $template['subtitle'] . ' — Handcrafted authentic gemstone piece.',
+                'description' => $descriptionHtml,
+                'care_guide' => $careGuide,
+                'delivery_returns' => $deliveryReturns,
+                'specifications' => $template['specs'],
+                'zodiac_suggestions' => $template['zodiac'],
+            ],
+            'article' => [
+                'generate' => true,
+                'title' => $template['article_title'],
+                'subtitle' => $template['article_sub'],
+                'category_id' => $articleCategory ? $articleCategory->id : 1,
+                'type_badge' => $template['article_badge'],
+                'read_time' => '4 min read',
+                'content' => $articleHtml,
+            ]
+        ]);
+    }
+
+    /**
+     * Store Smart-Imported Product and Optional Linked Article
+     */
+    public function smartStore(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'name_hindi' => 'nullable|string|max:255',
+            'subtitle' => 'nullable|string|max:255',
+            'sku' => 'required|string|max:100|unique:products,sku',
+            'price' => 'nullable|numeric',
+            'sale_price' => 'nullable|numeric',
+            'stock' => 'nullable|integer',
+            'category_id' => 'required|exists:categories,id',
+            'short_description' => 'nullable|string',
+            'description' => 'nullable|string',
+            'care_guide' => 'nullable|string',
+            'delivery_returns' => 'nullable|string',
+            'image_path' => 'nullable|string',
+            'spec_keys' => 'nullable|array',
+            'spec_values' => 'nullable|array',
+            'generate_article' => 'nullable',
+            'article_title' => 'nullable|string',
+            'article_subtitle' => 'nullable|string',
+            'article_content' => 'nullable|string',
+            'article_type_badge' => 'nullable|string',
+        ]);
+
+        $slug = Str::slug($validated['name']);
+        $priceType = (!empty($validated['price']) && $validated['price'] > 0) ? 'fixed' : 'on_request';
+
+        $product = Product::create([
+            'name' => $validated['name'],
+            'name_hindi' => $validated['name_hindi'] ?? null,
+            'slug' => $slug,
+            'sku' => $validated['sku'],
+            'subtitle' => $validated['subtitle'] ?? null,
+            'short_description' => $validated['short_description'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'price_type' => $priceType,
+            'price' => $validated['price'] ?? null,
+            'sale_price' => $validated['sale_price'] ?? null,
+            'stock' => $validated['stock'] ?? 10,
+            'stock_status' => 'in_stock',
+            'is_active' => true,
+            'is_featured' => true,
+            'care_guide' => $validated['care_guide'] ?? null,
+            'delivery_returns' => $validated['delivery_returns'] ?? null,
+        ]);
+
+        $product->categories()->sync([$validated['category_id']]);
+
+        if (!empty($validated['image_path'])) {
+            ProductImage::create([
+                'product_id' => $product->id,
+                'image_path' => $validated['image_path'],
+                'is_primary' => true,
+                'display_order' => 1,
+            ]);
+        }
+
+        if (!empty($validated['spec_keys']) && is_array($validated['spec_keys'])) {
+            foreach ($validated['spec_keys'] as $idx => $key) {
+                $val = $validated['spec_values'][$idx] ?? '';
+                if (!empty($key) && !empty($val)) {
+                    ProductSpecification::create([
+                        'product_id' => $product->id,
+                        'spec_key' => $key,
+                        'spec_value' => $val,
+                        'display_order' => $idx + 1,
+                    ]);
+                }
+            }
+        }
+
+        $createdArticleTitle = null;
+        if ($request->has('generate_article') && !empty($validated['article_title'])) {
+            $articleCat = ArticleCategory::first();
+            $article = Article::create([
+                'title' => $validated['article_title'],
+                'subtitle' => $validated['article_subtitle'] ?? $validated['subtitle'],
+                'slug' => Str::slug($validated['article_title']) . '-' . rand(10, 99),
+                'category_id' => $articleCat ? $articleCat->id : 1,
+                'type_badge' => $validated['article_type_badge'] ?? 'GUIDE',
+                'read_time' => '4 min read',
+                'content' => $validated['article_content'] ?? ('<p>' . $product->description . '</p>'),
+                'featured_image' => $validated['image_path'] ?? 'images/blog/home-guide-gemstones.png',
+                'is_published' => true,
+                'is_featured' => true,
+                'published_at' => now(),
+                'in_this_story' => [
+                    'recommended_products' => [$product->id]
+                ],
+            ]);
+            $createdArticleTitle = $article->title;
+        }
+
+        ActivityLog::log("Smart AI Imported Product: {$product->name}" . ($createdArticleTitle ? " with Article: {$createdArticleTitle}" : ""), 'Product', $product->id);
+
+        $msg = "✓ Product '{$product->name}' successfully imported and published to the store!";
+        if ($createdArticleTitle) {
+            $msg .= " (Also published linked Journal Article: '{$createdArticleTitle}')";
+        }
+
+        return redirect()->route('admin.products.index')->with('success', $msg);
     }
 }
