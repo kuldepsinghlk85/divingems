@@ -41,8 +41,10 @@ class AdminSettingController extends Controller
     {
         $data = $request->validate([
             'code' => 'required|string|max:50|unique:coupons,code',
+            'description' => 'nullable|string|max:255',
+            'description_hindi' => 'nullable|string|max:255',
             'type' => 'required|in:percentage,fixed',
-            'value' => 'required|numeric|min:1',
+            'value' => 'required|numeric|min:0',
             'min_spend' => 'nullable|numeric|min:0',
             'max_discount' => 'nullable|numeric|min:0',
             'usage_limit' => 'nullable|integer|min:1',
@@ -56,6 +58,59 @@ class AdminSettingController extends Controller
         ActivityLog::log('Created coupon ' . $data['code'], 'Coupon');
 
         return back()->with('success', 'Coupon created successfully.');
+    }
+
+    public function destroyCoupon($id)
+    {
+        $coupon = Coupon::findOrFail($id);
+        $code = $coupon->code;
+        $coupon->delete();
+
+        ActivityLog::log('Deleted coupon ' . $code, 'Coupon');
+
+        return back()->with('success', "Coupon {$code} removed.");
+    }
+
+    public function resetCoupons()
+    {
+        Coupon::query()->delete();
+
+        Coupon::create([
+            'code' => 'DIVI10',
+            'description' => '10% discount on orders above ₹499',
+            'description_hindi' => '10% छूट — ₹499 से ऊपर के ऑर्डर पर',
+            'type' => 'percentage',
+            'value' => 10.00,
+            'min_spend' => 499.00,
+            'used_count' => 3,
+            'is_active' => true,
+        ]);
+
+        Coupon::create([
+            'code' => 'GEMS100',
+            'description' => 'Flat ₹100 discount on orders above ₹999',
+            'description_hindi' => '₹999+ ऑर्डर पर ₹100 की सीधी छूट',
+            'type' => 'fixed',
+            'value' => 100.00,
+            'min_spend' => 999.00,
+            'used_count' => 0,
+            'is_active' => true,
+        ]);
+
+        Coupon::create([
+            'code' => 'FREESHIP',
+            'description' => 'Free insured delivery on orders above ₹299',
+            'description_hindi' => 'मुफ़्त डिलीवरी — ₹299 से ऊपर',
+            'type' => 'fixed',
+            'value' => 0.00,
+            'min_spend' => 299.00,
+            'used_count' => 0,
+            'is_active' => true,
+        ]);
+
+        ActivityLog::log('Reset coupons to system defaults', 'Coupon');
+
+        return back()->with('success', 'Coupons reset to defaults.');
     }
 
     /**
@@ -179,5 +234,11 @@ class AdminSettingController extends Controller
     {
         $logs = ActivityLog::orderBy('id', 'desc')->paginate(25);
         return view('admin.settings.activity', compact('logs'));
+    }
+
+    public function clearActivity()
+    {
+        ActivityLog::truncate();
+        return back()->with('success', 'Activity logs cleared.');
     }
 }

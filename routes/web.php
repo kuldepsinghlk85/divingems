@@ -18,6 +18,8 @@ use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminHomepageDesignerController;
 use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminNotificationController;
+use App\Http\Controllers\Admin\AdminInvoiceDesignerController;
 use App\Http\Controllers\PageController;
 
 /*
@@ -151,9 +153,29 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::post('/settings', [AdminSettingController::class, 'updateSettings'])->name('settings.update');
     Route::get('/coupons', [AdminSettingController::class, 'coupons'])->name('coupons');
     Route::post('/coupons', [AdminSettingController::class, 'storeCoupon'])->name('coupons.store');
+    Route::post('/coupons/reset', [AdminSettingController::class, 'resetCoupons'])->name('coupons.reset');
+    Route::delete('/coupons/{id}', [AdminSettingController::class, 'destroyCoupon'])->name('coupons.destroy');
+
     Route::get('/subscriptions', [AdminSettingController::class, 'subscriptions'])->name('subscriptions');
     Route::post('/subscriptions', [AdminSettingController::class, 'updateSubscriptions'])->name('subscriptions.update');
     Route::post('/subscriptions/reminder', [AdminSettingController::class, 'storeReminder'])->name('subscriptions.reminder.store');
     Route::post('/subscriptions/reminder/{id}/toggle', [AdminSettingController::class, 'toggleReminder'])->name('subscriptions.reminder.toggle');
+
+    // Notifications & WhatsApp Templates
+    Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])->name('notifications.read_all');
+    Route::post('/notifications/clear', [AdminNotificationController::class, 'clearAll'])->name('notifications.clear');
+    Route::post('/notifications/settings', [AdminNotificationController::class, 'updateSettings'])->name('notifications.settings');
+    Route::get('/templates', [AdminNotificationController::class, 'templates'])->name('templates');
+    Route::post('/templates', [AdminNotificationController::class, 'updateTemplate'])->name('templates.update');
+    Route::post('/templates/reset', [AdminNotificationController::class, 'resetTemplate'])->name('templates.reset');
+
+    // Receipt & Invoice Designer
+    Route::get('/invoice-designer', [AdminInvoiceDesignerController::class, 'index'])->name('invoice_designer.index');
+    Route::post('/invoice-designer', [AdminInvoiceDesignerController::class, 'update'])->name('invoice_designer.update');
+    Route::post('/invoice-designer/reset', [AdminInvoiceDesignerController::class, 'reset'])->name('invoice_designer.reset');
+
+    // Activity Logs
     Route::get('/activity', [AdminSettingController::class, 'activity'])->name('activity');
+    Route::post('/activity/clear', [AdminSettingController::class, 'clearActivity'])->name('activity.clear');
 });

@@ -108,27 +108,38 @@
                 Orders
             </a>
 
-            <a href="{{ route('admin.orders.index') }}" class="sidebar-nav-link">
+            <a href="{{ route('admin.invoice_designer.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.invoice_designer.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-                Invoice Designer
+                Receipt / Invoice Designer
             </a>
 
-            <a href="{{ route('admin.enquiries.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.enquiries.*') ? 'active' : '' }}">
+            @php $unreadCount = \App\Models\Notification::where('is_read', false)->count(); @endphp
+            <a href="{{ route('admin.notifications.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}" style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span>Notifications</span>
+                </div>
+                @if($unreadCount > 0)
+                    <span style="background: #16A34A; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px;">{{ $unreadCount }}</span>
+                @endif
+            </a>
+
+            <a href="{{ route('admin.templates') }}" class="sidebar-nav-link {{ request()->routeIs('admin.templates*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                Enquiries
+                Templates
             </a>
 
-            <a href="{{ route('admin.coupons') }}" class="sidebar-nav-link {{ request()->routeIs('admin.coupons') ? 'active' : '' }}">
+            <a href="{{ route('admin.coupons') }}" class="sidebar-nav-link {{ request()->routeIs('admin.coupons*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path></svg>
                 Coupons
             </a>
 
-            <a href="{{ route('admin.activity') }}" class="sidebar-nav-link {{ request()->routeIs('admin.activity') ? 'active' : '' }}">
+            <a href="{{ route('admin.activity') }}" class="sidebar-nav-link {{ request()->routeIs('admin.activity*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                 Activity Logs
             </a>
 
-            <a href="{{ route('admin.settings') }}" class="sidebar-nav-link {{ request()->routeIs('admin.settings') ? 'active' : '' }}">
+            <a href="{{ route('admin.settings') }}" class="sidebar-nav-link {{ request()->routeIs('admin.settings*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                 Settings
             </a>

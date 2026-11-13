@@ -11,6 +11,8 @@ class Coupon extends Model
 
     protected $fillable = [
         'code',
+        'description',
+        'description_hindi',
         'type',
         'value',
         'min_spend',

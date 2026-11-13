@@ -13,6 +13,12 @@ class Notification extends Model
         'title',
         'message',
         'type',
+        'order_number',
+        'customer_name',
+        'customer_phone',
+        'items_count',
+        'amount',
+        'payment_method',
         'is_read',
         'link',
     ];
