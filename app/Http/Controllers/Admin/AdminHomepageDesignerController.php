@@ -92,6 +92,11 @@ class AdminHomepageDesignerController extends Controller
                 'desc' => 'चार आर्टिकल कार्ड्स विथ रीड टाइम, हेडिंग्स और कवर्स',
                 'icon' => '📖'
             ],
+            'about_intro' => [
+                'name' => 'अबाउट अस एवं विशेषताएं / About DIVINGEMS & Pillars',
+                'desc' => 'स्टोर का परिचय, ऑफलाइन अनुभव, पारदर्शिता और व्हाई चूज अस के मुख्य स्तंभ',
+                'icon' => '📜'
+            ],
         ];
 
         return view('admin.designer.index', compact('sections', 'categories', 'sectionTypes'));

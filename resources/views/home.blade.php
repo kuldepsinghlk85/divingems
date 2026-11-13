@@ -572,6 +572,71 @@
                 </div>
             </section>
 
+        {{-- 12. ABOUT INTRO & PILLARS MODULE --}}
+        @elseif($section->type === 'about_intro')
+            <section class="modular-section" style="background: #FAF7F2; padding: 70px 0; border-top: 1px solid #EAE0CE; border-bottom: 1px solid #EAE0CE;">
+                <div class="container-wide">
+                    <div class="modular-section-header" style="max-width: 820px; margin: 0 auto 40px auto; text-align: center;">
+                        <div class="modular-section-badge">{{ $section->badge_text ?: 'ABOUT DIVINGEMS' }}</div>
+                        <h2 class="modular-section-title">{{ $section->title ?: 'Meaningful Pieces. Thoughtfully Chosen.' }}</h2>
+                        <div class="modular-section-divider">✦</div>
+                        <p class="modular-section-sub" style="font-size: 1.05rem; line-height: 1.8; color: #4A4641; margin-top: 16px;">
+                            {{ $section->content_data['intro_text'] ?? ($section->subtitle ?: 'DIVINGEMS brings together crystals, gemstones and spiritual essentials with the care of an experienced offline business and the convenience of online shopping. Explore crystal bracelets, sacred malas, Vastu items, Feng Shui accessories and thoughtful spiritual gifts. We value clear product descriptions, material transparency and laboratory documentation where specified. Whether you are choosing something for yourself, your home or a loved one, our aim is to make the experience informed, personal and easy to navigate.') }}
+                        </p>
+                    </div>
+
+                    <!-- 4 Pillars Grid (Why Choose Us) -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-bottom: 40px;">
+                        <div style="background: #FFF; border: 1px solid #EAE0CE; border-radius: 6px; padding: 28px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <div style="font-size: 24px; margin-bottom: 12px; color: #A67C37;">🏛️</div>
+                            <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; font-weight: 700; color: #141414; margin: 0 0 8px 0;">
+                                Experience Behind the Store
+                            </h3>
+                            <p style="font-size: 0.9rem; line-height: 1.65; color: #5C564F; margin: 0;">
+                                Our online journey grows from an established background in offline business and customer service.
+                            </p>
+                        </div>
+
+                        <div style="background: #FFF; border: 1px solid #EAE0CE; border-radius: 6px; padding: 28px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <div style="font-size: 24px; margin-bottom: 12px; color: #A67C37;">✨</div>
+                            <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; font-weight: 700; color: #141414; margin: 0 0 8px 0;">
+                                A Considered Collection
+                            </h3>
+                            <p style="font-size: 0.9rem; line-height: 1.65; color: #5C564F; margin: 0;">
+                                Explore bracelets, malas, gemstones, Vastu items, Feng Shui accessories and spiritual gifts in one place.
+                            </p>
+                        </div>
+
+                        <div style="background: #FFF; border: 1px solid #EAE0CE; border-radius: 6px; padding: 28px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <div style="font-size: 24px; margin-bottom: 12px; color: #A67C37;">🔍</div>
+                            <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; font-weight: 700; color: #141414; margin: 0 0 8px 0;">
+                                Product Info That Matters
+                            </h3>
+                            <p style="font-size: 0.9rem; line-height: 1.65; color: #5C564F; margin: 0;">
+                                Choose with attention to materials, measurements, finish and the documentation offered for the specific product.
+                            </p>
+                        </div>
+
+                        <div style="background: #FFF; border: 1px solid #EAE0CE; border-radius: 6px; padding: 28px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <div style="font-size: 24px; margin-bottom: 12px; color: #A67C37;">📜</div>
+                            <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; font-weight: 700; color: #141414; margin: 0 0 8px 0;">
+                                Certification Where Specified
+                            </h3>
+                            <p style="font-size: 0.9rem; line-height: 1.65; color: #5C564F; margin: 0;">
+                                Laboratory-certified products are identified individually. Review report details and inclusions on each listing.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <a href="{{ route('about') }}" class="btn-gold" style="display: inline-flex; align-items: center; gap: 8px;">
+                            <span>Read Our Full Story</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
         @endif
 
     @endforeach

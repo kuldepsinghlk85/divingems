@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -26,7 +26,7 @@
                 </svg>
                 <div class="brand-text">
                     <span class="brand-title">DIVINGEMS<span>.com</span></span>
-                    <span class="brand-tagline">GEMS · JEWELS · DIVINE</span>
+                    <span class="brand-tagline">Crystals, Gemstones & Spiritual Essentials</span>
                 </div>
             </a>
 
@@ -74,8 +74,13 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('home') }}#community" class="nav-link">
-                            Community
+                        <a href="{{ route('about') }}" class="nav-link {{ request()->is('about*') ? 'active' : '' }}">
+                            About Us
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('contact') }}" class="nav-link {{ request()->is('contact*') ? 'active' : '' }}">
+                            Contact
                         </a>
                     </li>
                 </ul>
@@ -137,19 +142,22 @@
                         </svg>
                         <div class="brand-text">
                             <span class="brand-title">DIVINGEMS<span>.com</span></span>
-                            <span class="brand-tagline">GEMS · JEWELS · DIVINE</span>
+                            <span class="brand-tagline">Crystals, Gemstones & Spiritual Essentials</span>
                         </div>
                     </a>
-                    <p style="font-size: 0.85rem; color: #A39E93; line-height: 1.6; max-width: 260px;">
-                        Meaningful gemstone jewellery inspired by zodiac wisdom, sacred symbols and timeless craft.
+                    <p style="font-size: 0.85rem; color: #A39E93; line-height: 1.6; max-width: 280px; margin-bottom: 12px;">
+                        Discover bracelets, gemstones, malas and spiritual gifts at DIVINGEMS. Product details and available certification are specified on each listing.
                     </p>
+                    <div style="font-size: 0.82rem; color: #D4AF37;">
+                        Support: <a href="mailto:divingems@gmail.com" style="color: #D4AF37; text-decoration: underline;">divingems@gmail.com</a>
+                    </div>
                 </div>
 
                 <!-- Shop Links -->
                 <div>
                     <h4 class="footer-col-title">Shop</h4>
                     <ul class="footer-links">
-                        <li><a href="{{ route('collections') }}" class="footer-link">Collections</a></li>
+                        <li><a href="{{ route('collections') }}" class="footer-link">All Collections</a></li>
                         <li><a href="{{ route('collection.show', 'zodiac-bracelets') }}" class="footer-link">Zodiac Bracelets</a></li>
                         <li><a href="{{ route('collection.show', 'gold-silver') }}" class="footer-link">Gold & Silver</a></li>
                         <li><a href="{{ route('collection.show', 'sacred-essentials') }}" class="footer-link">Sacred Essentials</a></li>
@@ -161,20 +169,22 @@
                 <div>
                     <h4 class="footer-col-title">About</h4>
                     <ul class="footer-links">
-                        <li><a href="{{ route('journal.index') }}" class="footer-link">Our Story</a></li>
+                        <li><a href="{{ route('about') }}" class="footer-link">Our Story</a></li>
+                        <li><a href="{{ route('about') }}#why-us" class="footer-link">Why Choose Us</a></li>
                         <li><a href="{{ route('journal.index') }}" class="footer-link">The DIVINGEMS Journal</a></li>
-                        <li><a href="{{ route('home') }}#community" class="footer-link">Community</a></li>
                         <li><a href="{{ route('order.track') }}" class="footer-link">Track Your Order</a></li>
+                        <li><a href="{{ route('contact') }}" class="footer-link">Contact Us</a></li>
                     </ul>
                 </div>
 
                 <!-- Help Links -->
                 <div>
-                    <h4 class="footer-col-title">Help</h4>
+                    <h4 class="footer-col-title">Customer Care</h4>
                     <ul class="footer-links">
-                        <li><a href="{{ route('journal.show', 'small-rituals-for-lasting-beauty') }}" class="footer-link">Care Guide</a></li>
-                        <li><a href="{{ route('collections') }}" class="footer-link">Shipping & Delivery</a></li>
-                        <li><a href="{{ route('collections') }}" class="footer-link">Returns & Exchanges</a></li>
+                        <li><a href="{{ route('faq') }}" class="footer-link">FAQs & Guidance</a></li>
+                        <li><a href="{{ route('shipping') }}" class="footer-link">Shipping & Delivery</a></li>
+                        <li><a href="{{ route('returns') }}" class="footer-link">Returns & Refunds</a></li>
+                        <li><a href="{{ route('journal.show', 'small-rituals-for-lasting-beauty') }}" class="footer-link">Gemstone Care Guide</a></li>
                         <li><a href="{{ route('admin.login') }}" class="footer-link">Admin Portal</a></li>
                     </ul>
                 </div>
@@ -182,7 +192,7 @@
                 <!-- Stay Connected Newsletter -->
                 <div class="footer-newsletter-box">
                     <h4 class="footer-col-title">Stay Connected</h4>
-                    <p class="footer-newsletter-text">Get collection updates, new arrivals and mindful stories from DIVINGEMS.</p>
+                    <p class="footer-newsletter-text">Crystals, gemstones and spiritual essentials, chosen with care.</p>
                     <form action="{{ route('newsletter.subscribe') }}" method="POST" class="newsletter-form">
                         @csrf
                         <input type="email" name="email" class="newsletter-input" placeholder="Enter your email address" required>
@@ -209,11 +219,13 @@
 
             <!-- Footer Bottom -->
             <div class="footer-bottom">
-                <div>© {{ date('Y') }} DIVINGEMS.com. All Rights Reserved.</div>
+                <div>© {{ date('Y') }} DIVINGEMS.com. All Rights Reserved. · Reg No: <strong>09AUDPK6610P2Z7</strong></div>
                 <div class="footer-legal-links">
-                    <a href="#">Privacy Policy</a>
-                    <a href="#">Terms of Service</a>
-                    <a href="#">Contact</a>
+                    <a href="{{ route('privacy') }}">Privacy Policy</a>
+                    <a href="{{ route('returns') }}">Returns & Refunds</a>
+                    <a href="{{ route('shipping') }}">Shipping Policy</a>
+                    <a href="{{ route('faq') }}">FAQs</a>
+                    <a href="{{ route('contact') }}">Contact</a>
                 </div>
             </div>
         </div>

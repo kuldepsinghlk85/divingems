@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\AdminArticleController;
 use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminHomepageDesignerController;
+use App\Http\Controllers\PageController;
 
 /*
 |--------------------------------------------------------------------------
@@ -55,6 +56,15 @@ Route::get('/order/track', [CheckoutController::class, 'track'])->name('order.tr
 // Public Enquiries & Newsletter
 Route::post('/enquire', [EnquiryController::class, 'store'])->name('enquire.store');
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
+
+// Information, Editorial & Policy Pages
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+Route::get('/returns', [PageController::class, 'returns'])->name('returns');
+Route::get('/shipping', [PageController::class, 'shipping'])->name('shipping');
+Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
+Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::post('/contact', [PageController::class, 'contactSubmit'])->name('contact.submit');
 
 /*
 |--------------------------------------------------------------------------
