@@ -69,6 +69,7 @@ class AdminProductController extends Controller
             'categories' => 'nullable|array',
             'zodiac_signs' => 'nullable|array',
             'image_path' => 'nullable|string|max:255',
+            'video_url' => 'nullable|string|max:500',
         ]);
 
         $data['slug'] = Str::slug($data['name']);
@@ -92,7 +93,8 @@ class AdminProductController extends Controller
             $product->zodiacSigns()->sync($request->zodiac_signs);
         }
 
-        // Image from media picker or upload
+        // 1. Primary Image from media picker or upload
+        $hasPrimary = false;
         if ($request->filled('image_path')) {
             ProductImage::create([
                 'product_id' => $product->id,
@@ -100,9 +102,10 @@ class AdminProductController extends Controller
                 'is_primary' => true,
                 'display_order' => 1,
             ]);
+            $hasPrimary = true;
         } elseif ($request->hasFile('image')) {
             $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
+            $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
             $file->move(public_path('images/uploads'), $filename);
             ProductImage::create([
                 'product_id' => $product->id,
@@ -110,6 +113,37 @@ class AdminProductController extends Controller
                 'is_primary' => true,
                 'display_order' => 1,
             ]);
+            $hasPrimary = true;
+        }
+
+        // 2. Additional Gallery Images (2-3+ photos for slider)
+        $order = 2;
+        if ($request->hasFile('additional_images')) {
+            foreach ($request->file('additional_images') as $aFile) {
+                if ($aFile && $aFile->isValid()) {
+                    $aName = time() . '_' . $order . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $aFile->getClientOriginalName());
+                    $aFile->move(public_path('images/uploads'), $aName);
+                    ProductImage::create([
+                        'product_id' => $product->id,
+                        'image_path' => 'images/uploads/' . $aName,
+                        'is_primary' => !$hasPrimary && $order === 2,
+                        'display_order' => $order++,
+                    ]);
+                }
+            }
+        }
+
+        if ($request->filled('gallery_paths') && is_array($request->gallery_paths)) {
+            foreach ($request->gallery_paths as $gPath) {
+                if (!empty($gPath)) {
+                    ProductImage::create([
+                        'product_id' => $product->id,
+                        'image_path' => $gPath,
+                        'is_primary' => !$hasPrimary && $order === 2,
+                        'display_order' => $order++,
+                    ]);
+                }
+            }
         }
 
         // Variants if provided
@@ -175,6 +209,7 @@ class AdminProductController extends Controller
             'care_guide' => 'nullable|string',
             'delivery_returns' => 'nullable|string',
             'image_path' => 'nullable|string|max:255',
+            'video_url' => 'nullable|string|max:500',
             'spec_keys' => 'nullable|array',
             'spec_values' => 'nullable|array',
         ]);
@@ -203,6 +238,22 @@ class AdminProductController extends Controller
             }
         }
 
+        // 1. Delete selected existing images
+        if ($request->filled('delete_image_ids') && is_array($request->delete_image_ids)) {
+            ProductImage::where('product_id', $product->id)
+                ->whereIn('id', $request->delete_image_ids)
+                ->delete();
+        }
+
+        // 2. Set primary image from existing images if specified
+        if ($request->filled('primary_image_id')) {
+            ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
+            ProductImage::where('product_id', $product->id)
+                ->where('id', $request->primary_image_id)
+                ->update(['is_primary' => true]);
+        }
+
+        // 3. New primary cover image (from single cover picker or upload)
         if ($request->filled('image_path')) {
             ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
             ProductImage::create([
@@ -213,7 +264,7 @@ class AdminProductController extends Controller
             ]);
         } elseif ($request->hasFile('image')) {
             $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
+            $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
             $file->move(public_path('images/uploads'), $filename);
             
             ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
@@ -223,6 +274,36 @@ class AdminProductController extends Controller
                 'is_primary' => true,
                 'display_order' => 0,
             ]);
+        }
+
+        // 4. Multiple additional photos for product slider (2-3+ photos)
+        $maxOrder = ProductImage::where('product_id', $product->id)->max('display_order') ?? 0;
+        if ($request->hasFile('additional_images')) {
+            foreach ($request->file('additional_images') as $aIdx => $aFile) {
+                if ($aFile && $aFile->isValid()) {
+                    $aName = time() . '_' . ($maxOrder + $aIdx + 1) . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $aFile->getClientOriginalName());
+                    $aFile->move(public_path('images/uploads'), $aName);
+                    ProductImage::create([
+                        'product_id' => $product->id,
+                        'image_path' => 'images/uploads/' . $aName,
+                        'is_primary' => false,
+                        'display_order' => $maxOrder + $aIdx + 1,
+                    ]);
+                }
+            }
+        }
+
+        if ($request->filled('gallery_paths') && is_array($request->gallery_paths)) {
+            foreach ($request->gallery_paths as $gIdx => $gPath) {
+                if (!empty($gPath)) {
+                    ProductImage::create([
+                        'product_id' => $product->id,
+                        'image_path' => $gPath,
+                        'is_primary' => false,
+                        'display_order' => $maxOrder + $gIdx + 5,
+                    ]);
+                }
+            }
         }
 
         ActivityLog::log('Updated product: ' . $product->name, 'Product', $product->id);

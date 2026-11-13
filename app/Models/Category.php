@@ -20,13 +20,35 @@ class Category extends Model
         'is_featured_home',
         'display_order',
         'is_active',
+        'video_url',
+        'gallery_images',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'is_featured_home' => 'boolean',
         'display_order' => 'integer',
+        'gallery_images' => 'array',
     ];
+
+    public function getVideoEmbedUrlAttribute(): ?string
+    {
+        if (empty($this->video_url)) {
+            return null;
+        }
+
+        $url = trim($this->video_url);
+
+        if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $url, $m)) {
+            return 'https://www.youtube.com/embed/' . $m[1] . '?autoplay=1&rel=0';
+        }
+
+        if (preg_match('/vimeo\.com\/(?:video\/)?([0-9]+)/', $url, $m)) {
+            return 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1';
+        }
+
+        return $url;
+    }
 
     public function parent()
     {

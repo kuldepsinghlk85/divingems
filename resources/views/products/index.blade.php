@@ -22,12 +22,62 @@
         
         <!-- Header Section -->
         <div style="margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #EAE0CE;">
-            <h1 class="section-heading-title" style="margin-bottom: 6px;">
-                {{ $currentCategory ? $currentCategory->name : 'Fine Jewellery & Sacred Gemstones' }}
-            </h1>
-            <p class="section-heading-subtitle" style="margin: 0; max-width: 800px;">
-                {{ $currentCategory ? $currentCategory->description : 'Handcrafted natural crystals, astrological zodiac bracelets, gold & silver pieces, and sacred prayer essentials.' }}
-            </p>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;">
+                <div>
+                    <h1 class="section-heading-title" style="margin-bottom: 6px;">
+                        {{ $currentCategory ? $currentCategory->name : 'Fine Jewellery & Sacred Gemstones' }}
+                    </h1>
+                    <p class="section-heading-subtitle" style="margin: 0; max-width: 800px;">
+                        {{ $currentCategory ? $currentCategory->description : 'Handcrafted natural crystals, astrological zodiac bracelets, gold & silver pieces, and sacred prayer essentials.' }}
+                    </p>
+                </div>
+
+                @if($currentCategory && !empty($currentCategory->video_embed_url))
+                    <button type="button" class="btn-outline-card" onclick="document.getElementById('catVideoModal').style.display='flex'" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 12px; font-weight: 700; border-color: #D4AF37; color: #141414; background: #FAF7F2;">
+                        <span style="color: #D4AF37;">▶</span> Watch Category Film
+                    </button>
+                @endif
+            </div>
+
+            <!-- Category Gallery Image Slider (if current category has gallery photos) -->
+            @if($currentCategory && !empty($currentCategory->gallery_images) && count($currentCategory->gallery_images) > 0)
+                <div class="category-slider-wrap" id="catSliderWrap" style="position: relative; margin-top: 18px; border-radius: 6px; overflow: hidden; height: 260px; background: #141414; border: 1px solid #EAE0CE;">
+                    <div id="catSlidesContainer" style="display: flex; height: 100%; transition: transform 0.5s ease;">
+                        @foreach($currentCategory->gallery_images as $cgIdx => $cgImg)
+                            <div style="min-width: 100%; height: 100%; background: url('{{ asset($cgImg) }}') center/cover no-repeat; position: relative;">
+                                <div style="position: absolute; bottom: 12px; right: 16px; background: rgba(20,20,20,0.7); color: #D4AF37; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 600;">
+                                    View {{ $cgIdx + 1 }} of {{ count($currentCategory->gallery_images) }}
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    @if(count($currentCategory->gallery_images) > 1)
+                        <button type="button" class="gallery-nav-btn gallery-nav-prev" onclick="moveCategorySlide(-1)">‹</button>
+                        <button type="button" class="gallery-nav-btn gallery-nav-next" onclick="moveCategorySlide(1)">›</button>
+                    @endif
+                </div>
+
+                <script>
+                    let currentCatSlide = 0;
+                    const totalCatSlides = {{ count($currentCategory->gallery_images) }};
+                    function moveCategorySlide(delta) {
+                        currentCatSlide = (currentCatSlide + delta + totalCatSlides) % totalCatSlides;
+                        document.getElementById('catSlidesContainer').style.transform = `translateX(-${currentCatSlide * 100}%)`;
+                    }
+                </script>
+            @endif
+
+            <!-- Category Video Modal -->
+            @if($currentCategory && !empty($currentCategory->video_embed_url))
+                <div id="catVideoModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+                    <div style="position: relative; width: 90%; max-width: 800px; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid #D4AF37;">
+                        <button type="button" onclick="document.getElementById('catVideoModal').style.display='none'" style="position: absolute; top: 10px; right: 14px; background: none; border: none; color: #FFF; font-size: 24px; cursor: pointer; z-index: 10;">✕</button>
+                        <div style="padding-bottom: 56.25%; height: 0; position: relative;">
+                            <iframe src="{{ $currentCategory->video_embed_url }}" style="position: absolute; top:0; left:0; width:100%; height:100%; border:none;" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- Catalog Top Toolbar -->

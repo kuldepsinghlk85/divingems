@@ -21,18 +21,71 @@
     <!-- Product Details Main Layout (02 & 07-Product-Description.png) -->
     <section class="container-wide">
         <div class="product-detail-layout">
-            <!-- Left: Gallery -->
+            <!-- Left: Gallery & Slider -->
+            @php
+                $allImages = $product->images->isNotEmpty() ? $product->images : collect([
+                    (object)['url' => $product->main_image_url, 'alt_text' => $product->name, 'is_primary' => true]
+                ]);
+                $hasVideo = !empty($product->video_embed_url);
+                $totalMediaCount = $allImages->count() + ($hasVideo ? 1 : 0);
+            @endphp
             <div class="product-gallery-wrap">
-                <div class="product-main-image">
-                    <img id="mainProductImg" src="{{ $product->main_image_url }}" alt="{{ $product->name }}">
+                <!-- Main Slider Viewport -->
+                <div class="product-slider-container" style="position: relative; border-radius: 6px; overflow: hidden; background: #FAF7F2; border: 1px solid #EAE0CE;">
+                    
+                    <!-- Media Counter / Type Badge -->
+                    <div id="mediaCounterBadge" style="position: absolute; top: 12px; left: 12px; z-index: 5; background: rgba(20,20,20,0.8); color: #D4AF37; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; backdrop-filter: blur(4px);">
+                        Photo 1 of {{ $totalMediaCount }}
+                    </div>
+
+                    <!-- Main Image Viewport -->
+                    <div class="product-main-image" id="mainProductImageWrap" style="position: relative; height: 480px; display: flex; align-items: center; justify-content: center; background: #FAF7F2;">
+                        <img id="mainProductImg" src="{{ $product->main_image_url }}" alt="{{ $product->name }}" style="max-height: 100%; max-width: 100%; object-fit: contain; transition: opacity 0.25s ease;">
+                    </div>
+
+                    <!-- Main Video Viewport (Hidden until video slide is selected) -->
+                    @if($hasVideo)
+                        <div id="mainProductVideoWrap" style="display: none; height: 480px; width: 100%; background: #000; align-items: center; justify-content: center;">
+                            <iframe id="mainProductVideoIframe" src="" data-src="{{ $product->video_embed_url }}" style="width: 100%; height: 100%; border: none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    @endif
+
+                    <!-- Prev / Next Slider Arrows -->
+                    @if($totalMediaCount > 1)
+                        <button type="button" class="gallery-nav-btn gallery-nav-prev" onclick="navigateProductMedia(-1)" aria-label="Previous Slide">
+                            ‹
+                        </button>
+                        <button type="button" class="gallery-nav-btn gallery-nav-next" onclick="navigateProductMedia(1)" aria-label="Next Slide">
+                            ›
+                        </button>
+                    @endif
                 </div>
-                @if($product->images->count() > 1)
-                    <div class="product-thumbs-grid">
-                        @foreach($product->images as $idx => $img)
-                            <div class="product-thumb {{ $idx === 0 ? 'active' : '' }}" onclick="switchMainImage('{{ $img->url }}', this)">
-                                <img src="{{ $img->url }}" alt="{{ $img->alt_text }}">
+
+                <!-- Thumbnails Strip (Detail View / Alternate View / Video) -->
+                @if($totalMediaCount > 1)
+                    <div class="product-thumbs-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; margin-top: 14px;">
+                        @foreach($allImages as $idx => $img)
+                            <div class="product-thumb-item {{ $idx === 0 ? 'active' : '' }}" 
+                                 id="thumbItem_{{ $idx }}"
+                                 onclick="selectProductMedia({{ $idx }})">
+                                <img src="{{ $img->url }}" alt="{{ $img->alt_text ?: $product->name }}" style="width: 100%; height: 72px; object-fit: cover; display: block;">
+                                <div style="font-size: 9px; font-weight: 700; text-align: center; padding: 3px 0; background: #FAF7F2; color: #444; border-top: 1px solid #EAE0CE; text-transform: uppercase;">
+                                    {{ $idx === 0 ? 'Main View' : ($idx === 1 ? 'Detail View' : 'Alternate View') }}
+                                </div>
                             </div>
                         @endforeach
+
+                        @if($hasVideo)
+                            <div class="product-thumb-item" 
+                                 id="thumbItem_{{ $allImages->count() }}"
+                                 onclick="selectProductMedia({{ $allImages->count() }})" 
+                                 style="background: #141414; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 93px;">
+                                <div style="width: 28px; height: 28px; border-radius: 50%; background: #D4AF37; display: flex; align-items: center; justify-content: center; margin-bottom: 4px;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#141414"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                </div>
+                                <span style="font-size: 9px; font-weight: 700; color: #D4AF37; text-transform: uppercase; letter-spacing: 0.5px;">Video View</span>
+                            </div>
+                        @endif
                     </div>
                 @endif
             </div>
@@ -183,8 +236,32 @@
                     </table>
                 </div>
 
-                <div class="product-macro-image">
-                    <img src="{{ asset('images/products/scorpio-macro-desc.png') }}" alt="{{ $product->name }} Macro Detail">
+                <div class="product-macro-image" style="display: flex; flex-direction: column; gap: 14px;">
+                    @if(!empty($product->video_embed_url))
+                        <div style="border: 1px solid #EAE0CE; border-radius: 6px; overflow: hidden; background: #000; box-shadow: 0 4px 14px rgba(0,0,0,0.06);">
+                            <div style="background: #141414; color: #D4AF37; padding: 7px 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
+                                <span>▶</span> SACRED SHOWCASE VIDEO
+                            </div>
+                            <div style="position: relative; padding-bottom: 56.25%; height: 0;">
+                                <iframe src="{{ $product->video_embed_url }}" style="position: absolute; top:0; left:0; width:100%; height:100%; border:none;" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($product->images->count() > 1)
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            @foreach($product->images->slice(1, 2) as $dIdx => $extraImg)
+                                <div style="border: 1px solid #EAE0CE; border-radius: 4px; overflow: hidden; background: #FFF; text-align: center;">
+                                    <img src="{{ $extraImg->url }}" alt="{{ $product->name }}" style="width: 100%; height: 140px; object-fit: cover; display: block;">
+                                    <div style="padding: 5px; font-size: 10px; font-weight: 700; color: #141414; background: #FAF7F2; border-top: 1px solid #EAE0CE; text-transform: uppercase;">
+                                        {{ $dIdx === 0 ? 'Detail View' : 'Alternate View' }}
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @elseif(file_exists(public_path('images/products/scorpio-macro-desc.png')))
+                        <img src="{{ asset('images/products/scorpio-macro-desc.png') }}" alt="{{ $product->name }} Macro Detail">
+                    @endif
                 </div>
             </div>
         </div>
@@ -339,10 +416,64 @@
     let currentVariantId = '';
     let currentQuantity = 1;
 
+    const mediaSlides = [
+        @foreach($allImages as $idx => $img)
+            { type: 'image', src: '{{ $img->url }}', label: '{{ $idx === 0 ? "Main View" : ($idx === 1 ? "Detail View" : "Alternate View") }}' },
+        @endforeach
+        @if($hasVideo)
+            { type: 'video', src: '{{ $product->video_embed_url }}', label: 'Video Showcase' },
+        @endif
+    ];
+    let currentMediaIndex = 0;
+
+    function selectProductMedia(index) {
+        if (!mediaSlides || mediaSlides.length === 0) return;
+        if (index < 0) index = mediaSlides.length - 1;
+        if (index >= mediaSlides.length) index = 0;
+        currentMediaIndex = index;
+        const item = mediaSlides[index];
+
+        const imgWrap = document.getElementById('mainProductImageWrap');
+        const imgEl = document.getElementById('mainProductImg');
+        const videoWrap = document.getElementById('mainProductVideoWrap');
+        const videoIframe = document.getElementById('mainProductVideoIframe');
+        const badge = document.getElementById('mediaCounterBadge');
+
+        if (item.type === 'video') {
+            if (imgWrap) imgWrap.style.display = 'none';
+            if (videoWrap) {
+                videoWrap.style.display = 'flex';
+                if (videoIframe && !videoIframe.src) {
+                    videoIframe.src = item.src;
+                }
+            }
+            if (badge) badge.textContent = '▶ Video Showcase';
+        } else {
+            if (videoWrap) videoWrap.style.display = 'none';
+            if (imgWrap) imgWrap.style.display = 'flex';
+            if (imgEl) {
+                imgEl.style.opacity = '0.3';
+                imgEl.src = item.src;
+                setTimeout(() => imgEl.style.opacity = '1', 50);
+            }
+            if (badge) badge.textContent = `Photo ${index + 1} of ${mediaSlides.length}`;
+        }
+
+        document.querySelectorAll('.product-thumb-item').forEach((t, i) => {
+            t.classList.toggle('active', i === index);
+        });
+    }
+
+    function navigateProductMedia(delta) {
+        navigateMediaSlide(delta);
+    }
+
+    function navigateMediaSlide(delta) {
+        selectProductMedia(currentMediaIndex + delta);
+    }
+
     function switchMainImage(url, thumbEl) {
-        document.getElementById('mainProductImg').src = url;
-        document.querySelectorAll('.product-thumb').forEach(t => t.classList.remove('active'));
-        if (thumbEl) thumbEl.classList.add('active');
+        selectProductMedia(0);
     }
 
     function selectSize(size, variantId, btn) {

@@ -58,6 +58,8 @@ class AdminCategoryController extends Controller
             'description' => 'nullable|string|max:1000',
             'icon' => 'nullable|string|max:50',
             'image_path' => 'nullable|string|max:255',
+            'video_url' => 'nullable|string|max:500',
+            'gallery_images' => 'nullable|array',
         ]);
 
         $slug = !empty($request->slug) ? Str::slug($request->slug) : Str::slug($request->name);
@@ -78,6 +80,21 @@ class AdminCategoryController extends Controller
             $imagePath = 'images/categories/' . $filename;
         }
 
+        // Multiple gallery images for category slider
+        $galleryImages = [];
+        if ($request->hasFile('category_gallery')) {
+            foreach ($request->file('category_gallery') as $gIdx => $gFile) {
+                if ($gFile && $gFile->isValid()) {
+                    $gName = time() . '_' . $gIdx . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $gFile->getClientOriginalName());
+                    $gFile->move(public_path('images/categories'), $gName);
+                    $galleryImages[] = 'images/categories/' . $gName;
+                }
+            }
+        }
+        if ($request->filled('gallery_paths') && is_array($request->gallery_paths)) {
+            $galleryImages = array_merge($galleryImages, array_filter($request->gallery_paths));
+        }
+
         $maxOrder = Category::max('display_order') ?? 0;
 
         $category = Category::create([
@@ -87,6 +104,8 @@ class AdminCategoryController extends Controller
             'description' => $request->description,
             'icon' => $request->icon ?: 'sparkles',
             'image' => $imagePath,
+            'video_url' => $request->video_url,
+            'gallery_images' => !empty($galleryImages) ? $galleryImages : null,
             'is_featured_home' => $request->boolean('is_featured_home', true),
             'is_active' => true,
             'display_order' => $maxOrder + 1,
@@ -108,6 +127,7 @@ class AdminCategoryController extends Controller
             'description' => 'nullable|string|max:1000',
             'icon' => 'nullable|string|max:50',
             'image_path' => 'nullable|string|max:255',
+            'video_url' => 'nullable|string|max:500',
         ]);
 
         $data = [
@@ -115,6 +135,7 @@ class AdminCategoryController extends Controller
             'name_hindi' => $request->name_hindi,
             'description' => $request->description,
             'icon' => $request->icon ?: $category->icon,
+            'video_url' => $request->video_url,
             'is_featured_home' => $request->boolean('is_featured_home', $category->is_featured_home),
         ];
 
@@ -130,6 +151,28 @@ class AdminCategoryController extends Controller
             $file->move(public_path('images/categories'), $filename);
             $data['image'] = 'images/categories/' . $filename;
         }
+
+        // Handle category gallery images
+        $gallery = $category->gallery_images ?: [];
+        if ($request->has('remove_gallery_indexes') && is_array($request->remove_gallery_indexes)) {
+            foreach ($request->remove_gallery_indexes as $remIdx) {
+                unset($gallery[$remIdx]);
+            }
+            $gallery = array_values($gallery);
+        }
+        if ($request->hasFile('category_gallery')) {
+            foreach ($request->file('category_gallery') as $gIdx => $gFile) {
+                if ($gFile && $gFile->isValid()) {
+                    $gName = time() . '_' . $gIdx . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $gFile->getClientOriginalName());
+                    $gFile->move(public_path('images/categories'), $gName);
+                    $gallery[] = 'images/categories/' . $gName;
+                }
+            }
+        }
+        if ($request->filled('gallery_paths') && is_array($request->gallery_paths)) {
+            $gallery = array_merge($gallery, array_filter($request->gallery_paths));
+        }
+        $data['gallery_images'] = !empty($gallery) ? array_values(array_unique($gallery)) : null;
 
         $category->update($data);
 

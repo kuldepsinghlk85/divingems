@@ -136,6 +136,18 @@
                         </select>
                     </div>
 
+                    <!-- Category Showcase Video -->
+                    <div class="admin-form-group">
+                        <label class="admin-label">Showcase Video (YouTube / Vimeo / MP4)</label>
+                        <input type="text" name="video_url" class="admin-input" placeholder="e.g. https://www.youtube.com/watch?v=...">
+                    </div>
+
+                    <!-- Category Slider Photos (2-3+ photos) -->
+                    <div class="admin-form-group">
+                        <label class="admin-label">Slider Photos (Upload 2-3+ Photos)</label>
+                        <input type="file" name="category_gallery[]" multiple accept="image/*" class="admin-input" style="padding: 6px;">
+                    </div>
+
                     <!-- Description / Included Products -->
                     <div class="admin-form-group">
                         <label class="admin-label">Description / Included Products</label>
@@ -234,7 +246,8 @@
                                 <input type="hidden" name="image_path" id="catPhotoInput_{{ $cat->id }}" value="{{ $cat->image }}" onchange="document.getElementById('catPhotoForm_{{ $cat->id }}').submit()">
                             </form>
 
-                            <button type="button" class="btn-admin-white" style="padding: 4px 10px; font-size: 11px;" onclick="openEditCategoryModal({{ $cat->id }}, '{{ addslashes($cat->name) }}', '{{ addslashes($cat->name_hindi ?? '') }}', '{{ $cat->slug }}', '{{ addslashes($cat->description ?? '') }}', '{{ $cat->image }}')">
+                            <button type="button" class="btn-admin-white" style="padding: 4px 10px; font-size: 11px;" 
+                                    onclick="openEditCategoryModal({{ $cat->id }}, '{{ addslashes($cat->name) }}', '{{ addslashes($cat->name_hindi ?? '') }}', '{{ $cat->slug }}', '{{ addslashes($cat->description ?? '') }}', '{{ $cat->image }}', '{{ addslashes($cat->video_url ?? '') }}')">
                                 ✏ Edit
                             </button>
 
@@ -256,12 +269,12 @@
 
     <!-- Edit Category Modal -->
     <div id="editCategoryModal" class="admin-modal-backdrop">
-        <div class="admin-modal-window" style="max-width: 580px;">
+        <div class="admin-modal-window" style="max-width: 620px;">
             <div class="admin-modal-header">
                 <h3 class="admin-modal-title">Edit Category</h3>
                 <button type="button" class="alert-close-btn" onclick="closeEditCategoryModal()">&times;</button>
             </div>
-            <form id="editCategoryForm" method="POST">
+            <form id="editCategoryForm" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="admin-modal-body">
@@ -284,6 +297,16 @@
                     <div class="admin-form-group">
                         <label class="admin-label">Slug</label>
                         <input type="text" name="slug" id="editCatSlugInput" class="admin-input">
+                    </div>
+
+                    <div class="admin-form-group">
+                        <label class="admin-label">Showcase Video (YouTube / Vimeo / MP4)</label>
+                        <input type="text" name="video_url" id="editCatVideoInput" class="admin-input" placeholder="e.g. https://www.youtube.com/watch?v=...">
+                    </div>
+
+                    <div class="admin-form-group">
+                        <label class="admin-label">Slider Photos (Add 2-3+ Gallery Photos)</label>
+                        <input type="file" name="category_gallery[]" multiple accept="image/*" class="admin-input" style="padding: 6px;">
                     </div>
 
                     <div class="admin-form-group">
@@ -321,13 +344,14 @@
             });
         }
 
-        function openEditCategoryModal(id, name, nameHindi, slug, desc, image) {
+        function openEditCategoryModal(id, name, nameHindi, slug, desc, image, videoUrl) {
             document.getElementById('editCategoryForm').action = '/admin/categories/' + id;
             document.getElementById('editCatNameInput').value = name;
             document.getElementById('editCatHindiInput').value = nameHindi;
             document.getElementById('editCatSlugInput').value = slug;
             document.getElementById('editCatDescInput').value = desc;
             document.getElementById('editCatImageInput').value = image;
+            document.getElementById('editCatVideoInput').value = videoUrl || '';
             document.getElementById('editCategoryModal').style.display = 'flex';
         }
 

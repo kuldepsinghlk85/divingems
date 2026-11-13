@@ -29,7 +29,29 @@ class Product extends Model
         'delivery_returns',
         'meta_title',
         'meta_description',
+        'video_url',
     ];
+
+    public function getVideoEmbedUrlAttribute(): ?string
+    {
+        if (empty($this->video_url)) {
+            return null;
+        }
+
+        $url = trim($this->video_url);
+
+        // YouTube: https://www.youtube.com/watch?v=XXXX or https://youtu.be/XXXX or shorts
+        if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $url, $m)) {
+            return 'https://www.youtube.com/embed/' . $m[1] . '?autoplay=1&rel=0';
+        }
+
+        // Vimeo: https://vimeo.com/XXXX
+        if (preg_match('/vimeo\.com\/(?:video\/)?([0-9]+)/', $url, $m)) {
+            return 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1';
+        }
+
+        return $url;
+    }
 
     protected $casts = [
         'price' => 'decimal:2',

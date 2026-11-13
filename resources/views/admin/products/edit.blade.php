@@ -273,25 +273,93 @@
                     </button>
                 </div>
 
-                <!-- Main Photograph & Uploader -->
+                <!-- Product Multi-Photo Slider Gallery Manager -->
                 <div class="admin-card" style="margin-bottom: 24px;">
-                    <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin-bottom: 12px;">
-                        Main Photograph
-                    </h3>
-                    <div style="text-align: center; margin-bottom: 12px;">
-                        <img id="editProductCoverPreview" src="{{ $product->main_image_url }}" alt="{{ $product->name }}" style="width: 120px; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE; margin: 0 auto; display: block; background-color: #F0EAE1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #FAF7F2; padding-bottom: 8px;">
+                        <div>
+                            <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin: 0; color: #141414;">
+                                📸 Photo Slider & Gallery
+                            </h3>
+                            <div style="font-size: 11px; color: #78716C;">Add 2, 3 or more photos for interactive customer slider.</div>
+                        </div>
                     </div>
+
+                    <!-- Current Photos Grid -->
+                    @if($product->images && $product->images->count() > 0)
+                        <div style="margin-bottom: 14px;">
+                            <label style="font-size: 11px; font-weight: 700; color: #78716C; text-transform: uppercase; margin-bottom: 6px; display: block;">
+                                Existing Photos (Select Primary / Delete)
+                            </label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px;">
+                                @foreach($product->images as $img)
+                                    <div style="border: 1px solid {{ $img->is_primary ? '#D4AF37' : '#EAE0CE' }}; border-radius: 6px; padding: 6px; background: #FFF; position: relative; text-align: center; box-shadow: {{ $img->is_primary ? '0 0 0 2px rgba(212, 175, 55, 0.3)' : 'none' }};">
+                                        <img src="{{ $img->url }}" alt="Product Photo" style="width: 100%; height: 75px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 6px;">
+                                        
+                                        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 10px;">
+                                            <label style="display: flex; align-items: center; gap: 3px; cursor: pointer;" title="Set as Primary Cover">
+                                                <input type="radio" name="primary_image_id" value="{{ $img->id }}" {{ $img->is_primary ? 'checked' : '' }}>
+                                                <span style="font-weight: 600; color: {{ $img->is_primary ? '#8C6426' : '#666' }};">Cover</span>
+                                            </label>
+
+                                            <label style="display: flex; align-items: center; gap: 2px; cursor: pointer; color: #DC2626;" title="Mark to Delete">
+                                                <input type="checkbox" name="delete_image_ids[]" value="{{ $img->id }}">
+                                                <span>✕</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @else
+                        <div style="text-align: center; margin-bottom: 12px;">
+                            <img id="editProductCoverPreview" src="{{ $product->main_image_url }}" alt="{{ $product->name }}" style="width: 120px; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE; margin: 0 auto; display: block; background-color: #F0EAE1;">
+                        </div>
+                    @endif
+
                     <input type="hidden" name="image_path" id="editProductImagePathInput" value="{{ $product->featured_image }}">
-                    
-                    <div style="display: flex; flex-direction: column; gap: 8px;">
-                        <button type="button" class="btn-admin-gold" style="justify-content: center; font-size: 12px; padding: 7px 12px;" onclick="openMediaPicker('#editProductImagePathInput', '#editProductCoverPreview')">
-                            🖼 Select from Media Library
-                        </button>
-                        <label class="btn-admin-white" style="cursor: pointer; padding: 6px 12px; font-size: 12px; text-align: center; margin: 0;">
-                            📁 Choose Local File
-                            <input type="file" name="image" accept="image/*" style="display: none;" onchange="previewLocalImage(this, '#editProductCoverPreview')">
+
+                    <!-- Actions to Add More Photos -->
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+                        <label class="btn-admin-gold" style="cursor: pointer; padding: 8px 12px; font-size: 12px; text-align: center; margin: 0; justify-content: center; display: flex; align-items: center; gap: 6px;">
+                            📁 + Upload 2-3+ Photos
+                            <input type="file" name="additional_images[]" multiple accept="image/*" style="display: none;" onchange="previewMultipleImages(this)">
                         </label>
+
+                        <button type="button" class="btn-admin-white" style="justify-content: center; font-size: 12px; padding: 7px 12px;" onclick="openMediaPicker('#editProductImagePathInput', '#editProductCoverPreview')">
+                            🖼 + Choose from Media Library
+                        </button>
                     </div>
+
+                    <!-- New Upload Previews Container -->
+                    <div id="newPhotosPreviewContainer" style="display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #EAE0CE;">
+                        <div style="font-size: 11px; font-weight: 700; color: #16A34A; margin-bottom: 6px;">New Photos Selected:</div>
+                        <div id="newPhotosPreviewGrid" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+                    </div>
+                </div>
+
+                <!-- Product Showcase Video Card -->
+                <div class="admin-card" style="margin-bottom: 24px;">
+                    <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin-bottom: 8px; color: #141414;">
+                        🎥 Product Showcase Video
+                    </h3>
+                    <div style="font-size: 11px; color: #78716C; margin-bottom: 12px;">
+                        YouTube, Vimeo, or direct MP4 link. Displayed in slider & description tab.
+                    </div>
+
+                    <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                        <input type="text" name="video_url" id="productVideoUrlInput" value="{{ $product->video_url }}" 
+                               placeholder="e.g. https://www.youtube.com/watch?v=..." 
+                               class="admin-input" style="font-size: 12px; padding: 8px 10px;">
+                        <button type="button" class="btn-voice-dictate" onclick="startProductVoiceVideo()" style="padding: 6px 10px; font-size: 12px;" title="बोलकर लिखें">
+                            🎤
+                        </button>
+                    </div>
+
+                    @if(!empty($product->video_embed_url))
+                        <div style="margin-top: 10px; border-radius: 6px; overflow: hidden; border: 1px solid #EAE0CE; background: #000; height: 140px;">
+                            <iframe src="{{ $product->video_embed_url }}" style="width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Collections -->
@@ -365,6 +433,47 @@
             `;
             cont.appendChild(row);
         }
+
+        function previewMultipleImages(input) {
+            const container = document.getElementById('newPhotosPreviewContainer');
+            const grid = document.getElementById('newPhotosPreviewGrid');
+            grid.innerHTML = '';
+            if (input.files && input.files.length > 0) {
+                container.style.display = 'block';
+                Array.from(input.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.style.width = '60px';
+                        img.style.height = '60px';
+                        img.style.objectFit = 'cover';
+                        img.style.borderRadius = '4px';
+                        img.style.border = '1px solid #16A34A';
+                        grid.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function startProductVoiceVideo() {
+            if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+                alert('Voice speech recognition is not supported in this browser.');
+                return;
+            }
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const rec = new SpeechRec();
+            rec.lang = 'en-US';
+            rec.start();
+            rec.onresult = function(e) {
+                const text = e.results[0][0].transcript;
+                document.getElementById('productVideoUrlInput').value = text;
+            };
+        }
     </script>
+
 
 @endsection
