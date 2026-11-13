@@ -7,6 +7,7 @@ use App\Models\StoreSetting;
 use App\Models\Coupon;
 use App\Models\SubscriptionReminder;
 use App\Models\ActivityLog;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class AdminSettingController extends Controller
@@ -61,15 +62,57 @@ class AdminSettingController extends Controller
      * Subscriptions & Reminders
      * Strict requirement: Keep disabled until its rules and delivery channel are configured.
      */
-    public function subscriptions()
+    public function subscriptions(Request $request)
     {
-        $reminders = SubscriptionReminder::orderBy('id', 'desc')->paginate(15);
+        $tab = $request->query('tab', 'all');
+        $search = $request->query('search');
+
+        $query = SubscriptionReminder::query();
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('customer_name', 'like', "%{$search}%")
+                  ->orWhere('customer_name_hindi', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('plan_name', 'like', "%{$search}%")
+                  ->orWhere('location', 'like', "%{$search}%");
+            });
+        }
+
+        $now = Carbon::now();
+        $inTenDays = Carbon::now()->addDays(10);
+
+        if ($tab === 'due_soon') {
+            $query->where('is_active', true)
+                  ->whereBetween('next_reminder_at', [$now, $inTenDays]);
+        } elseif ($tab === 'active') {
+            $query->where('is_active', true);
+        } elseif ($tab === 'paused') {
+            $query->where('is_active', false);
+        }
+
+        $reminders = $query->orderBy('next_reminder_at', 'asc')->paginate(15)->appends($request->query());
+
+        // Stats
+        $totalSubscribers = SubscriptionReminder::count();
+        $activeSubscribers = SubscriptionReminder::where('is_active', true)->count();
+        $dueInTenDays = SubscriptionReminder::where('is_active', true)
+            ->whereBetween('next_reminder_at', [$now, $inTenDays])
+            ->count();
+        $monthlyValue = SubscriptionReminder::where('is_active', true)->sum('amount');
+
         $serviceEnabled = (bool) StoreSetting::get('subscription_service_enabled', 0);
         $smsChannelConfigured = (bool) StoreSetting::get('sms_channel_configured', 0);
         $emailChannelConfigured = (bool) StoreSetting::get('email_channel_configured', 0);
 
         return view('admin.settings.subscriptions', compact(
             'reminders',
+            'tab',
+            'search',
+            'totalSubscribers',
+            'activeSubscribers',
+            'dueInTenDays',
+            'monthlyValue',
             'serviceEnabled',
             'smsChannelConfigured',
             'emailChannelConfigured'
@@ -93,6 +136,43 @@ class AdminSettingController extends Controller
         ActivityLog::log('Toggled subscription module status to ' . ($enabled ? 'Enabled' : 'Disabled'));
 
         return back()->with('success', 'Subscription & Reminders settings updated.');
+    }
+
+    public function storeReminder(Request $request)
+    {
+        $validated = $request->validate([
+            'customer_name' => 'required|string|max:255',
+            'customer_name_hindi' => 'nullable|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'nullable|string|max:20',
+            'location' => 'nullable|string|max:255',
+            'plan_name' => 'required|string|max:255',
+            'reminder_type' => 'required|string|max:50',
+            'frequency' => 'required|string|max:50',
+            'amount' => 'nullable|numeric|min:0',
+            'next_reminder_at' => 'nullable|date',
+            'notes' => 'nullable|string',
+        ]);
+
+        $validated['is_active'] = $request->boolean('is_active', true);
+        $validated['amount'] = $validated['amount'] ?? 0;
+
+        SubscriptionReminder::create($validated);
+
+        ActivityLog::log('Created new subscription reminder for ' . $validated['customer_name']);
+
+        return back()->with('success', 'Subscription & reminder client added successfully.');
+    }
+
+    public function toggleReminder($id)
+    {
+        $reminder = SubscriptionReminder::findOrFail($id);
+        $reminder->is_active = !$reminder->is_active;
+        $reminder->save();
+
+        ActivityLog::log('Toggled subscription status for ' . $reminder->customer_name . ' to ' . ($reminder->is_active ? 'Active' : 'Paused'));
+
+        return back()->with('success', 'Subscription status updated for ' . $reminder->customer_name);
     }
 
     public function activity()

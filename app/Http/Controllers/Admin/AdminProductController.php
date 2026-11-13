@@ -50,6 +50,7 @@ class AdminProductController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:200',
+            'name_hindi' => 'nullable|string|max:200',
             'sku' => 'nullable|string|unique:products,sku',
             'subtitle' => 'nullable|string|max:255',
             'short_description' => 'nullable|string',
@@ -64,6 +65,7 @@ class AdminProductController extends Controller
             'delivery_returns' => 'nullable|string',
             'categories' => 'nullable|array',
             'zodiac_signs' => 'nullable|array',
+            'image_path' => 'nullable|string|max:255',
         ]);
 
         $data['slug'] = Str::slug($data['name']);
@@ -87,8 +89,15 @@ class AdminProductController extends Controller
             $product->zodiacSigns()->sync($request->zodiac_signs);
         }
 
-        // Image upload if provided
-        if ($request->hasFile('image')) {
+        // Image from media picker or upload
+        if ($request->filled('image_path')) {
+            ProductImage::create([
+                'product_id' => $product->id,
+                'image_path' => $request->image_path,
+                'is_primary' => true,
+                'display_order' => 1,
+            ]);
+        } elseif ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = time() . '_' . $file->getClientOriginalName();
             $file->move(public_path('images/uploads'), $filename);
@@ -150,6 +159,7 @@ class AdminProductController extends Controller
 
         $data = $request->validate([
             'name' => 'required|string|max:200',
+            'name_hindi' => 'nullable|string|max:200',
             'sku' => 'nullable|string|unique:products,sku,' . $product->id,
             'subtitle' => 'nullable|string|max:255',
             'short_description' => 'nullable|string',
@@ -160,6 +170,7 @@ class AdminProductController extends Controller
             'stock' => 'nullable|integer|min:0',
             'care_guide' => 'nullable|string',
             'delivery_returns' => 'nullable|string',
+            'image_path' => 'nullable|string|max:255',
         ]);
 
         $data['is_featured'] = $request->boolean('is_featured');
@@ -170,12 +181,19 @@ class AdminProductController extends Controller
         $product->categories()->sync($request->input('categories', []));
         $product->zodiacSigns()->sync($request->input('zodiac_signs', []));
 
-        if ($request->hasFile('image')) {
+        if ($request->filled('image_path')) {
+            ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
+            ProductImage::create([
+                'product_id' => $product->id,
+                'image_path' => $request->image_path,
+                'is_primary' => true,
+                'display_order' => 0,
+            ]);
+        } elseif ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = time() . '_' . $file->getClientOriginalName();
             $file->move(public_path('images/uploads'), $filename);
             
-            // Set previous primary to false
             ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
             ProductImage::create([
                 'product_id' => $product->id,

@@ -13,10 +13,14 @@ class SubscriptionReminder extends Model
 
     protected $fillable = [
         'customer_name',
+        'customer_name_hindi',
         'email',
         'phone',
+        'location',
         'reminder_type',
+        'plan_name',
         'frequency',
+        'amount',
         'next_reminder_at',
         'is_active',
         'notes',

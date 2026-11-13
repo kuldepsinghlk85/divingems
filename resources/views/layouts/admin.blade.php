@@ -42,7 +42,7 @@
             <!-- Section: CATALOGUE -->
             <div class="sidebar-section-heading">CATALOGUE</div>
 
-            <a href="{{ route('admin.products.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.products.index') ? 'active' : '' }}">
+            <a href="{{ route('admin.categories.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
                 Categories
             </a>
@@ -195,11 +195,455 @@
             </div>
         @endif
 
+        <!-- Top Order Alert Bar (matching functional screenshots) -->
+        @php
+            $latestAlertOrder = \App\Models\Order::with('items')->latest()->first();
+        @endphp
+        @if($latestAlertOrder)
+            <div class="admin-top-order-alert" id="adminTopOrderAlert">
+                <div class="admin-top-order-alert-left">
+                    <div class="alert-bell-pulse">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span class="bell-ping-dot"></span>
+                    </div>
+                    <span class="order-alert-badge">🎉 NEW ORDER RECEIVED!</span>
+                    <div class="order-alert-details">
+                        <strong>New Order {{ $latestAlertOrder->order_number }}</strong> — 
+                        <span class="order-alert-price">₹{{ number_format($latestAlertOrder->total_amount, 2) }}</span>
+                        <span class="order-alert-meta">
+                            {{ $latestAlertOrder->shipping_name ?: 'Customer' }} · {{ $latestAlertOrder->shipping_phone ?: '+91 95698 96239' }} · {{ $latestAlertOrder->items->count() ?: 1 }} Item(s) · {{ strtoupper($latestAlertOrder->payment_method ?: 'COD') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="admin-top-order-alert-actions">
+                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $latestAlertOrder->shipping_phone ?: '919569896239') }}?text={{ urlencode('Namaste ' . ($latestAlertOrder->shipping_name ?: 'Valued Patron') . ', your sacred DIVINGEMS order ' . $latestAlertOrder->order_number . ' (₹' . number_format($latestAlertOrder->total_amount, 2) . ') has been received and is under preparation with laboratory documentation.') }}" target="_blank" class="btn-alert-whatsapp" title="Send WhatsApp alert to customer / team">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/>
+                        </svg>
+                        Admin WhatsApp Alert
+                    </a>
+                    <a href="{{ route('admin.orders.show', $latestAlertOrder->id) }}" class="btn-alert-view">
+                        📦 View Orders
+                    </a>
+                    <button type="button" class="alert-close-btn" onclick="document.getElementById('adminTopOrderAlert').style.display='none'" title="Dismiss Alert">&times;</button>
+                </div>
+            </div>
+        @endif
+
         <!-- Main Content Body -->
         <main class="admin-content-body">
             @yield('content')
         </main>
     </div>
 
+    <!-- Floating Voice Dictation Indicator -->
+    <div id="globalVoiceFloater" class="voice-indicator-floater">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 10px; height: 10px; border-radius: 50%; background: #EF5350; animation: pingDot 1s infinite;"></div>
+            <strong id="voiceFloaterStatus" style="font-size: 13px;">बोलिए... Listening</strong>
+        </div>
+        <div class="voice-wave-anim">
+            <span class="voice-wave-bar"></span>
+            <span class="voice-wave-bar"></span>
+            <span class="voice-wave-bar"></span>
+            <span class="voice-wave-bar"></span>
+        </div>
+        <button type="button" onclick="stopGlobalVoiceDictation()" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #FFF; padding: 4px 10px; border-radius: 12px; font-size: 11px; cursor: pointer;">
+            Stop ⏹
+        </button>
+    </div>
+
+    <!-- Universal Media Library & Image Uploader Modal -->
+    <div id="universalMediaPickerModal" class="admin-modal-backdrop">
+        <div class="admin-modal-window">
+            <div class="admin-modal-header">
+                <div>
+                    <h3 class="admin-modal-title">Media Library & Image Uploader</h3>
+                    <div style="font-size: 12px; color: #7A7670;">Select existing photo or drag & drop a new file directly</div>
+                </div>
+                <button type="button" class="alert-close-btn" onclick="closeMediaPicker()">&times;</button>
+            </div>
+
+            <div style="background: #FAF7F2; padding: 12px 24px; border-bottom: 1px solid #EAE0CE; display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+                <div style="display: flex; gap: 10px; align-items: center; flex: 1; max-width: 450px;">
+                    <input type="text" id="mediaSearchInput" placeholder="Search images by name (e.g. bracelet, ruby, mala)..." 
+                           style="width: 100%; padding: 8px 12px; border: 1px solid #D8CFC4; border-radius: 4px; font-size: 13px;">
+                </div>
+                
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <label class="btn-admin-gold" style="padding: 7px 16px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin: 0;">
+                        <span>⬆ Upload New Image</span>
+                        <input type="file" id="mediaPickerFileInput" accept="image/*" style="display: none;" onchange="handleMediaPickerUpload(this)">
+                    </label>
+                </div>
+            </div>
+
+            <div class="admin-modal-body">
+                <div id="mediaPickerLoading" style="display: none; text-align: center; padding: 40px; color: #A67C37; font-weight: 600;">
+                    Loading media items...
+                </div>
+                <div id="mediaPickerGrid" class="media-grid-picker">
+                    <!-- Populated dynamically via AJAX -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Universal Functional JavaScript -->
+    <script>
+        // -------------------------------------------------------------
+        // 1. GLOBAL VOICE-TO-TEXT DICTATION (HINDI & ENGLISH)
+        // -------------------------------------------------------------
+        let globalSpeechRecognition = null;
+        let activeVoiceTargetInput = null;
+        let currentVoiceLang = 'hi-IN'; // default Hindi, toggles with English
+
+        function setVoiceLanguage(lang) {
+            currentVoiceLang = (lang === 'en') ? 'en-IN' : 'hi-IN';
+            const statusLabel = document.getElementById('voiceFloaterStatus');
+            if (statusLabel) {
+                statusLabel.textContent = (currentVoiceLang === 'hi-IN') ? 'बोलिए (Listening in Hindi)...' : 'Speak now (Listening in English)...';
+            }
+        }
+
+        function toggleVoiceDictate(targetSelector, lang = null) {
+            if (lang) {
+                setVoiceLanguage(lang);
+            }
+
+            const targetEl = document.querySelector(targetSelector);
+            if (!targetEl) {
+                console.warn('Target element not found for voice dictate: ' + targetSelector);
+                return;
+            }
+
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                alert('Voice-to-Text is not supported in this browser. Please use Google Chrome or Microsoft Edge.');
+                return;
+            }
+
+            if (globalSpeechRecognition) {
+                stopGlobalVoiceDictation();
+                return;
+            }
+
+            activeVoiceTargetInput = targetEl;
+            globalSpeechRecognition = new SpeechRec();
+            globalSpeechRecognition.lang = currentVoiceLang;
+            globalSpeechRecognition.continuous = true;
+            globalSpeechRecognition.interimResults = true;
+
+            const floater = document.getElementById('globalVoiceFloater');
+            const statusLabel = document.getElementById('voiceFloaterStatus');
+            if (floater) floater.style.display = 'flex';
+            if (statusLabel) {
+                statusLabel.textContent = (currentVoiceLang === 'hi-IN') ? 'बोलिए (Listening in Hindi)...' : 'Speak now (Listening in English)...';
+            }
+
+            // Highlight target
+            targetEl.style.boxShadow = '0 0 0 3px rgba(212, 175, 55, 0.4)';
+
+            globalSpeechRecognition.onresult = function(event) {
+                let finalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    }
+                }
+                if (finalTranscript) {
+                    if (targetEl.tagName === 'INPUT' || targetEl.tagName === 'TEXTAREA') {
+                        const cur = targetEl.value;
+                        targetEl.value = cur ? (cur + ' ' + finalTranscript.trim()) : finalTranscript.trim();
+                        targetEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    } else if (targetEl.isContentEditable) {
+                        targetEl.focus();
+                        document.execCommand('insertText', false, ' ' + finalTranscript.trim());
+                    }
+                }
+            };
+
+            globalSpeechRecognition.onerror = function(event) {
+                console.warn('Speech recognition error:', event.error);
+                if (event.error === 'not-allowed') {
+                    alert('Microphone access was denied. Please allow microphone permissions in your browser address bar.');
+                }
+                stopGlobalVoiceDictation();
+            };
+
+            globalSpeechRecognition.onend = function() {
+                stopGlobalVoiceDictation();
+            };
+
+            try {
+                globalSpeechRecognition.start();
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        function stopGlobalVoiceDictation() {
+            if (globalSpeechRecognition) {
+                try { globalSpeechRecognition.stop(); } catch(e) {}
+                globalSpeechRecognition = null;
+            }
+            const floater = document.getElementById('globalVoiceFloater');
+            if (floater) floater.style.display = 'none';
+            if (activeVoiceTargetInput) {
+                activeVoiceTargetInput.style.boxShadow = '';
+                activeVoiceTargetInput = null;
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 2. HINDI TO ENGLISH TRANSLITERATION & SLUG ENGINE
+        // -------------------------------------------------------------
+        const spiritualDict = {
+            'रुद्राक्ष': 'Rudraksha',
+            'ब्रेसलेट': 'Bracelet',
+            'माला': 'Mala',
+            'रत्न': 'Gemstone',
+            'स्फटिक': 'Sphatik',
+            'माणिक': 'Ruby',
+            'पन्ना': 'Emerald',
+            'पुखराज': 'Yellow Sapphire',
+            'नीलम': 'Blue Sapphire',
+            'मोती': 'Pearl',
+            'गोमेद': 'Hessonite Garnet',
+            'लहसुनिया': 'Cats Eye',
+            'यंत्र': 'Yantra',
+            'पिरामिड': 'Pyramid',
+            'कवच': 'Kavach',
+            'सूर्य': 'Surya Sun',
+            'चन्द्र': 'Chandra Moon',
+            'चांदी': 'Silver',
+            'सोना': 'Gold',
+            'नवग्रह': 'Navgrah 9 Planets',
+            'वास्तु': 'Vastu',
+            'ऊर्जा': 'Energy',
+            'प्राकृतिक': 'Natural',
+            'शुद्ध': 'Pure',
+            'सर्टिफाइड': 'Certified',
+            'सर्टिफिकेट': 'Certificate'
+        };
+
+        const hindiCharMap = {
+            'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ng',
+            'च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'ny',
+            'ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n',
+            'त':'t','थ':'th','द':'d','ध':'dh','न':'n',
+            'प':'p','फ':'ph','ब':'b','भ':'bh','म':'m',
+            'य':'y','र':'r','ल':'l','व':'v','श':'sh',
+            'ष':'sh','स':'s','ह':'h',
+            'ा':'a','ि':'i','ी':'ee','ु':'u','ू':'oo',
+            'े':'e','ै':'ai','ो':'o','ौ':'au','ं':'n','्':''
+        };
+
+        function transliterateHindi(text) {
+            if (!text) return '';
+            let out = text;
+            // First check dictionary phrases
+            for (const [hindi, eng] of Object.entries(spiritualDict)) {
+                out = out.split(hindi).join(eng);
+            }
+            // Character map remaining
+            let res = '';
+            for (let i = 0; i < out.length; i++) {
+                const char = out[i];
+                res += hindiCharMap[char] !== undefined ? hindiCharMap[char] : char;
+            }
+            return res.replace(/\s+/g, ' ').trim();
+        }
+
+        function createSlug(text) {
+            return text
+                .toString()
+                .toLowerCase()
+                .trim()
+                .replace(/[^\w\s-]/g, '')
+                .replace(/[\s_-]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
+
+        function transformHindiToEnglish(sourceHindiSelector, targetEngSelector, targetSlugSelector = null) {
+            const hindiEl = document.querySelector(sourceHindiSelector);
+            const engEl = document.querySelector(targetEngSelector);
+            if (!hindiEl || !engEl) return;
+
+            const hindiVal = hindiEl.value;
+            if (!hindiVal) {
+                alert('कृपया पहले हिंदी में नाम या शीर्षक लिखें या बोलें।');
+                return;
+            }
+
+            const converted = transliterateHindi(hindiVal);
+            engEl.value = converted;
+            engEl.dispatchEvent(new Event('input', { bubbles: true }));
+
+            if (targetSlugSelector) {
+                const slugEl = document.querySelector(targetSlugSelector);
+                if (slugEl) {
+                    slugEl.value = createSlug(converted);
+                    slugEl.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 3. UNIVERSAL MEDIA LIBRARY PICKER MODAL
+        // -------------------------------------------------------------
+        let targetMediaInput = null;
+        let targetMediaPreview = null;
+        let cachedMediaItems = [];
+
+        function openMediaPicker(targetInputSelector, previewImgSelector = null) {
+            targetMediaInput = document.querySelector(targetInputSelector);
+            targetMediaPreview = previewImgSelector ? document.querySelector(previewImgSelector) : null;
+
+            const modal = document.getElementById('universalMediaPickerModal');
+            if (modal) {
+                modal.style.display = 'flex';
+                loadMediaLibrary();
+            }
+        }
+
+        function closeMediaPicker() {
+            const modal = document.getElementById('universalMediaPickerModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function loadMediaLibrary(searchTerm = '') {
+            const grid = document.getElementById('mediaPickerGrid');
+            const loading = document.getElementById('mediaPickerLoading');
+            if (!grid) return;
+
+            loading.style.display = 'block';
+            grid.innerHTML = '';
+
+            fetch('{{ route("admin.media.json") }}' + (searchTerm ? '?search=' + encodeURIComponent(searchTerm) : ''))
+                .then(res => res.json())
+                .then(data => {
+                    loading.style.display = 'none';
+                    if (data.success && data.data) {
+                        cachedMediaItems = data.data;
+                        renderMediaCards(data.data);
+                    }
+                })
+                .catch(err => {
+                    loading.style.display = 'none';
+                    console.error('Error fetching media:', err);
+                });
+        }
+
+        function renderMediaCards(items) {
+            const grid = document.getElementById('mediaPickerGrid');
+            if (!grid) return;
+
+            if (items.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #777; padding: 30px;">No images found. Upload a new image using the button above.</div>';
+                return;
+            }
+
+            let html = '';
+            items.forEach(item => {
+                html += `
+                    <div class="media-picker-card" onclick="selectMediaItem('${item.relative_path}', '${item.url}')" title="${item.title}">
+                        <img src="${item.url}" alt="${item.title}" loading="lazy" onerror="this.src='/images/logo-gold.png'">
+                        <div class="media-title">${item.title}</div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        function selectMediaItem(relativePath, fullUrl) {
+            if (targetMediaInput) {
+                targetMediaInput.value = relativePath;
+                targetMediaInput.dispatchEvent(new Event('input', { bubbles: true }));
+                targetMediaInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            if (targetMediaPreview) {
+                targetMediaPreview.src = fullUrl;
+                targetMediaPreview.style.display = 'block';
+            }
+            closeMediaPicker();
+        }
+
+        function handleMediaPickerUpload(fileInput) {
+            if (!fileInput.files || fileInput.files.length === 0) return;
+            const file = fileInput.files[0];
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('_token', '{{ csrf_token() }}');
+
+            const loading = document.getElementById('mediaPickerLoading');
+            loading.style.display = 'block';
+            loading.textContent = 'Uploading image...';
+
+            fetch('{{ route("admin.media.upload") }}', {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                loading.style.display = 'none';
+                if (data.success && data.media) {
+                    selectMediaItem(data.media.relative_path, data.media.url);
+                } else {
+                    alert('Upload failed: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(err => {
+                loading.style.display = 'none';
+                console.error('Upload error:', err);
+                alert('Upload error. Please try again.');
+            });
+        }
+
+        // Live Search in Media Picker
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('mediaSearchInput');
+            if (searchInput) {
+                let debounceTimer;
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        loadMediaLibrary(searchInput.value.trim());
+                    }, 300);
+                });
+            }
+        });
+
+        // -------------------------------------------------------------
+        // 4. WHATSAPP CUSTOMER MESSENGER HELPER
+        // -------------------------------------------------------------
+        function openWhatsAppChat(phone, message = '') {
+            const cleanPhone = phone ? phone.replace(/[^0-9]/g, '') : '';
+            const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // Preview local image file on input change
+        function previewLocalImage(input, previewSelector = '#productCoverPreview, #editProductCoverPreview') {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewEl = document.querySelector(previewSelector);
+                    if (previewEl) {
+                        previewEl.src = e.target.result;
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
 </body>
 </html>

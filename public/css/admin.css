@@ -839,3 +839,348 @@ body.admin-body {
     padding: 0 !important;
   }
 }
+
+/* ==========================================================================
+   ENHANCED FUNCTIONAL MODULES (Voice Typing, WhatsApp, Alerts, Media Picker)
+   ========================================================================== */
+
+/* Top Order Alert Bar (matching functional screenshots) */
+.admin-top-order-alert {
+  background: #FFFFFF;
+  border: 1.5px solid #25D366;
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin: 18px 32px 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.12);
+  animation: slideDownFade 0.3s ease-out;
+}
+
+@keyframes slideDownFade {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.admin-top-order-alert-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.alert-bell-pulse {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #E8F5E9;
+  color: #1B5E20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bell-ping-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  background: #E53935;
+  border-radius: 50%;
+  border: 2px solid #FFF;
+  animation: pingDot 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes pingDot {
+  0% { transform: scale(1); opacity: 1; }
+  75%, 100% { transform: scale(1.6); opacity: 0; }
+}
+
+.order-alert-badge {
+  background: #E8F5E9;
+  color: #1B5E20;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid #C8E6C9;
+}
+
+.order-alert-details {
+  font-size: 0.92rem;
+  color: #1F1D1A;
+}
+
+.order-alert-price {
+  font-weight: 700;
+  color: #141414;
+}
+
+.order-alert-meta {
+  color: #6B655C;
+  font-size: 0.84rem;
+  margin-left: 8px;
+}
+
+.admin-top-order-alert-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-alert-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #25D366;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 20px;
+  text-decoration: none;
+  transition: all 0.2s;
+  box-shadow: 0 2px 6px rgba(37, 211, 102, 0.25);
+}
+
+.btn-alert-whatsapp:hover {
+  background: #1EBE5D;
+  color: #FFF;
+  transform: translateY(-1px);
+}
+
+.btn-alert-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FAF7F2;
+  color: #1F1D1A;
+  border: 1px solid #E4DCCF;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 20px;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.btn-alert-view:hover {
+  background: #F0EAE1;
+  border-color: #B6893B;
+}
+
+.alert-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  color: #9E9E9E;
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1;
+}
+
+.alert-close-btn:hover {
+  color: #141414;
+}
+
+/* Voice Dictation (Voice-to-Text) Button & Floater */
+.voice-dictate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #FAF7F2;
+  border: 1px solid #E4DCCF;
+  color: #694C12;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.voice-dictate-btn:hover {
+  background: #FDF9EE;
+  border-color: #B6893B;
+  color: #B6893B;
+}
+
+.voice-dictate-btn.recording {
+  background: #FFEBEE;
+  border-color: #EF5350;
+  color: #C62828;
+  animation: pulseRecording 1.4s infinite;
+}
+
+@keyframes pulseRecording {
+  0% { box-shadow: 0 0 0 0 rgba(239, 83, 80, 0.4); }
+  70% { box-shadow: 0 0 0 8px rgba(239, 83, 80, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 83, 80, 0); }
+}
+
+.voice-indicator-floater {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #141414;
+  color: #FFFFFF;
+  border: 1.5px solid #D4AF37;
+  padding: 12px 20px;
+  border-radius: 30px;
+  display: none;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  z-index: 99999;
+}
+
+.voice-wave-anim {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+
+.voice-wave-bar {
+  width: 3px;
+  background: #D4AF37;
+  border-radius: 2px;
+  animation: waveBar 0.8s ease-in-out infinite alternate;
+}
+
+.voice-wave-bar:nth-child(2) { animation-delay: 0.2s; }
+.voice-wave-bar:nth-child(3) { animation-delay: 0.4s; }
+.voice-wave-bar:nth-child(4) { animation-delay: 0.1s; }
+
+@keyframes waveBar {
+  0% { height: 4px; }
+  100% { height: 18px; }
+}
+
+/* Transliterate & Transform Buttons */
+.transliterate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #FAF7F2;
+  border: 1px solid #D8CFC4;
+  color: #555;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.transliterate-btn:hover {
+  background: #FFFFFF;
+  border-color: #B6893B;
+  color: #B6893B;
+}
+
+/* Universal Media Picker Modal */
+.admin-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(2px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.admin-modal-window {
+  background: #FFFFFF;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 880px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.admin-modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid #EAE0CE;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FAF7F2;
+}
+
+.admin-modal-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #141414;
+  margin: 0;
+}
+
+.admin-modal-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.media-grid-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.media-picker-card {
+  border: 1px solid #EAE0CE;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #FAF7F2;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  padding: 6px;
+}
+
+.media-picker-card:hover {
+  border-color: #B6893B;
+  box-shadow: 0 4px 10px rgba(182, 137, 59, 0.2);
+  transform: translateY(-2px);
+}
+
+.media-picker-card img {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #FFF;
+}
+
+.media-picker-card .media-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #333;
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+

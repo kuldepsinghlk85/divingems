@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Add New Product — DIVINGEMS Admin')
 @section('breadcrumb', 'Catalogue / Add Product')
@@ -25,8 +25,28 @@
                     <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 16px;">Product Information</h3>
 
                     <div class="admin-form-group">
-                        <label class="admin-label">Product Name *</label>
-                        <input type="text" name="name" class="admin-input" placeholder="e.g. Scorpio Crystal Bracelet" required>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <label class="admin-label" style="margin: 0;">Product Name (Hindi)</label>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#prodHindiName', 'hi')">
+                                    🎤 हिन्दी में बोलें
+                                </button>
+                                <button type="button" class="transliterate-btn" onclick="transformHindiToEnglish('#prodHindiName', '#prodEngName')">
+                                    🔄 Hindi → English
+                                </button>
+                            </div>
+                        </div>
+                        <input type="text" name="name_hindi" id="prodHindiName" class="admin-input" placeholder="e.g. प्राकृतिक रुद्राक्ष ब्रेसलेट">
+                    </div>
+
+                    <div class="admin-form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <label class="admin-label" style="margin: 0;">Product Name (English) *</label>
+                            <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#prodEngName', 'en')">
+                                🎤 Voice
+                            </button>
+                        </div>
+                        <input type="text" name="name" id="prodEngName" class="admin-input" placeholder="e.g. Scorpio Crystal Bracelet" required>
                     </div>
 
                     <div class="admin-form-group">
@@ -125,8 +145,17 @@
                 <!-- Primary Image -->
                 <div class="admin-card">
                     <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 14px;">Main Photograph</h3>
-                    <input type="file" name="image" class="admin-input" accept="image/*">
-                    <p style="font-size: 0.78rem; color: #78716C; margin-top: 6px;">Upload a high-resolution square photo (PNG/JPEG).</p>
+                    <div style="text-align: center; margin-bottom: 12px;">
+                        <img id="productCoverPreview" src="{{ asset('images/products/scorpio-bracelet.png') }}" style="width: 110px; height: 110px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE; margin: 0 auto; display: block;">
+                    </div>
+                    <input type="hidden" name="image_path" id="productImagePathInput" value="images/products/scorpio-bracelet.png">
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <button type="button" class="btn-admin-gold" style="justify-content: center; font-size: 12px; padding: 7px 12px;" onclick="openMediaPicker('#productImagePathInput', '#productCoverPreview')">
+                            🖼 Select from Media Library
+                        </button>
+                        <input type="file" name="image" class="admin-input" accept="image/*" onchange="previewLocalImage(this)">
+                    </div>
+                    <p style="font-size: 0.78rem; color: #78716C; margin-top: 6px;">Select from gallery or upload a new square photo (PNG/JPEG).</p>
                 </div>
 
                 <!-- Categories Selection -->

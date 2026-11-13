@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Edit ' . $product->name . ' — DIVINGEMS Admin')
 @section('breadcrumb', 'Catalogue / Edit Product')
@@ -28,8 +28,28 @@
                     <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 16px;">Product Information</h3>
 
                     <div class="admin-form-group">
-                        <label class="admin-label">Product Name *</label>
-                        <input type="text" name="name" class="admin-input" value="{{ $product->name }}" required>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <label class="admin-label" style="margin: 0;">Product Name (Hindi)</label>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#editProdHindiName', 'hi')">
+                                    🎤 हिन्दी में बोलें
+                                </button>
+                                <button type="button" class="transliterate-btn" onclick="transformHindiToEnglish('#editProdHindiName', '#editProdEngName')">
+                                    🔄 Hindi → English
+                                </button>
+                            </div>
+                        </div>
+                        <input type="text" name="name_hindi" id="editProdHindiName" class="admin-input" value="{{ $product->name_hindi }}" placeholder="e.g. प्राकृतिक रुद्राक्ष ब्रेसलेट">
+                    </div>
+
+                    <div class="admin-form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <label class="admin-label" style="margin: 0;">Product Name (English) *</label>
+                            <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#editProdEngName', 'en')">
+                                🎤 Voice
+                            </button>
+                        </div>
+                        <input type="text" name="name" id="editProdEngName" class="admin-input" value="{{ $product->name }}" required>
                     </div>
 
                     <div class="admin-form-group">
@@ -120,8 +140,17 @@
                 <!-- Current Primary Image -->
                 <div class="admin-card">
                     <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 14px;">Main Photograph</h3>
-                    <img src="{{ $product->main_image_url }}" alt="{{ $product->name }}" style="width: 100%; border-radius: 4px; margin-bottom: 10px; background-color: #F0EAE1;">
-                    <input type="file" name="image" class="admin-input" accept="image/*">
+                    <div style="text-align: center; margin-bottom: 12px;">
+                        <img id="editProductCoverPreview" src="{{ $product->main_image_url }}" alt="{{ $product->name }}" style="width: 110px; height: 110px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE; margin: 0 auto; display: block; background-color: #F0EAE1;">
+                    </div>
+                    <input type="hidden" name="image_path" id="editProductImagePathInput" value="{{ $product->image_path }}">
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <button type="button" class="btn-admin-gold" style="justify-content: center; font-size: 12px; padding: 7px 12px;" onclick="openMediaPicker('#editProductImagePathInput', '#editProductCoverPreview')">
+                            🖼 Select from Media Library
+                        </button>
+                        <input type="file" name="image" class="admin-input" accept="image/*" onchange="previewLocalImage(this)">
+                    </div>
+                    <p style="font-size: 0.78rem; color: #78716C; margin-top: 6px;">Choose from media library or upload a replacement photograph.</p>
                 </div>
 
                 <!-- Categories -->

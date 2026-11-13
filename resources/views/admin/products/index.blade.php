@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Manage Products — DIVINGEMS Admin')
 @section('breadcrumb', 'Catalogue / Products')
@@ -58,10 +58,19 @@
                     <tr>
                         <td>
                             <div class="table-product-cell">
-                                <img src="{{ $p->main_image_url }}" alt="{{ $p->name }}" class="table-product-thumb" style="width: 44px; height: 44px;">
+                                <img src="{{ $p->main_image_url }}" alt="{{ $p->name }}" class="table-product-thumb" style="width: 46px; height: 46px; object-fit: cover; border-radius: 4px; border: 1px solid #EAE0CE;">
                                 <div>
-                                    <strong style="color: #1F1D1A; display: block;">{{ $p->name }}</strong>
-                                    <span style="font-size: 0.78rem; color: #78716C;">{{ $p->subtitle ?: 'Standard Edition' }}</span>
+                                    <strong style="color: #1F1D1A; display: block;">
+                                        @if($p->name_hindi)
+                                            {{ $p->name_hindi }}
+                                            <span style="font-size: 0.82rem; color: #6B655C; font-weight: 500; display: block;">
+                                                {{ $p->name }}
+                                            </span>
+                                        @else
+                                            {{ $p->name }}
+                                        @endif
+                                    </strong>
+                                    <span style="font-size: 0.78rem; color: #8A8175;">{{ $p->subtitle ?: 'Natural & Certified' }}</span>
                                 </div>
                             </div>
                         </td>
@@ -79,13 +88,24 @@
                         </td>
                         <td>
                             @if($p->is_active)
-                                <span class="status-pill status-delivered">Published</span>
+                                <span class="status-pill status-delivered">● Active</span>
                             @else
-                                <span class="status-pill status-processing">Draft</span>
+                                <span class="status-pill status-processing">○ Draft</span>
                             @endif
                         </td>
                         <td style="text-align: right;">
-                            <div style="display: inline-flex; gap: 8px;">
+                            <div style="display: inline-flex; gap: 6px; align-items: center;">
+                                <!-- WhatsApp Share matching Screenshot 5 -->
+                                <a href="https://wa.me/?text={{ urlencode('Check out ' . $p->name . ' (' . $p->formatted_price . ') from DIVINGEMS: ' . route('products.show', $p->slug)) }}" 
+                                   target="_blank" 
+                                   class="btn-admin-table-action" 
+                                   style="background: #E8F5E9; color: #1B5E20; border-color: #C8E6C9; display: inline-flex; align-items: center; gap: 4px;" 
+                                   title="Share on WhatsApp">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/>
+                                    </svg>
+                                    Share
+                                </a>
                                 <a href="{{ route('products.show', $p->slug) }}" target="_blank" class="btn-admin-table-action" title="View Public Page">View</a>
                                 <a href="{{ route('admin.products.edit', $p->id) }}" class="btn-admin-table-action">Edit</a>
                                 <form action="{{ route('admin.products.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Delete this product permanently?');" style="display:inline;">

@@ -96,16 +96,54 @@ class AdminContentController extends Controller
         return view('admin.content.media', compact('media'));
     }
 
+    public function mediaJson(Request $request)
+    {
+        $query = MediaItem::orderBy('id', 'desc');
+
+        if ($request->search) {
+            $term = $request->search;
+            $query->where(function($q) use ($term) {
+                $q->where('title', 'like', "%{$term}%")
+                  ->orWhere('file_name', 'like', "%{$term}%")
+                  ->orWhere('file_path', 'like', "%{$term}%");
+            });
+        }
+
+        $media = $query->paginate(30);
+
+        return response()->json([
+            'success' => true,
+            'data' => $media->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'title' => $item->title,
+                    'file_name' => $item->file_name,
+                    'url' => asset($item->file_path),
+                    'relative_path' => $item->file_path,
+                ];
+            }),
+            'current_page' => $media->currentPage(),
+            'last_page' => $media->lastPage(),
+            'total' => $media->total(),
+        ]);
+    }
+
     public function uploadMedia(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|image|max:5120', // max 5MB
+            'file' => 'required|file|image|max:10240', // max 10MB
             'alt_text' => 'nullable|string|max:200',
         ]);
 
         $file = $request->file('file');
-        $filename = time() . '_' . $file->getClientOriginalName();
-        $file->move(public_path('images/uploads'), $filename);
+        $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
+        
+        $destDir = public_path('images/uploads');
+        if (!file_exists($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+        
+        $file->move($destDir, $filename);
 
         $media = MediaItem::create([
             'file_name' => $file->getClientOriginalName(),
@@ -113,10 +151,24 @@ class AdminContentController extends Controller
             'file_type' => $file->getClientMimeType(),
             'file_size' => $file->getSize(),
             'alt_text' => $request->alt_text ?: $file->getClientOriginalName(),
-            'title' => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
+            'title' => ucwords(str_replace(['-', '_'], ' ', pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))),
         ]);
 
         ActivityLog::log('Uploaded media: ' . $media->file_name, 'MediaItem', $media->id);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'media' => [
+                    'id' => $media->id,
+                    'title' => $media->title,
+                    'file_name' => $media->file_name,
+                    'url' => asset($media->file_path),
+                    'relative_path' => $media->file_path,
+                ],
+                'message' => 'Media uploaded successfully.'
+            ]);
+        }
 
         return back()->with('success', 'Media uploaded successfully.');
     }

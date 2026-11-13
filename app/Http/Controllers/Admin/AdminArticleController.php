@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ArticleCategory;
+use App\Models\Product;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -27,35 +28,58 @@ class AdminArticleController extends Controller
     public function create()
     {
         $categories = ArticleCategory::all();
-        return view('admin.articles.create', compact('categories'));
+        $products = Product::where('is_active', true)->orderBy('name')->get();
+        return view('admin.articles.create', compact('categories', 'products'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
             'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255',
             'category_id' => 'required|exists:article_categories,id',
-            'subtitle' => 'nullable|string|max:255',
-            'type_badge' => 'required|string|max:50',
-            'read_time' => 'required|string|max:30',
+            'subtitle' => 'nullable|string|max:500',
+            'type_badge' => 'nullable|string|max:50',
+            'read_time' => 'nullable|string|max:30',
             'content' => 'required|string',
             'is_published' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
+            'featured_image_path' => 'nullable|string|max:255',
+            'video_url' => 'nullable|string|max:255',
         ]);
 
-        $data['slug'] = Str::slug($data['title']);
+        $data['slug'] = !empty($request->slug) ? Str::slug($request->slug) : Str::slug($data['title']);
+        $data['type_badge'] = $data['type_badge'] ?? 'JOURNAL';
+        $data['read_time'] = $data['read_time'] ?? '5 min read';
         $data['is_published'] = $request->boolean('is_published');
         $data['is_featured'] = $request->boolean('is_featured');
         if ($data['is_published']) {
             $data['published_at'] = now();
         }
 
-        if ($request->hasFile('image')) {
+        // Image from Media Picker or direct upload
+        if ($request->filled('featured_image_path')) {
+            $data['featured_image'] = $request->featured_image_path;
+        } elseif ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = time() . '_' . $file->getClientOriginalName();
             $file->move(public_path('images/uploads'), $filename);
             $data['featured_image'] = 'images/uploads/' . $filename;
         }
+
+        // Extra metadata (Recommended Products, Video, Social Links)
+        $inThisStory = [
+            'video_url' => $request->video_url ?? null,
+            'social_links' => [
+                'whatsapp' => $request->social_whatsapp ?? null,
+                'facebook' => $request->social_facebook ?? null,
+                'twitter' => $request->social_twitter ?? null,
+                'instagram' => $request->social_instagram ?? null,
+                'linkedin' => $request->social_linkedin ?? null,
+            ],
+            'recommended_products' => $request->input('recommended_products', [])
+        ];
+        $data['in_this_story'] = $inThisStory;
 
         $article = Article::create($data);
 
@@ -68,7 +92,8 @@ class AdminArticleController extends Controller
     {
         $article = Article::findOrFail($id);
         $categories = ArticleCategory::all();
-        return view('admin.articles.edit', compact('article', 'categories'));
+        $products = Product::where('is_active', true)->orderBy('name')->get();
+        return view('admin.articles.edit', compact('article', 'categories', 'products'));
     }
 
     public function update(Request $request, int $id)
@@ -77,22 +102,42 @@ class AdminArticleController extends Controller
 
         $data = $request->validate([
             'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255',
             'category_id' => 'required|exists:article_categories,id',
-            'subtitle' => 'nullable|string|max:255',
-            'type_badge' => 'required|string|max:50',
-            'read_time' => 'required|string|max:30',
+            'subtitle' => 'nullable|string|max:500',
+            'type_badge' => 'nullable|string|max:50',
+            'read_time' => 'nullable|string|max:30',
             'content' => 'required|string',
+            'featured_image_path' => 'nullable|string|max:255',
+            'video_url' => 'nullable|string|max:255',
         ]);
 
+        $data['slug'] = !empty($request->slug) ? Str::slug($request->slug) : ($article->slug ?: Str::slug($data['title']));
+        $data['type_badge'] = $data['type_badge'] ?? ($article->type_badge ?? 'JOURNAL');
+        $data['read_time'] = $data['read_time'] ?? ($article->read_time ?? '5 min read');
         $data['is_published'] = $request->boolean('is_published');
         $data['is_featured'] = $request->boolean('is_featured');
 
-        if ($request->hasFile('image')) {
+        if ($request->filled('featured_image_path')) {
+            $data['featured_image'] = $request->featured_image_path;
+        } elseif ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = time() . '_' . $file->getClientOriginalName();
             $file->move(public_path('images/uploads'), $filename);
             $data['featured_image'] = 'images/uploads/' . $filename;
         }
+
+        $inThisStory = $article->in_this_story ?: [];
+        $inThisStory['video_url'] = $request->video_url ?? null;
+        $inThisStory['social_links'] = [
+            'whatsapp' => $request->social_whatsapp ?? null,
+            'facebook' => $request->social_facebook ?? null,
+            'twitter' => $request->social_twitter ?? null,
+            'instagram' => $request->social_instagram ?? null,
+            'linkedin' => $request->social_linkedin ?? null,
+        ];
+        $inThisStory['recommended_products'] = $request->input('recommended_products', []);
+        $data['in_this_story'] = $inThisStory;
 
         $article->update($data);
 

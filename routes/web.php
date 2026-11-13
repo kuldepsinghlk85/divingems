@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\AdminArticleController;
 use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminHomepageDesignerController;
+use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\PageController;
 
 /*
@@ -84,7 +85,14 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', fn() => redirect()->route('admin.dashboard'));
 
-    // Catalogue
+    // Category Management (कैटेगरी मैनेजमेंट)
+    Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+    Route::put('/categories/{id}', [AdminCategoryController::class, 'update'])->name('categories.update');
+    Route::post('/categories/toggle/{id}', [AdminCategoryController::class, 'toggleVisibility'])->name('categories.toggle');
+    Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+
+    // Catalogue: Products
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
     Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
@@ -125,6 +133,7 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::get('/social', [AdminContentController::class, 'social'])->name('social');
     Route::post('/social', [AdminContentController::class, 'updateSocial'])->name('social.update');
     Route::get('/media', [AdminContentController::class, 'media'])->name('media');
+    Route::get('/media/json', [AdminContentController::class, 'mediaJson'])->name('media.json');
     Route::post('/media/upload', [AdminContentController::class, 'uploadMedia'])->name('media.upload');
 
     // Homepage Designer Module (होम पेज डिजाइनर)
@@ -144,5 +153,7 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::post('/coupons', [AdminSettingController::class, 'storeCoupon'])->name('coupons.store');
     Route::get('/subscriptions', [AdminSettingController::class, 'subscriptions'])->name('subscriptions');
     Route::post('/subscriptions', [AdminSettingController::class, 'updateSubscriptions'])->name('subscriptions.update');
+    Route::post('/subscriptions/reminder', [AdminSettingController::class, 'storeReminder'])->name('subscriptions.reminder.store');
+    Route::post('/subscriptions/reminder/{id}/toggle', [AdminSettingController::class, 'toggleReminder'])->name('subscriptions.reminder.toggle');
     Route::get('/activity', [AdminSettingController::class, 'activity'])->name('activity');
 });
