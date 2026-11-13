@@ -10,51 +10,105 @@
         {{-- 1. HERO SLIDER MODULE --}}
         @if($section->type === 'hero_slider')
             @php
-                $heroSlide = isset($slides) && $slides->count() > 0 ? $slides->first() : null;
-                $heroBg = $heroSlide && $heroSlide->background_image ? asset($heroSlide->background_image) : asset('images/hero/scorpio-hero.png');
-                $heroBadge = $section->badge_text ?: ($heroSlide ? $heroSlide->subtitle : 'MEANINGFUL PIECES · THOUGHTFULLY CHOSEN');
-                $heroTitle = $heroSlide ? $heroSlide->title : $section->title;
-                $heroDesc = $heroSlide && $heroSlide->description ? $heroSlide->description : ($section->subtitle ?: 'Meaningful gemstone jewellery inspired by zodiac wisdom, sacred symbols and timeless craft.');
-                $heroBtnText = $heroSlide && $heroSlide->button_text ? $heroSlide->button_text : ($section->button_text ?: 'EXPLORE CRYSTALS');
-                $heroBtnLink = $heroSlide && $heroSlide->button_link ? $heroSlide->button_link : ($section->button_link ?: route('collection.show', 'zodiac-bracelets'));
+                $activeSlides = isset($slides) && $slides->count() > 0 ? $slides : collect([
+                    (object)[
+                        'id' => 1,
+                        'title' => $section->title ?: 'Adorn your faith. Express your light.',
+                        'title_hindi' => null,
+                        'subtitle' => $section->badge_text ?: 'MEANINGFUL PIECES · THOUGHTFULLY CHOSEN',
+                        'description' => $section->subtitle ?: 'Meaningful gemstone jewellery inspired by zodiac wisdom, sacred symbols and timeless craft.',
+                        'button_text' => $section->button_text ?: 'EXPLORE CRYSTALS',
+                        'button_link' => $section->button_link ?: '/collection/zodiac-bracelets',
+                        'background_image' => 'images/hero/scorpio-hero.png',
+                    ]
+                ]);
+                $sliderAutoplay = \App\Models\StoreSetting::get('slider_autoplay', '1');
+                $sliderInterval = (int)\App\Models\StoreSetting::get('slider_interval', '5000');
+                $sliderShowArrows = \App\Models\StoreSetting::get('slider_show_arrows', '1');
+                $sliderShowDots = \App\Models\StoreSetting::get('slider_show_dots', '1');
             @endphp
-            <section class="hero-section" style="background-image: linear-gradient(to right, #0E0E0E 0%, #0E0E0E 38%, rgba(14, 14, 14, 0.8) 50%, rgba(14, 14, 14, 0.15) 65%, transparent 75%), url('{{ $heroBg }}');">
-                <div class="container-wide">
-                    <div class="hero-grid">
-                        <div class="hero-content">
-                            @if($heroBadge)
-                                <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #D4AF37; font-weight: 700; margin-bottom: 8px;">
-                                    {{ $heroBadge }}
-                                </div>
-                            @endif
-                            <h1 class="hero-title">{!! nl2br(e($heroTitle)) !!}</h1>
-                            <div class="hero-star-symbol">✦</div>
-                            <p class="hero-desc">
-                                {{ $heroDesc }}
-                            </p>
-                            
-                            <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center;">
-                                <a href="{{ $heroBtnLink }}" class="btn-gold">
-                                    {{ $heroBtnText }}
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                        <polyline points="12 5 19 12 12 19"></polyline>
-                                    </svg>
-                                </a>
+            <section class="hero-section" id="divingemsHeroCarousel" data-autoplay="{{ $sliderAutoplay }}" data-interval="{{ $sliderInterval }}">
+                <div class="hero-slides-wrapper">
+                    @foreach($activeSlides as $sIdx => $slide)
+                        @php
+                            $slideBg = !empty($slide->background_image) ? asset($slide->background_image) : asset('images/hero/scorpio-hero.png');
+                            $slideBadge = $slide->subtitle ?: ($section->badge_text ?: 'MEANINGFUL PIECES · THOUGHTFULLY CHOSEN');
+                            $slideTitle = $slide->title ?: $section->title;
+                            $slideDesc = $slide->description ?: $section->subtitle;
+                            $slideBtnText = $slide->button_text ?: ($section->button_text ?: 'EXPLORE COLLECTION');
+                            $slideBtnLink = $slide->button_link ?: ($section->button_link ?: '/collection/zodiac-bracelets');
+                        @endphp
+                        <div class="hero-slide {{ $sIdx === 0 ? 'active' : '' }}" data-slide-index="{{ $sIdx }}" style="background-image: linear-gradient(to right, #0E0E0E 0%, #0E0E0E 38%, rgba(14, 14, 14, 0.8) 50%, rgba(14, 14, 14, 0.15) 65%, transparent 75%), url('{{ $slideBg }}');">
+                            <div class="container-wide">
+                                <div class="hero-grid">
+                                    <div class="hero-content">
+                                        @if($slideBadge)
+                                            <div class="hero-badge">
+                                                {{ $slideBadge }}
+                                            </div>
+                                        @endif
 
-                                @if(!empty($section->content_data['secondary_button_text']))
-                                    <a href="{{ $section->content_data['secondary_button_link'] ?? '/collections' }}" style="display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #FFF; border: 1px solid rgba(255,255,255,0.4); text-decoration: none; border-radius: 2px; transition: all 0.2s;">
-                                        {{ $section->content_data['secondary_button_text'] }}
-                                    </a>
-                                @endif
+                                        <h1 class="hero-title">{!! nl2br(e($slideTitle)) !!}</h1>
+
+                                        @if(!empty($slide->title_hindi))
+                                            <div class="hero-hindi-title">
+                                                {{ $slide->title_hindi }}
+                                            </div>
+                                        @endif
+
+                                        <div class="hero-star-symbol">✦</div>
+
+                                        @if($slideDesc)
+                                            <p class="hero-desc">{{ $slideDesc }}</p>
+                                        @endif
+                                        
+                                        <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center;">
+                                            <a href="{{ $slideBtnLink }}" class="btn-gold">
+                                                {{ $slideBtnText }}
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                                </svg>
+                                            </a>
+
+                                            @if(!empty($section->content_data['secondary_button_text']))
+                                                <a href="{{ $section->content_data['secondary_button_link'] ?? '/collections' }}" style="display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #FFF; border: 1px solid rgba(255,255,255,0.4); text-decoration: none; border-radius: 2px; transition: all 0.2s;">
+                                                    {{ $section->content_data['secondary_button_text'] }}
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="hero-visual">
+                                        <!-- Hero Scorpio Constellation / Gemstone Visual -->
+                                    </div>
+                                </div>
                             </div>
                         </div>
-
-                        <div class="hero-visual">
-                            <!-- Hero Scorpio Constellation / Gemstone Visual -->
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
+
+                {{-- Slider Nav Controls (Prev & Next Arrows) --}}
+                @if($activeSlides->count() > 1 && $sliderShowArrows == '1')
+                    <button type="button" class="hero-nav-arrow hero-nav-prev" onclick="prevHeroSlide()" aria-label="Previous Slide">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <button type="button" class="hero-nav-arrow hero-nav-next" onclick="nextHeroSlide()" aria-label="Next Slide">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                @endif
+
+                {{-- Luxury Slider Dots / Count --}}
+                @if($activeSlides->count() > 1 && $sliderShowDots == '1')
+                    <div class="hero-carousel-dots">
+                        @foreach($activeSlides as $sIdx => $slide)
+                            <button type="button" class="hero-dot {{ $sIdx === 0 ? 'active' : '' }}" onclick="goToHeroSlide({{ $sIdx }})" aria-label="Slide {{ $sIdx + 1 }}">
+                                <span class="hero-dot-num">0{{ $sIdx + 1 }}</span>
+                                <span class="hero-dot-bar"></span>
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </section>
 
         {{-- 2. CIRCULAR CATEGORIES BAR MODULE --}}
@@ -669,5 +723,98 @@
             </form>
         </div>
     </section>
+
+    {{-- Frontend Hero Carousel Controls Script --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const carousel = document.getElementById('divingemsHeroCarousel');
+            if (!carousel) return;
+
+            const slides = carousel.querySelectorAll('.hero-slide');
+            const dots = carousel.querySelectorAll('.hero-dot');
+            if (slides.length <= 1) return;
+
+            let currentIndex = 0;
+            let slideTimer = null;
+            const autoplay = carousel.getAttribute('data-autoplay') !== '0';
+            const interval = parseInt(carousel.getAttribute('data-interval')) || 5000;
+
+            function showSlide(index) {
+                if (index < 0) index = slides.length - 1;
+                if (index >= slides.length) index = 0;
+
+                slides.forEach((slide, i) => {
+                    if (i === index) {
+                        slide.classList.add('active');
+                    } else {
+                        slide.classList.remove('active');
+                    }
+                });
+
+                dots.forEach((dot, i) => {
+                    if (i === index) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+
+                currentIndex = index;
+            }
+
+            window.nextHeroSlide = function() {
+                showSlide(currentIndex + 1);
+                resetTimer();
+            };
+
+            window.prevHeroSlide = function() {
+                showSlide(currentIndex - 1);
+                resetTimer();
+            };
+
+            window.goToHeroSlide = function(idx) {
+                showSlide(idx);
+                resetTimer();
+            };
+
+            function startTimer() {
+                if (!autoplay) return;
+                slideTimer = setInterval(() => {
+                    showSlide(currentIndex + 1);
+                }, interval);
+            }
+
+            function resetTimer() {
+                if (slideTimer) clearInterval(slideTimer);
+                startTimer();
+            }
+
+            carousel.addEventListener('mouseenter', () => {
+                if (slideTimer) clearInterval(slideTimer);
+            });
+
+            carousel.addEventListener('mouseleave', () => {
+                startTimer();
+            });
+
+            // Touch swipe support for mobile
+            let touchStartX = 0;
+            let touchEndX = 0;
+            carousel.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            carousel.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                if (touchStartX - touchEndX > 50) {
+                    nextHeroSlide();
+                } else if (touchEndX - touchStartX > 50) {
+                    prevHeroSlide();
+                }
+            }, { passive: true });
+
+            startTimer();
+        });
+    </script>
 
 @endsection

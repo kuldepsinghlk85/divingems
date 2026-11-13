@@ -17,7 +17,32 @@ class AdminContentController extends Controller
     public function slider()
     {
         $slides = HomepageSlide::orderBy('display_order')->get();
-        return view('admin.content.slider', compact('slides'));
+        $settings = [
+            'autoplay' => StoreSetting::get('slider_autoplay', '1'),
+            'interval' => StoreSetting::get('slider_interval', '5000'),
+            'transition' => StoreSetting::get('slider_transition', 'fade'),
+            'show_arrows' => StoreSetting::get('slider_show_arrows', '1'),
+            'show_dots' => StoreSetting::get('slider_show_dots', '1'),
+        ];
+        return view('admin.content.slider', compact('slides', 'settings'));
+    }
+
+    public function updateSliderSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'slider_interval' => 'required|numeric|min:1000|max:30000',
+            'slider_transition' => 'required|string|in:fade,slide',
+        ]);
+
+        StoreSetting::set('slider_autoplay', $request->has('slider_autoplay') ? '1' : '0', 'slider');
+        StoreSetting::set('slider_interval', (string)$validated['slider_interval'], 'slider');
+        StoreSetting::set('slider_transition', $validated['slider_transition'], 'slider');
+        StoreSetting::set('slider_show_arrows', $request->has('slider_show_arrows') ? '1' : '0', 'slider');
+        StoreSetting::set('slider_show_dots', $request->has('slider_show_dots') ? '1' : '0', 'slider');
+
+        ActivityLog::log('Updated homepage slider configuration settings', 'HomepageSlide');
+
+        return back()->with('success', 'Slider carousel settings updated successfully.');
     }
 
     public function updateSlider(Request $request)
@@ -32,6 +57,7 @@ class AdminContentController extends Controller
             'slides.*.button_text' => 'required|string|max:100',
             'slides.*.button_link' => 'required|string|max:255',
             'slides.*.background_image' => 'nullable|string|max:255',
+            'slides.*.display_order' => 'nullable|numeric',
             'slides.*.image' => 'nullable|image|max:10240',
         ]);
 
@@ -63,6 +89,7 @@ class AdminContentController extends Controller
                     'button_text' => $sData['button_text'],
                     'button_link' => $sData['button_link'],
                     'background_image' => $bgImage,
+                    'display_order' => $sData['display_order'] ?? $slide->display_order,
                     'is_active' => isset($sData['is_active']),
                 ]);
             }
