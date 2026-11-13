@@ -17,118 +17,299 @@
         </div>
     </div>
 
-    <!-- Collection Header -->
-    <section class="container-wide" style="margin-bottom: 30px;">
-        <div class="section-heading-wrap" style="margin-top: 10px;">
-            <h1 class="section-heading-title">
+    <!-- Collection Main Section -->
+    <section class="container-wide" style="margin-bottom: 50px;">
+        
+        <!-- Header Section -->
+        <div style="margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #EAE0CE;">
+            <h1 class="section-heading-title" style="margin-bottom: 6px;">
                 {{ $currentCategory ? $currentCategory->name : 'Fine Jewellery & Sacred Gemstones' }}
             </h1>
-            <p class="section-heading-subtitle">
+            <p class="section-heading-subtitle" style="margin: 0; max-width: 800px;">
                 {{ $currentCategory ? $currentCategory->description : 'Handcrafted natural crystals, astrological zodiac bracelets, gold & silver pieces, and sacred prayer essentials.' }}
             </p>
         </div>
 
-        <!-- Filter & Search Bar -->
-        <div style="background-color: #F8F3EA; border: 1px solid var(--border-card); padding: 18px 24px; border-radius: var(--radius-sm); margin-bottom: 35px;">
-            <form action="{{ route('collections') }}" method="GET" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) 120px; gap: 14px; align-items: flex-end;">
-                
-                <!-- Category Filter -->
-                <div>
-                    <label class="form-label">Collection</label>
-                    <select name="category" class="form-select" onchange="this.form.submit()">
-                        <option value="">All Collections</option>
-                        @foreach($categories as $cat)
-                            <option value="{{ $cat->slug }}" {{ (request('category') == $cat->slug || ($currentCategory && $currentCategory->slug == $cat->slug)) ? 'selected' : '' }}>
-                                {{ $cat->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+        <!-- Catalog Top Toolbar -->
+        <div class="catalog-toolbar">
+            <div class="catalog-toolbar-left">
+                <!-- Toggle Filter Button (Click to collapse/expand left menu) -->
+                <button type="button" id="toggleFilterBtn" class="btn-toggle-filters" onclick="toggleCatalogSidebar()">
+                    <span id="toggleIcon">◀</span>
+                    <span id="toggleText">Hide Filters</span>
+                    @php
+                        $activeFiltersCount = (request('q') ? 1 : 0) + (request('category') || $currentCategory ? 1 : 0) + (request('zodiac') ? 1 : 0) + (request('price_type') ? 1 : 0) + (request('material') ? 1 : 0);
+                    @endphp
+                    @if($activeFiltersCount > 0)
+                        <span class="filter-badge-active">{{ $activeFiltersCount }}</span>
+                    @endif
+                </button>
 
-                <!-- Zodiac Sign Filter -->
-                <div>
-                    <label class="form-label">Zodiac Sign</label>
-                    <select name="zodiac" class="form-select" onchange="this.form.submit()">
-                        <option value="">All Zodiac Signs</option>
-                        @foreach($zodiacSigns as $z)
-                            <option value="{{ $z->slug }}" {{ request('zodiac') == $z->slug ? 'selected' : '' }}>
-                                {{ $z->symbol }} {{ $z->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                <!-- Results Counter -->
+                <div class="catalog-results-count">
+                    Showing <strong>{{ $products->firstItem() ?? 0 }}–{{ $products->lastItem() ?? 0 }}</strong> of <strong>{{ $products->total() }}</strong> handcrafted pieces
                 </div>
+            </div>
 
-                <!-- Price Type Filter -->
-                <div>
-                    <label class="form-label">Pricing Type</label>
-                    <select name="price_type" class="form-select" onchange="this.form.submit()">
-                        <option value="">All Pieces</option>
-                        <option value="fixed" {{ request('price_type') == 'fixed' ? 'selected' : '' }}>Available for Direct Order</option>
-                        <option value="on_request" {{ request('price_type') == 'on_request' ? 'selected' : '' }}>Price on Request</option>
-                    </select>
-                </div>
+            <div class="catalog-toolbar-right">
+                <!-- Sort Dropdown -->
+                <form action="{{ route('collections') }}" method="GET" id="catalogQuickSortForm" style="display: flex; align-items: center; gap: 8px;">
+                    @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
+                    @if(request('zodiac')) <input type="hidden" name="zodiac" value="{{ request('zodiac') }}"> @endif
+                    @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
+                    @if(request('price_type')) <input type="hidden" name="price_type" value="{{ request('price_type') }}"> @endif
 
-                <!-- Sort -->
-                <div>
-                    <label class="form-label">Sort By</label>
-                    <select name="sort" class="form-select" onchange="this.form.submit()">
+                    <label for="catalogSortSelect" style="font-size: 0.82rem; color: #78716C; font-weight: 500;">Sort:</label>
+                    <select name="sort" id="catalogSortSelect" class="form-select" style="padding: 6px 12px; font-size: 0.82rem; min-width: 150px; background: #fff;" onchange="this.form.submit()">
                         <option value="default" {{ request('sort') == 'default' ? 'selected' : '' }}>Featured</option>
                         <option value="price_low" {{ request('sort') == 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
                         <option value="price_high" {{ request('sort') == 'price_high' ? 'selected' : '' }}>Price: High to Low</option>
                         <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Newest Additions</option>
                     </select>
-                </div>
-
-                <!-- Submit / Clear -->
-                <div>
-                    <a href="{{ route('collections') }}" class="btn-outline-card" style="padding: 10px; text-align: center; justify-content: center;">
-                        Reset
-                    </a>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
 
-        <!-- Products Grid -->
-        @if($products->isEmpty())
-            <!-- Useful Empty State -->
-            <div style="text-align: center; padding: 60px 20px; background-color: var(--bg-card); border: 1px dashed var(--border-card); border-radius: var(--radius-sm); margin: 30px 0;">
-                <div style="font-size: 2.4rem; color: #B6893B; margin-bottom: 12px;">✦</div>
-                <h3 style="font-family: var(--font-serif); font-size: 1.8rem; margin-bottom: 8px;">No Pieces Found</h3>
-                <p style="font-size: 0.95rem; color: #666; max-width: 500px; margin: 0 auto 20px;">
-                    We could not find any jewellery items matching your selected criteria. Try resetting filters or exploring our curated categories.
-                </p>
-                <a href="{{ route('collections') }}" class="btn-gold">View Full Collection</a>
-            </div>
-        @else
-            <div class="products-grid-4">
-                @foreach($products as $product)
-                    <div class="product-card">
-                        <a href="{{ route('products.show', $product->slug) }}" class="product-card-img-wrap">
-                            <img src="{{ $product->main_image_url }}" alt="{{ $product->name }}">
-                        </a>
-                        <div class="product-card-info">
-                            <h3 class="product-card-title">
-                                <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
-                            </h3>
-                            @if($product->subtitle)
-                                <div class="product-card-subtitle">({{ $product->subtitle }})</div>
-                            @endif
-                            <div class="product-card-price">{{ $product->formatted_price }}</div>
-                            <div class="product-card-actions">
-                                <a href="{{ route('products.show', $product->slug) }}" class="btn-outline-card">
-                                    View Details →
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+        <!-- Active Filter Chips -->
+        @if($activeFiltersCount > 0)
+            <div class="active-filter-chips">
+                <span style="font-size: 0.78rem; color: #78716C; align-self: center; font-weight: 600;">ACTIVE FILTERS:</span>
+                
+                @if(request('q'))
+                    <a href="{{ request()->fullUrlWithQuery(['q' => null]) }}" class="filter-chip" title="Remove search filter">
+                        Search: "{{ request('q') }}" <span class="filter-chip-remove">✕</span>
+                    </a>
+                @endif
 
-            <!-- Pagination -->
-            <div class="pagination-row">
-                {{ $products->links() }}
+                @if($currentCategory || request('category'))
+                    @php $catSlug = $currentCategory ? $currentCategory->slug : request('category'); @endphp
+                    <a href="{{ route('collections', array_merge(request()->except(['category', 'page']))) }}" class="filter-chip" title="Remove collection filter">
+                        Collection: {{ $currentCategory ? $currentCategory->name : ucfirst(str_replace('-', ' ', request('category'))) }} <span class="filter-chip-remove">✕</span>
+                    </a>
+                @endif
+
+                @if(request('zodiac') && $selectedZodiac)
+                    <a href="{{ request()->fullUrlWithQuery(['zodiac' => null]) }}" class="filter-chip" title="Remove zodiac filter">
+                        Zodiac: {{ $selectedZodiac->symbol }} {{ $selectedZodiac->name }} <span class="filter-chip-remove">✕</span>
+                    </a>
+                @endif
+
+                @if(request('price_type'))
+                    <a href="{{ request()->fullUrlWithQuery(['price_type' => null]) }}" class="filter-chip" title="Remove pricing filter">
+                        {{ request('price_type') === 'fixed' ? 'Direct Order Pieces' : 'Price on Request' }} <span class="filter-chip-remove">✕</span>
+                    </a>
+                @endif
+
+                <a href="{{ route('collections') }}" style="font-size: 0.78rem; color: #8C6426; text-decoration: underline; align-self: center; margin-left: 6px; font-weight: 600;">
+                    Clear All
+                </a>
             </div>
         @endif
+
+        <!-- Two Column Layout: Left Filter Sidebar + Right Products Area -->
+        <div class="catalog-layout-container" id="catalogLayoutContainer">
+            
+            <!-- Left Collapsible Sidebar Engine -->
+            <aside class="catalog-filter-sidebar" id="catalogFilterSidebar">
+                <form action="{{ route('collections') }}" method="GET" id="catalogSidebarFilterForm">
+                    @if(request('sort')) <input type="hidden" name="sort" value="{{ request('sort') }}"> @endif
+
+                    <!-- Sidebar Header with Close/Collapse Icon -->
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #EAE0CE;">
+                        <span style="font-family: var(--font-serif); font-size: 1.05rem; font-weight: 700; color: #141414; letter-spacing: 0.05em;">
+                            FILTERS & SEARCH
+                        </span>
+                        <button type="button" onclick="toggleCatalogSidebar()" style="background: none; border: none; cursor: pointer; color: #78716C; font-size: 18px; padding: 2px 6px;" title="Collapse Menu">
+                            ✕
+                        </button>
+                    </div>
+
+                    <!-- 1. Search Box Engine -->
+                    <div class="filter-group-wrap">
+                        <label class="filter-group-heading">Search Pieces</label>
+                        <div class="sidebar-search-container">
+                            <input type="text" name="q" value="{{ request('q') }}" placeholder="Gemstone, mala, bracelet..." class="sidebar-search-input">
+                            <button type="submit" class="sidebar-search-btn" title="Search">
+                                🔍
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Collections & Categories -->
+                    <div class="filter-group-wrap">
+                        <div class="filter-group-heading">
+                            <span>Collections</span>
+                            @if(request('category') || $currentCategory)
+                                <a href="{{ route('collections', request()->except(['category', 'page'])) }}" style="font-size: 10px; color: #8C6426; text-transform: none; text-decoration: underline;">Reset</a>
+                            @endif
+                        </div>
+                        <ul class="filter-item-list">
+                            <li>
+                                <a href="{{ route('collections', request()->except(['category', 'page'])) }}" class="filter-item-link {{ (!request('category') && !$currentCategory) ? 'active' : '' }}">
+                                    <span>All Collections</span>
+                                    <span class="filter-count-pill">{{ \App\Models\Product::where('is_active', true)->count() }}</span>
+                                </a>
+                            </li>
+                            @foreach($categories as $cat)
+                                @php
+                                    $isSelectedCat = (request('category') == $cat->slug || ($currentCategory && $currentCategory->slug == $cat->slug));
+                                @endphp
+                                <li>
+                                    <a href="{{ route('collections', array_merge(request()->except('page'), ['category' => $cat->slug])) }}" class="filter-item-link {{ $isSelectedCat ? 'active' : '' }}">
+                                        <span>{{ $cat->name }}</span>
+                                        <span class="filter-count-pill">{{ $cat->products_count }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+
+                    <!-- 3. Zodiac Signs Filter -->
+                    <div class="filter-group-wrap">
+                        <div class="filter-group-heading">
+                            <span>Zodiac Signs</span>
+                            @if(request('zodiac'))
+                                <a href="{{ request()->fullUrlWithQuery(['zodiac' => null]) }}" style="font-size: 10px; color: #8C6426; text-transform: none; text-decoration: underline;">Reset</a>
+                            @endif
+                        </div>
+                        <div class="filter-zodiac-grid">
+                            @foreach($zodiacSigns as $z)
+                                @php $isZodiacActive = request('zodiac') == $z->slug; @endphp
+                                <a href="{{ $isZodiacActive ? request()->fullUrlWithQuery(['zodiac' => null]) : request()->fullUrlWithQuery(['zodiac' => $z->slug]) }}" 
+                                   class="filter-zodiac-btn {{ $isZodiacActive ? 'active' : '' }}" 
+                                   title="{{ $z->name }}">
+                                    <span class="filter-zodiac-symbol">{{ $z->symbol }}</span>
+                                    <span>{{ $z->name }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <!-- 4. Pricing / Ordering Type -->
+                    <div class="filter-group-wrap">
+                        <div class="filter-group-heading">
+                            <span>Order Type</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label class="filter-radio-label">
+                                <input type="radio" name="price_type" value="" {{ !request('price_type') ? 'checked' : '' }} onchange="this.form.submit()">
+                                <span>All Sacred Pieces</span>
+                            </label>
+                            <label class="filter-radio-label">
+                                <input type="radio" name="price_type" value="fixed" {{ request('price_type') == 'fixed' ? 'checked' : '' }} onchange="this.form.submit()">
+                                <span>Direct Order (Fixed Price)</span>
+                            </label>
+                            <label class="filter-radio-label">
+                                <input type="radio" name="price_type" value="on_request" {{ request('price_type') == 'on_request' ? 'checked' : '' }} onchange="this.form.submit()">
+                                <span>Exclusive (Price on Request)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 5. Action Buttons -->
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px;">
+                        <button type="submit" class="btn-gold" style="width: 100%; text-align: center; justify-content: center; padding: 10px;">
+                            Apply Filters
+                        </button>
+                        <a href="{{ route('collections') }}" class="btn-outline-card" style="width: 100%; text-align: center; justify-content: center; padding: 8px; font-size: 11px;">
+                            Reset All Filters
+                        </a>
+                    </div>
+                </form>
+            </aside>
+
+            <!-- Right Products Area -->
+            <main class="catalog-products-area" id="catalogProductsArea">
+                @if($products->isEmpty())
+                    <!-- Empty State -->
+                    <div style="text-align: center; padding: 70px 24px; background-color: #FAF7F2; border: 1px dashed #EAE0CE; border-radius: 6px; margin: 10px 0 40px;">
+                        <div style="font-size: 2.5rem; color: #D4AF37; margin-bottom: 12px;">✦</div>
+                        <h3 style="font-family: var(--font-serif); font-size: 1.8rem; margin-bottom: 8px; color: #141414;">No Matching Pieces Found</h3>
+                        <p style="font-size: 0.95rem; color: #78716C; max-width: 480px; margin: 0 auto 24px; line-height: 1.5;">
+                            We could not find any jewellery items matching your selected criteria. Try adjusting your search keywords or resetting filters.
+                        </p>
+                        <a href="{{ route('collections') }}" class="btn-gold">
+                            Reset All Filters
+                        </a>
+                    </div>
+                @else
+                    <!-- Products Responsive Grid -->
+                    <div class="catalog-grid" id="catalogGrid">
+                        @foreach($products as $product)
+                            <div class="product-card">
+                                <a href="{{ route('products.show', $product->slug) }}" class="product-card-img-wrap">
+                                    <img src="{{ $product->main_image_url }}" alt="{{ $product->name }}" loading="lazy">
+                                </a>
+                                <div class="product-card-info">
+                                    <h3 class="product-card-title">
+                                        <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
+                                    </h3>
+                                    @if($product->subtitle)
+                                        <div class="product-card-subtitle">({{ $product->subtitle }})</div>
+                                    @endif
+                                    <div class="product-card-price">{{ $product->formatted_price }}</div>
+                                    <div class="product-card-actions">
+                                        <a href="{{ route('products.show', $product->slug) }}" class="btn-outline-card">
+                                            VIEW DETAILS →
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <!-- Rectified Luxury Pagination Row -->
+                    <div class="pagination-row" style="margin: 40px 0 20px;">
+                        {{ $products->links() }}
+                    </div>
+                @endif
+            </main>
+        </div>
     </section>
+
+    <!-- Interactive Sidebar Toggle Script -->
+    <script>
+        function toggleCatalogSidebar() {
+            const sidebar = document.getElementById('catalogFilterSidebar');
+            const toggleBtn = document.getElementById('toggleFilterBtn');
+            const toggleIcon = document.getElementById('toggleIcon');
+            const toggleText = document.getElementById('toggleText');
+
+            if (!sidebar) return;
+
+            const isCollapsed = sidebar.classList.toggle('collapsed');
+
+            if (isCollapsed) {
+                toggleBtn.classList.add('sidebar-closed');
+                toggleIcon.textContent = '▶';
+                toggleText.textContent = 'Show Filters';
+                localStorage.setItem('divingems_catalog_sidebar', 'collapsed');
+            } else {
+                toggleBtn.classList.remove('sidebar-closed');
+                toggleIcon.textContent = '◀';
+                toggleText.textContent = 'Hide Filters';
+                localStorage.setItem('divingems_catalog_sidebar', 'expanded');
+            }
+        }
+
+        // Restore user's previous preference if saved (default open on desktop, collapsed on mobile)
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('catalogFilterSidebar');
+            if (!sidebar) return;
+
+            const isMobile = window.innerWidth <= 900;
+            const savedPref = localStorage.getItem('divingems_catalog_sidebar');
+
+            if (savedPref === 'collapsed' || (isMobile && savedPref !== 'expanded')) {
+                sidebar.classList.add('collapsed');
+                const toggleBtn = document.getElementById('toggleFilterBtn');
+                const toggleIcon = document.getElementById('toggleIcon');
+                const toggleText = document.getElementById('toggleText');
+                if (toggleBtn) toggleBtn.classList.add('sidebar-closed');
+                if (toggleIcon) toggleIcon.textContent = '▶';
+                if (toggleText) toggleText.textContent = 'Show Filters';
+            }
+        });
+    </script>
 
 @endsection

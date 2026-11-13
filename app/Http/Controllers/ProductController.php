@@ -97,7 +97,12 @@ class ProductController extends Controller
 
         $products = $query->paginate(12)->withQueryString();
 
-        $categories = Category::whereNull('parent_id')->with('subcategories')->get();
+        $categories = Category::whereNull('parent_id')
+            ->with('subcategories')
+            ->withCount(['products' => function($q) {
+                $q->where('is_active', true);
+            }])
+            ->get();
         $zodiacSigns = ZodiacSign::where('is_active', true)->orderBy('display_order')->get();
 
         return view('products.index', compact(

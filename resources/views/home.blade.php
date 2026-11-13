@@ -730,6 +730,7 @@
             const carousel = document.getElementById('divingemsHeroCarousel');
             if (!carousel) return;
 
+            const wrapper = carousel.querySelector('.hero-slides-wrapper');
             const slides = carousel.querySelectorAll('.hero-slide');
             const dots = carousel.querySelectorAll('.hero-dot');
             if (slides.length <= 1) return;
@@ -743,20 +744,16 @@
                 if (index < 0) index = slides.length - 1;
                 if (index >= slides.length) index = 0;
 
+                if (wrapper) {
+                    wrapper.style.transform = 'translateX(-' + (index * 100) + '%)';
+                }
+
                 slides.forEach((slide, i) => {
-                    if (i === index) {
-                        slide.classList.add('active');
-                    } else {
-                        slide.classList.remove('active');
-                    }
+                    slide.classList.toggle('active', i === index);
                 });
 
                 dots.forEach((dot, i) => {
-                    if (i === index) {
-                        dot.classList.add('active');
-                    } else {
-                        dot.classList.remove('active');
-                    }
+                    dot.classList.toggle('active', i === index);
                 });
 
                 currentIndex = index;
