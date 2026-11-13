@@ -25,28 +25,96 @@ class AdminContentController extends Controller
         $request->validate([
             'slides' => 'required|array',
             'slides.*.id' => 'required|exists:homepage_slides,id',
-            'slides.*.title' => 'required|string|max:200',
-            'slides.*.subtitle' => 'nullable|string|max:200',
+            'slides.*.title' => 'required|string|max:255',
+            'slides.*.title_hindi' => 'nullable|string|max:255',
+            'slides.*.subtitle' => 'nullable|string|max:255',
+            'slides.*.description' => 'nullable|string|max:1000',
             'slides.*.button_text' => 'required|string|max:100',
-            'slides.*.button_link' => 'required|string|max:200',
+            'slides.*.button_link' => 'required|string|max:255',
+            'slides.*.background_image' => 'nullable|string|max:255',
+            'slides.*.image' => 'nullable|image|max:10240',
         ]);
 
-        foreach ($request->slides as $sData) {
+        foreach ($request->slides as $index => $sData) {
             $slide = HomepageSlide::find($sData['id']);
             if ($slide) {
+                $bgImage = $sData['background_image'] ?? $slide->background_image;
+
+                if ($request->hasFile("slides.{$index}.image")) {
+                    $file = $request->file("slides.{$index}.image");
+                    $filename = 'hero-slide-' . time() . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('images/hero'), $filename);
+                    $bgImage = 'images/hero/' . $filename;
+
+                    MediaItem::create([
+                        'file_name' => $filename,
+                        'file_path' => $bgImage,
+                        'file_type' => 'image',
+                        'file_size' => filesize(public_path($bgImage)),
+                        'alt_text' => $sData['title'] . ' Hero Banner',
+                    ]);
+                }
+
                 $slide->update([
                     'title' => $sData['title'],
+                    'title_hindi' => $sData['title_hindi'] ?? null,
                     'subtitle' => $sData['subtitle'] ?? null,
+                    'description' => $sData['description'] ?? null,
                     'button_text' => $sData['button_text'],
                     'button_link' => $sData['button_link'],
+                    'background_image' => $bgImage,
                     'is_active' => isset($sData['is_active']),
                 ]);
             }
         }
 
-        ActivityLog::log('Updated homepage slides', 'HomepageSlide');
+        ActivityLog::log('Updated homepage hero slides', 'HomepageSlide');
 
         return back()->with('success', 'Homepage slider updated successfully.');
+    }
+
+    public function storeSlide(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'title_hindi' => 'nullable|string|max:255',
+            'subtitle' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:1000',
+            'button_text' => 'required|string|max:100',
+            'button_link' => 'required|string|max:255',
+            'background_image' => 'nullable|string|max:255',
+            'image' => 'nullable|image|max:10240',
+        ]);
+
+        $bgImage = $validated['background_image'] ?? 'images/hero/scorpio-hero.png';
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = 'hero-slide-' . time() . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('images/hero'), $filename);
+            $bgImage = 'images/hero/' . $filename;
+        }
+
+        $validated['background_image'] = $bgImage;
+        $validated['is_active'] = true;
+        $validated['display_order'] = (HomepageSlide::max('display_order') ?? 0) + 1;
+
+        HomepageSlide::create($validated);
+
+        ActivityLog::log('Created new hero slide: ' . $validated['title'], 'HomepageSlide');
+
+        return back()->with('success', 'New hero slide added successfully.');
+    }
+
+    public function destroySlide($id)
+    {
+        $slide = HomepageSlide::findOrFail($id);
+        $title = $slide->title;
+        $slide->delete();
+
+        ActivityLog::log('Deleted hero slide: ' . $title, 'HomepageSlide');
+
+        return back()->with('success', "Hero slide '{$title}' removed.");
     }
 
     /**

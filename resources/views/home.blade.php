@@ -9,24 +9,33 @@
 
         {{-- 1. HERO SLIDER MODULE --}}
         @if($section->type === 'hero_slider')
-            <section class="hero-section">
+            @php
+                $heroSlide = isset($slides) && $slides->count() > 0 ? $slides->first() : null;
+                $heroBg = $heroSlide && $heroSlide->background_image ? asset($heroSlide->background_image) : asset('images/hero/scorpio-hero.png');
+                $heroBadge = $section->badge_text ?: ($heroSlide ? $heroSlide->subtitle : 'MEANINGFUL PIECES · THOUGHTFULLY CHOSEN');
+                $heroTitle = $heroSlide ? $heroSlide->title : $section->title;
+                $heroDesc = $heroSlide && $heroSlide->description ? $heroSlide->description : ($section->subtitle ?: 'Meaningful gemstone jewellery inspired by zodiac wisdom, sacred symbols and timeless craft.');
+                $heroBtnText = $heroSlide && $heroSlide->button_text ? $heroSlide->button_text : ($section->button_text ?: 'EXPLORE CRYSTALS');
+                $heroBtnLink = $heroSlide && $heroSlide->button_link ? $heroSlide->button_link : ($section->button_link ?: route('collection.show', 'zodiac-bracelets'));
+            @endphp
+            <section class="hero-section" style="background-image: linear-gradient(to right, #0E0E0E 0%, #0E0E0E 38%, rgba(14, 14, 14, 0.8) 50%, rgba(14, 14, 14, 0.15) 65%, transparent 75%), url('{{ $heroBg }}');">
                 <div class="container-wide">
                     <div class="hero-grid">
                         <div class="hero-content">
-                            @if($section->badge_text)
+                            @if($heroBadge)
                                 <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #D4AF37; font-weight: 700; margin-bottom: 8px;">
-                                    {{ $section->badge_text }}
+                                    {{ $heroBadge }}
                                 </div>
                             @endif
-                            <h1 class="hero-title">{!! nl2br(e($section->title)) !!}</h1>
+                            <h1 class="hero-title">{!! nl2br(e($heroTitle)) !!}</h1>
                             <div class="hero-star-symbol">✦</div>
                             <p class="hero-desc">
-                                {{ $section->subtitle ?: 'Meaningful gemstone jewellery inspired by zodiac wisdom, sacred symbols and timeless craft.' }}
+                                {{ $heroDesc }}
                             </p>
                             
                             <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center;">
-                                <a href="{{ $section->button_link ?: route('collection.show', 'zodiac-bracelets') }}" class="btn-gold">
-                                    {{ $section->button_text ?: 'EXPLORE CRYSTALS' }}
+                                <a href="{{ $heroBtnLink }}" class="btn-gold">
+                                    {{ $heroBtnText }}
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                         <line x1="5" y1="12" x2="19" y2="12"></line>
                                         <polyline points="12 5 19 12 12 19"></polyline>

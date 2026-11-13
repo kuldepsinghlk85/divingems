@@ -132,6 +132,8 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     // Content: Slider, Social, Media
     Route::get('/slider', [AdminContentController::class, 'slider'])->name('slider');
     Route::post('/slider', [AdminContentController::class, 'updateSlider'])->name('slider.update');
+    Route::post('/slider/store', [AdminContentController::class, 'storeSlide'])->name('slider.store');
+    Route::delete('/slider/{id}', [AdminContentController::class, 'destroySlide'])->name('slider.destroy');
     Route::get('/social', [AdminContentController::class, 'social'])->name('social');
     Route::post('/social', [AdminContentController::class, 'updateSocial'])->name('social.update');
     Route::get('/media', [AdminContentController::class, 'media'])->name('media');

@@ -11,6 +11,7 @@ class HomepageSlide extends Model
 
     protected $fillable = [
         'title',
+        'title_hindi',
         'subtitle',
         'description',
         'button_text',
