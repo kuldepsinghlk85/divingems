@@ -8,47 +8,87 @@ use App\Models\ZodiacSign;
 use App\Models\Article;
 use App\Models\SocialLink;
 use App\Models\HomepageSlide;
+use App\Models\HomepageSection;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
     public function index()
     {
+        // 1. Dynamic Homepage Sections ordered by display_order
+        $sections = HomepageSection::with(['category.products' => function ($q) {
+            $q->where('is_active', true)->orderBy('id', 'asc')->take(8);
+        }])
+        ->where('is_visible', true)
+        ->orderBy('display_order')
+        ->get();
+
+        // 2. Circular quick categories for the circular bar module
+        $circleCategories = Category::where('is_featured_home', true)
+            ->where('is_active', true)
+            ->orderBy('display_order')
+            ->get();
+
+        if ($circleCategories->isEmpty()) {
+            $circleCategories = Category::where('is_active', true)->orderBy('display_order')->take(12)->get();
+        }
+
+        // 3. Slides & Collections
         $slides = HomepageSlide::where('is_active', true)->orderBy('display_order')->get();
         $categories = Category::whereNull('parent_id')->where('is_active', true)->orderBy('display_order')->take(4)->get();
-        
-        // 4 Featured products matching 01-homepage.png
+
+        // 4. Featured products
         $featuredProducts = Product::where('is_active', true)
             ->where('is_featured', true)
             ->orderBy('id', 'asc')
+            ->take(8)
+            ->get();
+
+        // 5. Zodiac signs
+        $zodiacSigns = ZodiacSign::where('is_active', true)->orderBy('display_order')->get();
+
+        // 6. Journal articles
+        $journalArticles = Article::where('is_published', true)
+            ->orderBy('display_order', 'asc')
             ->take(4)
             ->get();
 
-        $zodiacSigns = ZodiacSign::where('is_active', true)->orderBy('display_order')->get();
-
-        // 3 Journal previews exactly matching 01-homepage.png
-        $journalPreviews = Article::where('is_published', true)
-            ->whereIn('slug', [
-                'a-beginners-guide-to-natural-gemstones',
-                'zodiac-bracelets-meaning-how-to-choose-yours',
-                'creating-a-peaceful-daily-ritual'
-            ])
-            ->orderByRaw("FIELD(slug, 'a-beginners-guide-to-natural-gemstones', 'zodiac-bracelets-meaning-how-to-choose-yours', 'creating-a-peaceful-daily-ritual')")
-            ->get();
-
-        if ($journalPreviews->count() < 3) {
-            $journalPreviews = Article::where('is_published', true)->orderBy('display_order', 'asc')->take(3)->get();
-        }
-
-        // 3 Social links matching 01-homepage.png
+        // 7. Social links
         $socialLinks = SocialLink::where('is_active', true)->orderBy('display_order')->take(3)->get();
 
+        // Preload products for each section
+        foreach ($sections as $section) {
+            if (in_array($section->type, ['product_grid_4', 'product_grid_3', 'exclusive_gemstones', 'yantras_grid'])) {
+                if ($section->category_id && $section->category) {
+                    $sectionProducts = $section->category->products()
+                        ->where('is_active', true)
+                        ->take($section->columns ?: 4)
+                        ->get();
+
+                    if ($sectionProducts->isEmpty()) {
+                        $sectionProducts = Product::where('is_active', true)
+                            ->inRandomOrder()
+                            ->take($section->columns ?: 4)
+                            ->get();
+                    }
+                } else {
+                    $sectionProducts = Product::where('is_active', true)
+                        ->where('is_featured', true)
+                        ->take($section->columns ?: 4)
+                        ->get();
+                }
+                $section->loaded_products = $sectionProducts;
+            }
+        }
+
         return view('home', compact(
+            'sections',
+            'circleCategories',
             'slides',
             'categories',
             'featuredProducts',
             'zodiacSigns',
-            'journalPreviews',
+            'journalArticles',
             'socialLinks'
         ));
     }

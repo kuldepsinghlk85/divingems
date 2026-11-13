@@ -1,220 +1,598 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'DIVINGEMS.com — GEMS · JEWELS · DIVINE')
 
 @section('content')
 
-    <!-- 1. Hero Section (01-homepage.png) -->
-    <section class="hero-section">
-        <div class="container-wide">
-            <div class="hero-grid">
-                <div class="hero-content">
-                    <h1 class="hero-title">Adorn your faith.<br>Express your light.</h1>
-                    <div class="hero-star-symbol">✦</div>
-                    <p class="hero-desc">
-                        Meaningful gemstone jewellery inspired by zodiac wisdom, sacred symbols and timeless craft.
-                    </p>
-                    <a href="{{ route('collection.show', 'zodiac-bracelets') }}" class="btn-gold">
-                        SHOP COLLECTION
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </a>
-                </div>
-                <div class="hero-visual">
-                    <!-- High quality cropped scorpio constellation centerpiece on stone from reference -->
-                </div>
-            </div>
-        </div>
-    </section>
+    {{-- LOOP THROUGH DYNAMIC HOMEPAGE SECTIONS IN DISPLAY ORDER --}}
+    @foreach($sections as $section)
 
-    <!-- 2. Four Main Category Cards (01-homepage.png) -->
-    <section class="collection-cards-section">
-        <div class="container-wide">
-            <div class="collection-cards-grid">
-                <!-- Card 1: Natural Gemstones -->
-                <a href="{{ route('collection.show', 'natural-gemstones') }}" class="collection-card">
-                    <img src="{{ asset('images/categories/natural-gemstones.png') }}" alt="Natural Gemstones">
-                    <div class="collection-card-overlay">
-                        <div class="collection-card-title">
-                            Natural Gemstones <span>→</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- Card 2: Zodiac Bracelets -->
-                <a href="{{ route('collection.show', 'zodiac-bracelets') }}" class="collection-card">
-                    <img src="{{ asset('images/categories/zodiac-bracelets.png') }}" alt="Zodiac Bracelets">
-                    <div class="collection-card-overlay">
-                        <div class="collection-card-title">
-                            Zodiac Bracelets <span>→</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- Card 3: Gold & Silver -->
-                <a href="{{ route('collection.show', 'gold-silver') }}" class="collection-card">
-                    <img src="{{ asset('images/categories/gold-silver.png') }}" alt="Gold & Silver">
-                    <div class="collection-card-overlay">
-                        <div class="collection-card-title">
-                            Gold & Silver <span>→</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- Card 4: Sacred Essentials -->
-                <a href="{{ route('collection.show', 'sacred-essentials') }}" class="collection-card">
-                    <img src="{{ asset('images/categories/sacred-essentials.png') }}" alt="Sacred Essentials">
-                    <div class="collection-card-overlay">
-                        <div class="collection-card-title">
-                            Sacred Essentials <span>→</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- 3. Featured Selections (01-homepage.png) -->
-    <section class="featured-selections-section">
-        <div class="container-wide">
-            <div class="section-heading-wrap">
-                <h2 class="section-heading-title">Featured Selections</h2>
-            </div>
-
-            <div class="products-grid-4">
-                @foreach($featuredProducts as $product)
-                    <div class="product-card">
-                        <a href="{{ route('products.show', $product->slug) }}" class="product-card-img-wrap">
-                            <img src="{{ $product->main_image_url }}" alt="{{ $product->name }}">
-                        </a>
-                        <div class="product-card-info">
-                            <h3 class="product-card-title">
-                                <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
-                            </h3>
-                            @if($product->subtitle)
-                                <div class="product-card-subtitle">({{ $product->subtitle }})</div>
+        {{-- 1. HERO SLIDER MODULE --}}
+        @if($section->type === 'hero_slider')
+            <section class="hero-section">
+                <div class="container-wide">
+                    <div class="hero-grid">
+                        <div class="hero-content">
+                            @if($section->badge_text)
+                                <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #D4AF37; font-weight: 700; margin-bottom: 8px;">
+                                    {{ $section->badge_text }}
+                                </div>
                             @endif
-                            <div class="product-card-actions">
-                                <a href="{{ route('products.show', $product->slug) }}" class="btn-outline-card">
-                                    VIEW DETAILS →
+                            <h1 class="hero-title">{!! nl2br(e($section->title)) !!}</h1>
+                            <div class="hero-star-symbol">✦</div>
+                            <p class="hero-desc">
+                                {{ $section->subtitle ?: 'Meaningful gemstone jewellery inspired by zodiac wisdom, sacred symbols and timeless craft.' }}
+                            </p>
+                            
+                            <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center;">
+                                <a href="{{ $section->button_link ?: route('collection.show', 'zodiac-bracelets') }}" class="btn-gold">
+                                    {{ $section->button_text ?: 'EXPLORE CRYSTALS' }}
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        <polyline points="12 5 19 12 12 19"></polyline>
+                                    </svg>
+                                </a>
+
+                                @if(!empty($section->content_data['secondary_button_text']))
+                                    <a href="{{ $section->content_data['secondary_button_link'] ?? '/collections' }}" style="display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #FFF; border: 1px solid rgba(255,255,255,0.4); text-decoration: none; border-radius: 2px; transition: all 0.2s;">
+                                        {{ $section->content_data['secondary_button_text'] }}
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="hero-visual">
+                            <!-- Hero Scorpio Constellation / Gemstone Visual -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        {{-- 2. CIRCULAR CATEGORIES BAR MODULE --}}
+        @elseif($section->type === 'circle_categories')
+            @if(!empty($section->content_data['marquee_text']))
+                <div class="announcement-bar">
+                    {{ $section->content_data['marquee_text'] }}
+                </div>
+            @endif
+
+            <section class="circle-categories-bar">
+                <div class="container-wide">
+                    @if($section->title)
+                        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px;">
+                            <div>
+                                <h3 style="font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: #141414; margin: 0;">
+                                    {{ $section->title }}
+                                </h3>
+                                @if($section->subtitle)
+                                    <p style="font-size: 12px; color: #777; margin: 2px 0 0 0;">{{ $section->subtitle }}</p>
+                                @endif
+                            </div>
+                            @if($section->button_text)
+                                <a href="{{ $section->button_link ?: '/collections' }}" style="font-size: 12px; font-weight: 700; color: #8C6426; text-decoration: none;">
+                                    {{ $section->button_text }} →
+                                </a>
+                            @endif
+                        </div>
+                    @endif
+
+                    <!-- Horizontal Scroll Container with all reference categories -->
+                    <div class="circle-categories-scroll">
+                        @foreach($circleCategories as $cat)
+                            <a href="{{ route('collection.show', $cat->slug) }}" class="circle-category-item">
+                                <div class="circle-category-img-wrap">
+                                    @if($cat->image && file_exists(public_path($cat->image)))
+                                        <img src="{{ asset($cat->image) }}" alt="{{ $cat->name }}">
+                                    @else
+                                        <span class="circle-category-icon">{{ $cat->icon ?: '💎' }}</span>
+                                    @endif
+                                </div>
+                                <span class="circle-category-title">{{ $cat->name }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+        {{-- 3. PROMO GRID 4 MODULE --}}
+        @elseif($section->type === 'promo_grid_4')
+            <section class="promo-grid-4-wrap">
+                <div class="container-wide">
+                    @if($section->title)
+                        <div class="modular-section-header">
+                            @if($section->badge_text)
+                                <div class="modular-section-badge">{{ $section->badge_text }}</div>
+                            @endif
+                            <h2 class="modular-section-title">{{ $section->title }}</h2>
+                            <div class="modular-section-divider">✦</div>
+                            @if($section->subtitle)
+                                <p class="modular-section-sub">{{ $section->subtitle }}</p>
+                            @endif
+                        </div>
+                    @endif
+
+                    <div class="promo-grid-4">
+                        @php
+                            $promoCards = $section->content_data['cards'] ?? [
+                                ['title' => 'Festive Divine Hampers', 'tagline' => 'Sacred idols & silver essentials', 'image' => 'images/categories/gold-silver.png', 'link' => '/collection/festive-collection'],
+                                ['title' => 'Wealth & Prosperity Sets', 'tagline' => 'Pyrite, Citrine & Green Aventurine', 'image' => 'images/categories/natural-gemstones.png', 'link' => '/collection/money-magnet-collection'],
+                                ['title' => 'Healing Corner Crystals', 'tagline' => 'Raw geodes, wands & pyramids', 'image' => 'images/categories/sacred-essentials.png', 'link' => '/collection/raw-crystals'],
+                                ['title' => 'Sacred Zodiac Talismans', 'tagline' => 'Astrologically tuned gemstones', 'image' => 'images/categories/zodiac-bracelets.png', 'link' => '/collection/zodiac-bracelets'],
+                            ];
+                        @endphp
+
+                        @foreach($promoCards as $card)
+                            <a href="{{ $card['link'] ?? '/collections' }}" class="promo-card">
+                                <img src="{{ asset($card['image']) }}" alt="{{ $card['title'] }}">
+                                <div class="promo-card-overlay">
+                                    <span class="promo-card-tag">{{ $card['tagline'] }}</span>
+                                    <h3 class="promo-card-title">{{ $card['title'] }}</h3>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+        {{-- 4 & 5. PRODUCT GRIDS (4 COLUMNS / 3 COLUMNS) --}}
+        @elseif(in_array($section->type, ['product_grid_4', 'product_grid_3']))
+            <section class="modular-products-wrap">
+                <div class="container-wide">
+                    <div class="modular-section-header">
+                        @if($section->badge_text)
+                            <div class="modular-section-badge">{{ $section->badge_text }}</div>
+                        @endif
+                        <h2 class="modular-section-title">{{ $section->title }}</h2>
+                        <div class="modular-section-divider">✦</div>
+                        @if($section->subtitle)
+                            <p class="modular-section-sub">{{ $section->subtitle }}</p>
+                        @endif
+                        @if($section->button_text)
+                            <div class="modular-section-action">
+                                <a href="{{ $section->button_link ?: ($section->category ? route('collection.show', $section->category->slug) : '/collections') }}" class="modular-section-link">
+                                    {{ $section->button_text }}
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="{{ $section->columns == 3 ? 'products-grid-3' : 'products-grid-4' }}">
+                        @foreach($section->loaded_products ?? [] as $product)
+                            <div class="modular-product-card">
+                                @if($loop->first || $loop->iteration == 4)
+                                    <span class="modular-card-badge">{{ $loop->first ? '★ BEST VALUE' : '-20% OFF' }}</span>
+                                @endif
+
+                                <div class="modular-card-img-wrap">
+                                    <a href="{{ route('products.show', $product->slug) }}">
+                                        @if($product->primaryImage)
+                                            <img src="{{ asset($product->primaryImage->image_path) }}" alt="{{ $product->name }}">
+                                        @else
+                                            <img src="{{ asset('images/products/scorpio-bracelet-main.png') }}" alt="{{ $product->name }}">
+                                        @endif
+                                    </a>
+                                </div>
+
+                                <div class="modular-card-body">
+                                    <div class="modular-card-rating">★★★★★ (5.0)</div>
+                                    <h3 class="modular-card-title">
+                                        <a href="{{ route('products.show', $product->slug) }}">
+                                            {{ $product->name }}
+                                        </a>
+                                    </h3>
+
+                                    <div class="modular-card-price-row">
+                                        @if($product->price_type === 'on_request' || is_null($product->price))
+                                            <span class="modular-card-price-request">Price on request</span>
+                                        @else
+                                            <span class="modular-card-price">₹{{ number_format($product->price, 0) }}</span>
+                                            <span style="font-size: 12px; color: #999; text-decoration: line-through;">
+                                                ₹{{ number_format($product->price * 1.25, 0) }}
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if($product->price_type === 'on_request' || is_null($product->price))
+                                        <a href="{{ route('products.show', $product->slug) }}" class="modular-card-cta">
+                                            VIEW DETAILS →
+                                        </a>
+                                    @else
+                                        <form action="{{ route('cart.add') }}" method="POST">
+                                            @csrf
+                                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" class="modular-card-cta" style="width: 100%;">
+                                                ADD TO BAG
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+        {{-- 6. EXCLUSIVE GEMSTONES ON CRIMSON SILK --}}
+        @elseif($section->type === 'exclusive_gemstones')
+            <section class="exclusive-gemstones-section">
+                <div class="container-wide">
+                    <div class="modular-section-header">
+                        @if($section->badge_text)
+                            <div class="modular-section-badge">{{ $section->badge_text }}</div>
+                        @endif
+                        <h2 class="modular-section-title">{{ $section->title }}</h2>
+                        <div class="modular-section-divider">✦</div>
+                        @if($section->subtitle)
+                            <p class="modular-section-sub">{{ $section->subtitle }}</p>
+                        @endif
+                    </div>
+
+                    <div class="products-grid-4">
+                        @foreach($section->loaded_products ?? [] as $product)
+                            <div class="modular-product-card exclusive-card">
+                                <span class="modular-card-badge" style="background: #A67C37; color: #141414; font-weight: 800;">
+                                    LAB CERTIFIED
+                                </span>
+
+                                <div class="modular-card-img-wrap" style="background: #250509;">
+                                    <a href="{{ route('products.show', $product->slug) }}">
+                                        @if($product->primaryImage)
+                                            <img src="{{ asset($product->primaryImage->image_path) }}" alt="{{ $product->name }}">
+                                        @else
+                                            <img src="{{ asset('images/categories/natural-gemstones.png') }}" alt="{{ $product->name }}">
+                                        @endif
+                                    </a>
+                                </div>
+
+                                <div class="modular-card-body">
+                                    <div class="modular-card-rating" style="color: #FFE082;">★★★★★ (CGL Certified)</div>
+                                    <h3 class="modular-card-title">
+                                        <a href="{{ route('products.show', $product->slug) }}">
+                                            {{ $product->name }}
+                                        </a>
+                                    </h3>
+
+                                    <div class="modular-card-price-row">
+                                        @if($product->price_type === 'on_request' || is_null($product->price))
+                                            <span class="modular-card-price-request">Price on request</span>
+                                        @else
+                                            <span class="modular-card-price">₹{{ number_format($product->price, 0) }}</span>
+                                        @endif
+                                    </div>
+
+                                    <a href="{{ route('products.show', $product->slug) }}" class="modular-card-cta" style="background: #A67C37; color: #141414; border: 1px solid #FFE082;">
+                                        ENQUIRE / VIEW →
+                                    </a>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+        {{-- 7. SPLIT ZODIAC FEATURE BANNER --}}
+        @elseif($section->type === 'split_banner')
+            <section class="split-banner-wrap">
+                <div class="container-wide">
+                    <div class="split-banner-grid">
+                        <div>
+                            @if($section->badge_text)
+                                <div class="split-banner-badge">{{ $section->badge_text }}</div>
+                            @endif
+                            <h2 class="split-banner-title">{{ $section->title }}</h2>
+                            
+                            <ul class="split-banner-bullets">
+                                @foreach($section->content_data['bullets'] ?? [] as $bullet)
+                                    <li>{{ $bullet }}</li>
+                                @endforeach
+                            </ul>
+
+                            <a href="{{ $section->button_link ?: route('collection.show', 'zodiac-bracelets') }}" class="btn-gold">
+                                {{ $section->button_text ?: 'FIND YOUR ZODIAC CRYSTAL' }} →
+                            </a>
+                        </div>
+
+                        <div class="split-banner-visual">
+                            <img src="{{ asset($section->content_data['image'] ?? 'images/blog/home-zodiac-bracelets.png') }}" alt="Zodiac Bracelets Circle">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        {{-- 8. TRUST BADGES STRIP --}}
+        @elseif($section->type === 'trust_strip')
+            <section class="trust-strip-wrap">
+                <div class="container-wide">
+                    <div class="trust-grid">
+                        @foreach($section->content_data['badges'] ?? [] as $badge)
+                            <div class="trust-item">
+                                <div class="trust-icon-box">{{ $badge['icon'] }}</div>
+                                <div class="trust-text-box">
+                                    <h4>{{ $badge['title'] }}</h4>
+                                    <p>{{ $badge['desc'] }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+        {{-- 9. ASYMMETRIC MULTI-RATIO BENTO GRID (MONEY MAGNET COLLECTION) --}}
+        @elseif($section->type === 'bento_grid')
+            <section class="bento-section-wrap">
+                <div class="container-wide">
+                    <div class="modular-section-header">
+                        @if($section->badge_text)
+                            <div class="modular-section-badge">{{ $section->badge_text }}</div>
+                        @endif
+                        <h2 class="modular-section-title">{{ $section->title }}</h2>
+                        <div class="modular-section-divider">✦</div>
+                        @if($section->subtitle)
+                            <p class="modular-section-sub">{{ $section->subtitle }}</p>
+                        @endif
+                    </div>
+
+                    <!-- Top Row: Asymmetric 3 columns -->
+                    <div class="bento-top-row">
+                        <!-- Left: Tall Card (Power Pen) -->
+                        <div class="bento-card-tall">
+                            <img src="{{ asset($section->content_data['power_pen_image'] ?? 'images/blog/article-closer-look-details.png') }}" alt="Power Pen">
+                            <div class="bento-card-overlay-bottom">
+                                <span style="font-size: 10px; font-weight: 700; color: #D4AF37; letter-spacing: 1.5px; text-transform: uppercase;">MANIFEST WHILE WRITING</span>
+                                <h3 style="font-family: var(--font-serif); font-size: 24px; color: #FFF; margin: 4px 0 8px 0;">
+                                    {{ $section->content_data['power_pen_title'] ?? 'The Power Pen' }}
+                                </h3>
+                                <p style="font-size: 12px; color: #DDD; margin: 0 0 14px 0;">
+                                    {{ $section->content_data['power_pen_subtitle'] ?? 'Natural gemstones embedded inside an elegant metallic writing instrument.' }}
+                                </p>
+                                <a href="/collection/money-magnet-collection" style="color: #D4AF37; font-size: 12px; font-weight: 700; text-decoration: none;">
+                                    EXPLORE POWER PEN →
                                 </a>
                             </div>
                         </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
 
-    <!-- 4. Browse by Zodiac Sign (01-homepage.png) -->
-    <section class="zodiac-strip-section">
-        <div class="container-wide">
-            <div class="zodiac-strip-inner">
-                <div class="zodiac-strip-title">
-                    Browse by<br>Zodiac Sign
-                </div>
-                <div class="zodiac-icons-row">
-                    @foreach($zodiacSigns as $z)
-                        <a href="{{ route('collections', ['zodiac' => $z->slug]) }}" class="zodiac-icon-btn {{ $z->slug === 'scorpio' ? 'active' : '' }}">
-                            <div class="zodiac-circle">
-                                <span>{{ $z->symbol }}</span>
+                        <!-- Center: Writing Ritual Square Card -->
+                        <div class="bento-card-square">
+                            <img src="{{ asset($section->content_data['writing_ritual_image'] ?? 'images/blog/home-guide-gemstones.png') }}" alt="Writing Ritual">
+                            <div class="bento-card-overlay-bottom">
+                                <span style="font-size: 10px; font-weight: 700; color: #D4AF37; letter-spacing: 1px;">SACRED SCRIPTURE</span>
+                                <h4 style="font-family: var(--font-serif); font-size: 20px; color: #FFF; margin: 4px 0;">
+                                    Abundance Affirmations
+                                </h4>
                             </div>
-                            <span class="zodiac-label">{{ $z->name }}</span>
-                        </a>
-                    @endforeach
+                        </div>
+
+                        <!-- Right: Orgone Pyramid Square Card -->
+                        <div class="bento-card-square">
+                            <img src="{{ asset($section->content_data['pyramid_ritual_image'] ?? 'images/categories/sacred-essentials.png') }}" alt="Sacred Pyramid">
+                            <div class="bento-card-overlay-bottom">
+                                <span style="font-size: 10px; font-weight: 700; color: #D4AF37; letter-spacing: 1px;">ENERGY AMPLIFIER</span>
+                                <h4 style="font-family: var(--font-serif); font-size: 20px; color: #FFF; margin: 4px 0;">
+                                    Orgone Pyramid Harmony
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row: Large Wide Banner -->
+                    <div class="bento-bottom-banner">
+                        <div class="bento-banner-content">
+                            <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #8A6418; margin-bottom: 8px;">
+                                COMPLETE ABUNDANCE SET
+                            </div>
+                            <h3 style="font-family: var(--font-serif); font-size: 2.2rem; font-weight: 700; color: #141414; margin: 0 0 12px 0;">
+                                {{ $section->content_data['main_banner_title'] ?? 'MONEY MAGNET COLLECTION' }}
+                            </h3>
+                            <p style="font-size: 14px; color: #555; line-height: 1.5; margin: 0 0 20px 0; max-width: 480px;">
+                                {{ $section->content_data['main_banner_desc'] ?? 'A sacred synergy of 7-Chakra gemstone tree, energized pyramid, crystal mala, bracelet and manifestation power pen.' }}
+                            </p>
+                            <a href="{{ $section->content_data['main_banner_link'] ?? '/collection/money-magnet-collection' }}" class="btn-gold" style="display: inline-block;">
+                                SHOP MONEY MAGNET SET →
+                            </a>
+                        </div>
+                        <img class="bento-banner-img" src="{{ asset($section->content_data['main_banner_image'] ?? 'images/categories/natural-gemstones.png') }}" alt="Money Magnet Tree and Set">
+                    </div>
                 </div>
-            </div>
-        </div>
-    </section>
+            </section>
 
-    <!-- 5. The DIVINGEMS Journal (01-homepage.png) -->
-    <section class="journal-section">
-        <div class="container-wide">
-            <div class="section-heading-wrap">
-                <h2 class="section-heading-title">The DIVINGEMS Journal</h2>
-                <p class="section-heading-subtitle">Insights, stories and simple guides on gemstones, zodiac wisdom and mindful living.</p>
-            </div>
+        {{-- 10. REELS & VIDEO STORIES STRIP --}}
+        @elseif($section->type === 'reels_strip')
+            <section class="reels-section-wrap">
+                <div class="container-wide">
+                    <div class="modular-section-header">
+                        @if($section->badge_text)
+                            <div class="modular-section-badge" style="color: #D4AF37;">{{ $section->badge_text }}</div>
+                        @endif
+                        <h2 class="modular-section-title">{{ $section->title }}</h2>
+                        <div class="modular-section-divider">✦</div>
+                        @if($section->subtitle)
+                            <p class="modular-section-sub">{{ $section->subtitle }}</p>
+                        @endif
+                    </div>
 
-            <div class="journal-previews-grid">
-                @foreach($journalPreviews as $article)
-                    <a href="{{ route('journal.show', $article->slug) }}" class="journal-card">
-                        <div class="journal-card-img">
-                            <img src="{{ $article->image_url }}" alt="{{ $article->title }}">
+                    <div class="reels-grid-5">
+                        @foreach($section->content_data['reels'] ?? [] as $reel)
+                            <a href="{{ $reel['link'] ?? 'https://instagram.com/divingems' }}" target="_blank" class="reel-card">
+                                <img src="{{ asset($reel['image']) }}" alt="{{ $reel['title'] }}">
+                                <div class="reel-overlay">
+                                    <span class="reel-views-badge">👁️ {{ $reel['views'] }}</span>
+                                    <div class="reel-play-btn">▶</div>
+                                    <div class="reel-caption">{{ $reel['title'] }}</div>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+        {{-- 11. YANTRAS & SACRED FRAMES MODULE --}}
+        @elseif($section->type === 'yantras_grid')
+            <section class="modular-products-wrap" style="background: #FDF9F0;">
+                <div class="container-wide">
+                    <div class="modular-section-header">
+                        @if($section->badge_text)
+                            <div class="modular-section-badge">{{ $section->badge_text }}</div>
+                        @endif
+                        <h2 class="modular-section-title">{{ $section->title }}</h2>
+                        <div class="modular-section-divider">✦</div>
+                        @if($section->subtitle)
+                            <p class="modular-section-sub">{{ $section->subtitle }}</p>
+                        @endif
+                    </div>
+
+                    <div class="products-grid-4">
+                        @foreach($section->loaded_products ?? [] as $product)
+                            <div class="modular-product-card" style="border-color: #E6D8BA;">
+                                <div class="modular-card-img-wrap">
+                                    <a href="{{ route('products.show', $product->slug) }}">
+                                        @if($product->primaryImage)
+                                            <img src="{{ asset($product->primaryImage->image_path) }}" alt="{{ $product->name }}">
+                                        @else
+                                            <img src="{{ asset('images/categories/gold-silver.png') }}" alt="{{ $product->name }}">
+                                        @endif
+                                    </a>
+                                </div>
+                                <div class="modular-card-body">
+                                    <div class="modular-card-rating">★★★★★ (24K Gold Plated)</div>
+                                    <h3 class="modular-card-title">
+                                        <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
+                                    </h3>
+                                    <div class="modular-card-price-row">
+                                        <span class="modular-card-price">₹{{ number_format($product->price ?: 2950, 0) }}</span>
+                                    </div>
+                                    <a href="{{ route('products.show', $product->slug) }}" class="modular-card-cta">
+                                        VIEW SACRED FRAME →
+                                    </a>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+        {{-- 12. FULL WIDTH DECOR STORY MASTER BANNER --}}
+        @elseif($section->type === 'full_banner')
+            <section class="decor-master-banner">
+                <img class="decor-banner-bg" src="{{ asset($section->content_data['image'] ?? 'images/blog/home-peaceful-ritual.png') }}" alt="Decor Banner">
+                <div class="container-wide">
+                    <div class="decor-banner-inner">
+                        @if($section->badge_text)
+                            <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #D4AF37; margin-bottom: 8px;">
+                                {{ $section->badge_text }}
+                            </div>
+                        @endif
+                        <h2 class="decor-banner-title">{{ $section->title }}</h2>
+                        <p style="font-size: 15px; color: #DDD; line-height: 1.6; margin: 0;">
+                            {{ $section->subtitle }}
+                        </p>
+
+                        <div class="decor-banner-features">
+                            @foreach($section->content_data['features'] ?? ['Natural Gemstones', 'Cleansed & Blessed', 'Artisan Handcrafted', 'Vastu Aligned'] as $feature)
+                                <div class="decor-feature-pill">✦ {{ $feature }}</div>
+                            @endforeach
                         </div>
-                        <h3 class="journal-card-title">{{ $article->title }}</h3>
-                        <div class="journal-card-link">
-                            Read Article →
-                        </div>
-                    </a>
-                @endforeach
+
+                        <a href="{{ $section->button_link ?: '/collections' }}" class="btn-gold" style="display: inline-block;">
+                            {{ $section->button_text ?: 'SHOP DECOR COLLECTION' }} →
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        {{-- 13. CUSTOMER TESTIMONIALS MODULE --}}
+        @elseif($section->type === 'testimonials')
+            <section class="testimonials-section-wrap">
+                <div class="container-wide">
+                    <div class="modular-section-header">
+                        @if($section->badge_text)
+                            <div class="modular-section-badge">{{ $section->badge_text }}</div>
+                        @endif
+                        <h2 class="modular-section-title">{{ $section->title }}</h2>
+                        <div class="modular-section-divider">✦</div>
+                        @if($section->subtitle)
+                            <p class="modular-section-sub">{{ $section->subtitle }}</p>
+                        @endif
+                    </div>
+
+                    <div class="testimonials-grid-2">
+                        @foreach($section->content_data['reviews'] ?? [] as $review)
+                            <div class="testimonial-card">
+                                <div class="testimonial-stars">★★★★★</div>
+                                <h4 style="font-family: var(--font-serif); font-size: 19px; font-weight: 700; color: #141414; margin: 0 0 10px 0;">
+                                    "{{ $review['title'] }}"
+                                </h4>
+                                <p class="testimonial-quote">
+                                    {{ $review['quote'] }}
+                                </p>
+                                <div class="testimonial-author-row">
+                                    <img class="testimonial-author-avatar" src="{{ asset($review['image'] ?? 'images/blog/article-choosing-piece.png') }}" alt="{{ $review['author'] }}">
+                                    <div>
+                                        <div class="testimonial-author-name">
+                                            {{ $review['author'] }}
+                                            <span style="font-size: 11px; color: #2E7D32; font-weight: 600; margin-left: 6px;">✓ Verified Buyer</span>
+                                        </div>
+                                        <div class="testimonial-author-loc">{{ $review['location'] }} • {{ $review['product'] }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+        {{-- 14. JOURNAL & SACRED WISDOM MODULE --}}
+        @elseif($section->type === 'journal_grid')
+            <section class="journal-previews-section">
+                <div class="container-wide">
+                    <div class="modular-section-header">
+                        @if($section->badge_text)
+                            <div class="modular-section-badge">{{ $section->badge_text }}</div>
+                        @endif
+                        <h2 class="modular-section-title">{{ $section->title }}</h2>
+                        <div class="modular-section-divider">✦</div>
+                        @if($section->subtitle)
+                            <p class="modular-section-sub">{{ $section->subtitle }}</p>
+                        @endif
+                    </div>
+
+                    <div class="journal-previews-grid">
+                        @foreach($journalArticles as $article)
+                            <article class="journal-preview-card">
+                                <a href="{{ route('journal.show', $article->slug) }}" class="journal-preview-thumb">
+                                    <img src="{{ asset($article->featured_image ?: 'images/blog/home-guide-gemstones.png') }}" alt="{{ $article->title }}">
+                                </a>
+                                <h3 class="journal-preview-title">
+                                    <a href="{{ route('journal.show', $article->slug) }}">{{ $article->title }}</a>
+                                </h3>
+                                <a href="{{ route('journal.show', $article->slug) }}" class="read-article-link">Read Article →</a>
+                            </article>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+        @endif
+
+    @endforeach
+
+    <!-- Newsletter Bar matching approved design -->
+    <section class="newsletter-strip">
+        <div class="container-wide newsletter-strip-inner">
+            <div class="newsletter-strip-content">
+                <h3 class="newsletter-strip-title">Stay Connected</h3>
+                <p class="newsletter-strip-desc">Get collection updates, new arrivals and mindful stories from DIVINGEMS.</p>
             </div>
-        </div>
-    </section>
-
-    <!-- 6. Join Our Community (01-homepage.png & 04-article-social.png) -->
-    <section class="community-section" id="community">
-        <div class="container-wide">
-            <div class="section-heading-wrap">
-                <h2 class="section-heading-title">Join Our Community</h2>
-                <p class="section-heading-subtitle">Be part of the DIVINGEMS family for inspiration, updates and new collections.</p>
-            </div>
-
-            <div class="community-cards-grid">
-                <!-- Instagram Card -->
-                <a href="https://instagram.com/divingems" target="_blank" class="community-card-horizontal">
-                    <div class="community-icon">
-                        <!-- Instagram color gradient camera icon -->
-                        <svg width="40" height="40" viewBox="0 0 48 48">
-                            <defs>
-                                <radialGradient id="igGrad" cx="30%" cy="107%" r="150%">
-                                    <stop offset="0%" stop-color="#fdf497" />
-                                    <stop offset="5%" stop-color="#fdf497" />
-                                    <stop offset="45%" stop-color="#fd5949" />
-                                    <stop offset="60%" stop-color="#d6249f" />
-                                    <stop offset="90%" stop-color="#285AEB" />
-                                </radialGradient>
-                            </defs>
-                            <rect width="48" height="48" rx="12" fill="url(#igGrad)" />
-                            <path fill="#fff" d="M34 14c2.2 0 4 1.8 4 4v12c0 2.2-1.8 4-4 4H14c-2.2 0-4-1.8-4-4V18c0-2.2 1.8-4 4-4h20m0-2H14c-3.3 0-6 2.7-6 6v12c0 3.3 2.7 6 6 6h20c3.3 0 6-2.7 6-6V18c0-3.3-2.7-6-6-6z"/>
-                            <path fill="#fff" d="M24 19c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3-1.3 3-3 3zm6.5-8.8c-.7 0-1.2.5-1.2 1.2s.5 1.2 1.2 1.2 1.2-.5 1.2-1.2-.5-1.2-1.2-1.2z"/>
-                        </svg>
-                    </div>
-                    <div class="community-card-info">
-                        <div class="community-card-title">Follow on Instagram</div>
-                        <div class="community-card-sub">New collections, behind the scenes & more →</div>
-                    </div>
-                </a>
-
-                <!-- YouTube Card -->
-                <a href="https://youtube.com/@divingems" target="_blank" class="community-card-horizontal">
-                    <div class="community-icon">
-                        <svg width="40" height="40" viewBox="0 0 48 48">
-                            <rect width="48" height="48" rx="10" fill="#FF0000" />
-                            <polygon points="20,15 32,24 20,33" fill="#FFFFFF" />
-                        </svg>
-                    </div>
-                    <div class="community-card-info">
-                        <div class="community-card-title">Subscribe on YouTube</div>
-                        <div class="community-card-sub">Guides, stories & spiritual inspiration →</div>
-                    </div>
-                </a>
-
-                <!-- Facebook Card -->
-                <a href="https://facebook.com/divingems" target="_blank" class="community-card-horizontal">
-                    <div class="community-icon">
-                        <svg width="40" height="40" viewBox="0 0 48 48">
-                            <circle cx="24" cy="24" r="22" fill="#1877F2" />
-                            <path d="M29 24h-4v14h-6V24h-3v-5h3v-3.5C19 12.5 21.2 10 25.5 10H30v5h-3c-1.2 0-1.5.6-1.5 1.5V19h4.5L29 24z" fill="#FFFFFF" />
-                        </svg>
-                    </div>
-                    <div class="community-card-info">
-                        <div class="community-card-title">Join on Facebook</div>
-                        <div class="community-card-sub">Updates, community talks & exclusive drops →</div>
-                    </div>
-                </a>
-            </div>
+            <form action="{{ route('newsletter.subscribe') }}" method="POST" class="newsletter-strip-form">
+                @csrf
+                <input type="email" name="email" placeholder="Enter your email address" required class="newsletter-strip-input">
+                <button type="submit" class="newsletter-strip-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </form>
         </div>
     </section>
 

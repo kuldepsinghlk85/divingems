@@ -68,7 +68,12 @@
             </a>
 
             <!-- Section: CONTENT -->
-            <div class="sidebar-section-heading">CONTENT</div>
+            <div class="sidebar-section-heading">CONTENT & DESIGN</div>
+
+            <a href="{{ route('admin.designer.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.designer.*') ? 'active' : '' }}" style="{{ request()->routeIs('admin.designer.*') ? 'background: rgba(212, 175, 55, 0.15); color: #D4AF37; font-weight: 700;' : 'color: #D4AF37; font-weight: 600;' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                होम पेज डिजाइनर
+            </a>
 
             <a href="{{ route('admin.slider') }}" class="sidebar-nav-link {{ request()->routeIs('admin.slider') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>

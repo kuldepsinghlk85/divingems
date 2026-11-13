@@ -11,8 +11,14 @@ class HomepageSection extends Model
 
     protected $fillable = [
         'section_key',
+        'type',
         'title',
         'subtitle',
+        'badge_text',
+        'button_text',
+        'button_link',
+        'columns',
+        'category_id',
         'is_visible',
         'display_order',
         'content_data',
@@ -21,5 +27,12 @@ class HomepageSection extends Model
     protected $casts = [
         'is_visible' => 'boolean',
         'content_data' => 'array',
+        'columns' => 'integer',
+        'display_order' => 'integer',
     ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 }

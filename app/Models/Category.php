@@ -15,12 +15,15 @@ class Category extends Model
         'slug',
         'description',
         'image',
+        'icon',
+        'is_featured_home',
         'display_order',
         'is_active',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_featured_home' => 'boolean',
         'display_order' => 'integer',
     ];
 

@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\AdminEnquiryController;
 use App\Http\Controllers\Admin\AdminArticleController;
 use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminSettingController;
+use App\Http\Controllers\Admin\AdminHomepageDesignerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -115,6 +116,16 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::post('/social', [AdminContentController::class, 'updateSocial'])->name('social.update');
     Route::get('/media', [AdminContentController::class, 'media'])->name('media');
     Route::post('/media/upload', [AdminContentController::class, 'uploadMedia'])->name('media.upload');
+
+    // Homepage Designer Module (होम पेज डिजाइनर)
+    Route::get('/homepage-designer', [AdminHomepageDesignerController::class, 'index'])->name('designer.index');
+    Route::post('/homepage-designer/toggle/{id}', [AdminHomepageDesignerController::class, 'toggleVisibility'])->name('designer.toggle');
+    Route::post('/homepage-designer/move/{id}/{direction}', [AdminHomepageDesignerController::class, 'move'])->name('designer.move');
+    Route::post('/homepage-designer/sections', [AdminHomepageDesignerController::class, 'storeSection'])->name('designer.sections.store');
+    Route::put('/homepage-designer/sections/{id}', [AdminHomepageDesignerController::class, 'updateSection'])->name('designer.sections.update');
+    Route::delete('/homepage-designer/sections/{id}', [AdminHomepageDesignerController::class, 'destroySection'])->name('designer.sections.destroy');
+    Route::post('/homepage-designer/categories', [AdminHomepageDesignerController::class, 'storeCategory'])->name('designer.categories.store');
+    Route::put('/homepage-designer/categories/{id}', [AdminHomepageDesignerController::class, 'updateCategory'])->name('designer.categories.update');
 
     // Business & Settings
     Route::get('/settings', [AdminSettingController::class, 'settings'])->name('settings');
