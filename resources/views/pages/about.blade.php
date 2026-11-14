@@ -82,35 +82,12 @@
                 </p>
             </div>
 
-            <!-- Mission & Vision Cards -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 56px;">
-                <div style="border: 1px solid #EBE4D5; border-radius: 6px; padding: 28px; text-align: center; background: #FFF;">
-                    <div style="width: 44px; height: 44px; border-radius: 50%; background: #F8F4EC; border: 1px solid #D8C7A5; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; color: #8A6418; margin-bottom: 14px;">
-                        🎯
-                    </div>
-                    <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; font-weight: 700; color: #141414; margin: 0 0 10px 0;">
-                        Our Mission
-                    </h3>
-                    <p style="font-size: 0.92rem; line-height: 1.65; color: #555; margin: 0;">
-                        To make thoughtfully selected crystals, gemstones and spiritual essentials easier to explore through clear product information and dependable customer care.
-                    </p>
-                </div>
-
-                <div style="border: 1px solid #EBE4D5; border-radius: 6px; padding: 28px; text-align: center; background: #FFF;">
-                    <div style="width: 44px; height: 44px; border-radius: 50%; background: #F8F4EC; border: 1px solid #D8C7A5; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; color: #8A6418; margin-bottom: 14px;">
-                        👁️
-                    </div>
-                    <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; font-weight: 700; color: #141414; margin: 0 0 10px 0;">
-                        Our Vision
-                    </h3>
-                    <p style="font-size: 0.92rem; line-height: 1.65; color: #555; margin: 0;">
-                        To build lasting customer relationships around product transparency, respect for tradition and a convenient online shopping experience.
-                    </p>
-                </div>
             </div>
-
         </div>
     </section>
+
+    <!-- Sacred Mission, Vision & Values with Diamond Rotated Showcase (pandit.com/pages/about-us style) -->
+    @include('partials.mission_vision_showcase')
 
     <!-- Section 2: Why Choose DIVINGEMS? -->
     <section id="why-us" style="background: #FBF8F3; padding: 60px 0 70px 0; border-top: 1px solid #EBE4D5;">

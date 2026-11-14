@@ -428,4 +428,101 @@ class AdminContentController extends Controller
 
         return back()->with('success', 'विश्वास एवं प्रमाण बैनर सफलतापूर्वक अपडेट कर दिए गए हैं (Trust & Proof Banners saved successfully).');
     }
+
+    /**
+     * Sacred Vedic Mission, Vision & Values Diamond Showcase Management
+     */
+    public function mission()
+    {
+        $settings = [
+            'mission_section_active' => StoreSetting::get('mission_section_active', '1'),
+            'mission_title' => StoreSetting::get('mission_title', 'Our Mission'),
+            'mission_title_hindi' => StoreSetting::get('mission_title_hindi', 'हमारा मिशन एवं संकल्प'),
+            'mission_badge' => StoreSetting::get('mission_badge', 'DIVINGEMS PHILOSOPHY'),
+
+            'mission_p1_heading' => StoreSetting::get('mission_p1_heading', 'Missions'),
+            'mission_p1_heading_hindi' => StoreSetting::get('mission_p1_heading_hindi', 'हमारा मिशन'),
+            'mission_p1_text' => StoreSetting::get('mission_p1_text', '<strong>DIVINGEMS</strong> mission is to show that real change does not come from blind rituals, but from <strong>awareness and intent</strong>. Through genuine remedies and simple guidance, we help people understand the true logic behind ancient practices and use them to bring healing, clarity, and peace into their lives.'),
+            'mission_p1_text_hindi' => StoreSetting::get('mission_p1_text_hindi', 'डिवाइनजेम्स का उद्देश्य यह समझाना है कि वास्तविक परिवर्तन अंधविश्वास से नहीं, बल्कि सही समझ और नीयत से आता है। प्राचीन वैदिक पद्धतियों के सही अर्थ और प्रामाणिक उपायों से हम आपके जीवन में सकारात्मकता और शांति लाते हैं।'),
+
+            'mission_p2_heading' => StoreSetting::get('mission_p2_heading', 'Vision'),
+            'mission_p2_heading_hindi' => StoreSetting::get('mission_p2_heading_hindi', 'हमारा दृष्टिकोण'),
+            'mission_p2_text' => StoreSetting::get('mission_p2_text', 'Our vision is to create a world where <strong>spirituality is seen as a science of energy and consciousness</strong>—free from fear and superstition. A world where remedies are not seen as miracles, but as supportive tools that help people grow, manifest their goals, and find inner peace.'),
+            'mission_p2_text_hindi' => StoreSetting::get('mission_p2_text_hindi', 'हमारी दृष्टि एक ऐसी दुनिया की है जहाँ अध्यात्म को भय या अंधविश्वास के रूप में नहीं, बल्कि ऊर्जा और चेतना के विज्ञान के रूप में देखा जाए—जहाँ रत्न और उपाय चमत्कारी अंधविश्वास नहीं, बल्कि आंतरिक शांति और आत्म-विकास के सहायक माध्यम बनें।'),
+
+            'mission_p3_heading' => StoreSetting::get('mission_p3_heading', 'Values'),
+            'mission_p3_heading_hindi' => StoreSetting::get('mission_p3_heading_hindi', 'हमारे मूल्य'),
+            'mission_p3_text' => StoreSetting::get('mission_p3_text', '<strong>DIVINGEMS</strong> believes that remedies only work when combined with <strong>belief and intent</strong>. We value honesty, compassion, and balance, making spirituality simple and free from fear. For us, every bead, fast, mantra, or gemstone is meaningful only when it awakens strength within and helps people walk their spiritual journey with awareness and confidence.'),
+            'mission_p3_text_hindi' => StoreSetting::get('mission_p3_text_hindi', 'हम ईमानदारी, करुणा और पारदर्शिता को सर्वोपरि मानते हैं। हमारे लिए प्रत्येक रुद्राक्ष, रत्न, या यंत्र तभी सार्थक है जब वह आपके भीतर आत्मबल और आत्मविश्वास का संचार करे।'),
+
+            'mission_diamond_1_img' => StoreSetting::get('mission_diamond_1_img', 'images/about/vastu-purusha-mandala.jpg'),
+            'mission_diamond_1_badge' => StoreSetting::get('mission_diamond_1_badge', 'VASTU MANDALA'),
+            'mission_diamond_1_title' => StoreSetting::get('mission_diamond_1_title', 'Vastu Purusha Mandala & Sacred Geometry'),
+
+            'mission_diamond_2_img' => StoreSetting::get('mission_diamond_2_img', 'images/about/loose-gemstones-crystals.jpg'),
+            'mission_diamond_2_badge' => StoreSetting::get('mission_diamond_2_badge', 'NATURAL GEMSTONES'),
+            'mission_diamond_2_title' => StoreSetting::get('mission_diamond_2_title', 'Certified Natural Gemstones & Crystals'),
+
+            'mission_diamond_3_img' => StoreSetting::get('mission_diamond_3_img', 'images/about/astrology-zodiac-wheel.jpg'),
+            'mission_diamond_3_badge' => StoreSetting::get('mission_diamond_3_badge', 'ZODIAC HARMONY'),
+            'mission_diamond_3_title' => StoreSetting::get('mission_diamond_3_title', 'Zodiac Astrology & Planetary Harmonies'),
+
+            'mission_diamond_4_img' => StoreSetting::get('mission_diamond_4_img', 'images/about/numerology-sacred-matrix.jpg'),
+            'mission_diamond_4_badge' => StoreSetting::get('mission_diamond_4_badge', 'VEDIC NUMEROLOGY'),
+            'mission_diamond_4_title' => StoreSetting::get('mission_diamond_4_title', 'Sacred Vedic Numerology Yantra'),
+        ];
+
+        return view('admin.content.mission', compact('settings'));
+    }
+
+    public function updateMission(Request $request)
+    {
+        StoreSetting::set('mission_section_active', $request->has('mission_section_active') ? '1' : '0', 'mission');
+        StoreSetting::set('mission_title', $request->input('mission_title', 'Our Mission'), 'mission');
+        StoreSetting::set('mission_title_hindi', $request->input('mission_title_hindi', ''), 'mission');
+        StoreSetting::set('mission_badge', $request->input('mission_badge', 'DIVINGEMS PHILOSOPHY'), 'mission');
+
+        // Pillar 1
+        StoreSetting::set('mission_p1_heading', $request->input('mission_p1_heading', 'Missions'), 'mission');
+        StoreSetting::set('mission_p1_heading_hindi', $request->input('mission_p1_heading_hindi', ''), 'mission');
+        StoreSetting::set('mission_p1_text', $request->input('mission_p1_text', ''), 'mission');
+        StoreSetting::set('mission_p1_text_hindi', $request->input('mission_p1_text_hindi', ''), 'mission');
+
+        // Pillar 2
+        StoreSetting::set('mission_p2_heading', $request->input('mission_p2_heading', 'Vision'), 'mission');
+        StoreSetting::set('mission_p2_heading_hindi', $request->input('mission_p2_heading_hindi', ''), 'mission');
+        StoreSetting::set('mission_p2_text', $request->input('mission_p2_text', ''), 'mission');
+        StoreSetting::set('mission_p2_text_hindi', $request->input('mission_p2_text_hindi', ''), 'mission');
+
+        // Pillar 3
+        StoreSetting::set('mission_p3_heading', $request->input('mission_p3_heading', 'Values'), 'mission');
+        StoreSetting::set('mission_p3_heading_hindi', $request->input('mission_p3_heading_hindi', ''), 'mission');
+        StoreSetting::set('mission_p3_text', $request->input('mission_p3_text', ''), 'mission');
+        StoreSetting::set('mission_p3_text_hindi', $request->input('mission_p3_text_hindi', ''), 'mission');
+
+        // Diamond tiles 1-4
+        for ($i = 1; $i <= 4; $i++) {
+            if ($request->hasFile("diamond_{$i}_file")) {
+                $file = $request->file("diamond_{$i}_file");
+                if ($file->isValid()) {
+                    $name = "diamond_showcase_{$i}_" . time() . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('images/about'), $name);
+                    StoreSetting::set("mission_diamond_{$i}_img", "images/about/{$name}", 'mission');
+                }
+            } elseif ($request->filled("mission_diamond_{$i}_img")) {
+                StoreSetting::set("mission_diamond_{$i}_img", $request->input("mission_diamond_{$i}_img"), 'mission');
+            }
+
+            if ($request->filled("mission_diamond_{$i}_badge")) {
+                StoreSetting::set("mission_diamond_{$i}_badge", $request->input("mission_diamond_{$i}_badge"), 'mission');
+            }
+            if ($request->filled("mission_diamond_{$i}_title")) {
+                StoreSetting::set("mission_diamond_{$i}_title", $request->input("mission_diamond_{$i}_title"), 'mission');
+            }
+        }
+
+        ActivityLog::log('Updated Our Mission, Vision & Diamond Showcase content', 'StoreSetting');
+
+        return back()->with('success', 'मिशन एवं विज़न दर्शन (Our Mission & Philosophy) सफलतापूर्वक अपडेट हो गया है।');
+    }
 }

@@ -760,10 +760,12 @@
                     </div>
                 </div>
             </section>
-
         @endif
 
     @endforeach
+
+    <!-- DIVINGEMS Sacred Vedic Mission, Vision & Diamond Showcase -->
+    @include('partials.mission_vision_showcase')
 
     <!-- Newsletter Bar matching approved design -->
     <section class="newsletter-strip">
