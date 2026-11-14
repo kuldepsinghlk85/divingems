@@ -137,6 +137,8 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::post('/slider/settings', [AdminContentController::class, 'updateSliderSettings'])->name('slider.settings');
     Route::post('/slider/store', [AdminContentController::class, 'storeSlide'])->name('slider.store');
     Route::delete('/slider/{id}', [AdminContentController::class, 'destroySlide'])->name('slider.destroy');
+    Route::get('/trust', [AdminContentController::class, 'trustBanners'])->name('trust');
+    Route::post('/trust', [AdminContentController::class, 'updateTrustBanners'])->name('trust.update');
     Route::get('/social', [AdminContentController::class, 'social'])->name('social');
     Route::post('/social', [AdminContentController::class, 'updateSocial'])->name('social.update');
     Route::get('/media', [AdminContentController::class, 'media'])->name('media');

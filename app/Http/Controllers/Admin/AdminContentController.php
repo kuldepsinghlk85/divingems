@@ -8,6 +8,7 @@ use App\Models\SocialLink;
 use App\Models\MediaItem;
 use App\Models\ActivityLog;
 use App\Models\StoreSetting;
+use App\Models\HomepageSection;
 use Illuminate\Http\Request;
 
 class AdminContentController extends Controller
@@ -267,5 +268,164 @@ class AdminContentController extends Controller
         }
 
         return back()->with('success', 'Media uploaded successfully.');
+    }
+
+    /**
+     * Trust & Proof Banners Manager
+     */
+    public function trustBanners()
+    {
+        $section = HomepageSection::firstOrCreate(
+            ['type' => 'trust_strip'],
+            [
+                'section_key' => 'trust_strip',
+                'title' => 'The DIVINGEMS Promise',
+                'subtitle' => 'Pure integrity in every gem, crystal and sacred design',
+                'badge_text' => '100% VERIFIED AUTHENTICITY',
+                'columns' => 4,
+                'is_visible' => true,
+                'display_order' => 8,
+                'content_data' => [
+                    'badges' => [
+                        [
+                            'icon' => '💎',
+                            'title' => '100% Certified Natural',
+                            'title_hindi' => '100% प्रमाणित प्राकृतिक',
+                            'desc' => 'Cambay Gem Lab tested & verified',
+                            'desc_hindi' => 'कैम्बे जेम लैब द्वारा परीक्षित एवं प्रमाणित'
+                        ],
+                        [
+                            'icon' => '✨',
+                            'title' => 'Energized by Experts',
+                            'title_hindi' => 'वैदिक प्राण प्रतिष्ठित',
+                            'desc' => 'Vedic mantra cleansed before dispatch',
+                            'desc_hindi' => 'पवित्र गंगाजल व वैदिक मंत्रों से अभिमंत्रित'
+                        ],
+                        [
+                            'icon' => '📦',
+                            'title' => 'Free Express Delivery',
+                            'title_hindi' => 'सुरक्षित एवं निःशुल्क डिलीवरी',
+                            'desc' => 'Insured courier across India on ₹2000+',
+                            'desc_hindi' => 'पूरे भारत में बीमायुक्त सुरक्षित कूरियर'
+                        ],
+                        [
+                            'icon' => '🛡️',
+                            'title' => 'Authenticity Guarantee',
+                            'title_hindi' => 'आजीवन शुद्धता गारंटी',
+                            'desc' => 'Lifetime purity & 7-day hassle-free returns',
+                            'desc_hindi' => 'लाइफटाइम शुद्धता और 7-दिवसीय आसान वापसी'
+                        ]
+                    ]
+                ]
+            ]
+        );
+
+        $settings = [
+            'motion_mode' => StoreSetting::get('trust_motion_mode', 'marquee'), // 'marquee' (smooth continuous sliding) or 'grid'
+            'ticker_speed' => StoreSetting::get('trust_ticker_speed', '26'),
+            'pause_on_hover' => StoreSetting::get('trust_pause_on_hover', '1'),
+
+            // Lab Certificate Proof Banner
+            'lab_proof_active' => StoreSetting::get('trust_lab_proof_active', '1'),
+            'lab_proof_badge' => StoreSetting::get('trust_lab_proof_badge', 'GOVT REGISTERED GEMOLOGICAL LAB'),
+            'lab_proof_title' => StoreSetting::get('trust_lab_proof_title', 'Cambay Gemological Laboratory Seal & Report'),
+            'lab_proof_title_hindi' => StoreSetting::get('trust_lab_proof_title_hindi', 'कैम्बे जेमोलॉजिकल लैबोरेटरी सील एवं रिपोर्ट'),
+            'lab_proof_desc' => StoreSetting::get('trust_lab_proof_desc', 'Every natural gemstone, crystal bracelet and sacred mala is accompanied by an individual laboratory identification report with QR verification seal.'),
+            'lab_proof_image' => StoreSetting::get('trust_lab_proof_image', 'images/products/scorpio-bracelet-card.png'),
+
+            // Vedic Cleansing Ritual Proof
+            'vedic_proof_active' => StoreSetting::get('trust_vedic_proof_active', '1'),
+            'vedic_proof_badge' => StoreSetting::get('trust_vedic_proof_badge', 'SACRED VEDIC PURIFICATION'),
+            'vedic_proof_title' => StoreSetting::get('trust_vedic_proof_title', 'Resting Upon Himalayan Salt & Sandalwood Cleansing'),
+            'vedic_proof_title_hindi' => StoreSetting::get('trust_vedic_proof_title_hindi', 'हिमालयन सेंधा नमक व चंदन धूप से शुद्धिकरण'),
+            'vedic_proof_desc' => StoreSetting::get('trust_vedic_proof_desc', 'Each sacred design undergoes traditional Panchamrit / Gangajal sanctification and is energized before being dispatch-sealed.'),
+            'vedic_proof_image' => StoreSetting::get('trust_vedic_proof_image', 'images/blog/home-peaceful-ritual.png'),
+
+            // Proof Metrics / Statistics
+            'stat_patrons' => StoreSetting::get('trust_stat_patrons', '15,000+'),
+            'stat_rating' => StoreSetting::get('trust_stat_rating', '4.9/5 ★'),
+            'stat_legacy' => StoreSetting::get('trust_stat_legacy', '12+ Years Offline'),
+            'stat_certified' => StoreSetting::get('trust_stat_certified', '100% Lab Tested'),
+        ];
+
+        return view('admin.content.trust', compact('section', 'settings'));
+    }
+
+    public function updateTrustBanners(Request $request)
+    {
+        $section = HomepageSection::where('type', 'trust_strip')->first();
+        if ($section) {
+            $section->title = $request->input('section_title', 'The DIVINGEMS Promise');
+            $section->subtitle = $request->input('section_subtitle', '');
+            $section->badge_text = $request->input('badge_text', '100% VERIFIED AUTHENTICITY');
+            $section->is_visible = $request->has('is_visible') ? true : false;
+
+            // Process badges array
+            $badges = [];
+            if ($request->has('badges') && is_array($request->badges)) {
+                foreach ($request->badges as $b) {
+                    if (!empty($b['title'])) {
+                        $badges[] = [
+                            'icon' => $b['icon'] ?? '💎',
+                            'title' => $b['title'],
+                            'title_hindi' => $b['title_hindi'] ?? '',
+                            'desc' => $b['desc'] ?? '',
+                            'desc_hindi' => $b['desc_hindi'] ?? '',
+                        ];
+                    }
+                }
+            }
+            $section->content_data = ['badges' => $badges];
+            $section->save();
+        }
+
+        // Handle uploaded images if any
+        if ($request->hasFile('lab_proof_image_file')) {
+            $file = $request->file('lab_proof_image_file');
+            if ($file->isValid()) {
+                $name = 'lab_proof_' . time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('images/uploads'), $name);
+                StoreSetting::set('trust_lab_proof_image', 'images/uploads/' . $name, 'trust');
+            }
+        } elseif ($request->filled('lab_proof_image')) {
+            StoreSetting::set('trust_lab_proof_image', $request->input('lab_proof_image'), 'trust');
+        }
+
+        if ($request->hasFile('vedic_proof_image_file')) {
+            $file = $request->file('vedic_proof_image_file');
+            if ($file->isValid()) {
+                $name = 'vedic_proof_' . time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('images/uploads'), $name);
+                StoreSetting::set('trust_vedic_proof_image', 'images/uploads/' . $name, 'trust');
+            }
+        } elseif ($request->filled('vedic_proof_image')) {
+            StoreSetting::set('trust_vedic_proof_image', $request->input('vedic_proof_image'), 'trust');
+        }
+
+        // Store settings
+        StoreSetting::set('trust_motion_mode', $request->input('motion_mode', 'marquee'), 'trust');
+        StoreSetting::set('trust_ticker_speed', $request->input('ticker_speed', '26'), 'trust');
+        StoreSetting::set('trust_pause_on_hover', $request->has('pause_on_hover') ? '1' : '0', 'trust');
+
+        StoreSetting::set('trust_lab_proof_active', $request->has('lab_proof_active') ? '1' : '0', 'trust');
+        StoreSetting::set('trust_lab_proof_badge', $request->input('lab_proof_badge', 'GOVT REGISTERED GEMOLOGICAL LAB'), 'trust');
+        StoreSetting::set('trust_lab_proof_title', $request->input('lab_proof_title', ''), 'trust');
+        StoreSetting::set('trust_lab_proof_title_hindi', $request->input('lab_proof_title_hindi', ''), 'trust');
+        StoreSetting::set('trust_lab_proof_desc', $request->input('lab_proof_desc', ''), 'trust');
+
+        StoreSetting::set('trust_vedic_proof_active', $request->has('vedic_proof_active') ? '1' : '0', 'trust');
+        StoreSetting::set('trust_vedic_proof_badge', $request->input('vedic_proof_badge', 'SACRED VEDIC PURIFICATION'), 'trust');
+        StoreSetting::set('trust_vedic_proof_title', $request->input('vedic_proof_title', ''), 'trust');
+        StoreSetting::set('trust_vedic_proof_title_hindi', $request->input('vedic_proof_title_hindi', ''), 'trust');
+        StoreSetting::set('trust_vedic_proof_desc', $request->input('vedic_proof_desc', ''), 'trust');
+
+        StoreSetting::set('trust_stat_patrons', $request->input('stat_patrons', '15,000+'), 'trust');
+        StoreSetting::set('trust_stat_rating', $request->input('stat_rating', '4.9/5 ★'), 'trust');
+        StoreSetting::set('trust_stat_legacy', $request->input('stat_legacy', '12+ Years Offline'), 'trust');
+        StoreSetting::set('trust_stat_certified', $request->input('stat_certified', '100% Lab Tested'), 'trust');
+
+        ActivityLog::log('Updated Trust & Proof Banners configuration and badges', 'HomepageSection');
+
+        return back()->with('success', 'विश्वास एवं प्रमाण बैनर सफलतापूर्वक अपडेट कर दिए गए हैं (Trust & Proof Banners saved successfully).');
     }
 }

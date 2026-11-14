@@ -363,21 +363,82 @@
                 </div>
             </section>
 
-        {{-- 8. TRUST BADGES STRIP --}}
+        {{-- 8. TRUST BADGES STRIP & RUNNING SLIDER --}}
         @elseif($section->type === 'trust_strip')
-            <section class="trust-strip-wrap">
-                <div class="container-wide">
-                    <div class="trust-grid">
-                        @foreach($section->content_data['badges'] ?? [] as $badge)
-                            <div class="trust-item">
-                                <div class="trust-icon-box">{{ $badge['icon'] }}</div>
-                                <div class="trust-text-box">
-                                    <h4>{{ $badge['title'] }}</h4>
-                                    <p>{{ $badge['desc'] }}</p>
-                                </div>
-                            </div>
-                        @endforeach
+            @php
+                $trustMotion = \App\Models\StoreSetting::get('trust_motion_mode', 'marquee');
+                $tickerSpeed = (int)\App\Models\StoreSetting::get('trust_ticker_speed', '26');
+                $pauseOnHover = \App\Models\StoreSetting::get('trust_pause_on_hover', '1') == '1';
+                $badgesList = $section->content_data['badges'] ?? [
+                    ['icon' => '💎', 'title' => '100% Certified Natural', 'desc' => 'Cambay Gem Lab tested & verified'],
+                    ['icon' => '✨', 'title' => 'Energized by Experts', 'desc' => 'Vedic mantra cleansed before dispatch'],
+                    ['icon' => '📦', 'title' => 'Free Express Delivery', 'desc' => 'Insured courier across India on ₹2000+'],
+                    ['icon' => '🛡️', 'title' => 'Authenticity Guarantee', 'desc' => 'Lifetime purity & 7-day hassle-free returns']
+                ];
+
+                $statPatrons = \App\Models\StoreSetting::get('trust_stat_patrons', '15,000+');
+                $statRating = \App\Models\StoreSetting::get('trust_stat_rating', '4.9/5 ★');
+                $statLegacy = \App\Models\StoreSetting::get('trust_stat_legacy', '12+ Years Offline');
+                $statCertified = \App\Models\StoreSetting::get('trust_stat_certified', '100% Lab Tested');
+            @endphp
+            <section class="trust-strip-wrap" style="position: relative; overflow: hidden;">
+                @if($section->badge_text || $section->title)
+                    <div class="container-wide" style="margin-bottom: 18px; text-align: center;">
+                        @if($section->badge_text)
+                            <div class="modular-section-badge" style="margin-bottom: 4px;">{{ $section->badge_text }}</div>
+                        @endif
+                        @if($section->title)
+                            <h2 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.8rem; margin: 0; color: #141414;">{{ $section->title }}</h2>
+                        @endif
+                        @if($section->subtitle)
+                            <p style="font-size: 13px; color: #78716C; margin: 4px 0 0 0;">{{ $section->subtitle }}</p>
+                        @endif
                     </div>
+                @endif
+
+                @if($trustMotion === 'marquee')
+                    <!-- Continuous Infinite Running Marquee Slider (चलने वाला स्लाइडर) -->
+                    <div class="trust-marquee-container">
+                        <div class="trust-marquee-track {{ $pauseOnHover ? 'pause-on-hover' : '' }}" style="animation-duration: {{ $tickerSpeed }}s;">
+                            @for($i = 0; $i < 2; $i++)
+                                @foreach($badgesList as $badge)
+                                    <div class="trust-badge-pill">
+                                        <div class="trust-icon-box">{{ $badge['icon'] }}</div>
+                                        <div class="trust-text-box">
+                                            <h4>{{ $badge['title'] }}</h4>
+                                            <p>{{ $badge['desc'] }}</p>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @endfor
+                        </div>
+                    </div>
+                @else
+                    <!-- Static 4-Column Luxury Grid -->
+                    <div class="container-wide">
+                        <div class="trust-grid">
+                            @foreach($badgesList as $badge)
+                                <div class="trust-item">
+                                    <div class="trust-icon-box">{{ $badge['icon'] }}</div>
+                                    <div class="trust-text-box">
+                                        <h4>{{ $badge['title'] }}</h4>
+                                        <p>{{ $badge['desc'] }}</p>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                <!-- Trust Metrics Quick Strip -->
+                <div class="container-wide" style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(212, 175, 55, 0.4); display: flex; justify-content: center; align-items: center; gap: 30px; flex-wrap: wrap; font-size: 12px; color: #78716C;">
+                    <div><strong style="color: #141414;">{{ $statPatrons }}</strong> Blessed Patrons</div>
+                    <span style="color: #D4AF37;">•</span>
+                    <div><strong style="color: #141414;">{{ $statRating }}</strong> Verified Satisfaction</div>
+                    <span style="color: #D4AF37;">•</span>
+                    <div><strong style="color: #141414;">{{ $statLegacy }}</strong> Heritage</div>
+                    <span style="color: #D4AF37;">•</span>
+                    <div><strong style="color: #141414;">{{ $statCertified }}</strong> Cambay Lab Stones</div>
                 </div>
             </section>
 
