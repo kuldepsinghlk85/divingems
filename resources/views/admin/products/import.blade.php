@@ -168,13 +168,62 @@
                                 <textarea name="short_description" id="smartProdShortDesc" class="admin-textarea" rows="2"></textarea>
                             </div>
 
-                            <!-- Tabbed Description HTML Editor -->
-                            <div class="admin-form-group">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                    <label class="admin-label" style="margin: 0;">Full Product Description (HTML Tabbed Content) *</label>
-                                    <span style="font-size: 11px; color: #8A6D1C;">Mindful Luxury Format</span>
+                            <!-- Dual-Mode Full Product Description (Original Text & HTML Source) -->
+                            <div class="admin-form-group" style="margin-bottom: 20px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <label class="admin-label" style="margin: 0; font-weight: 700; color: #141414; font-size: 0.95rem;">
+                                            Full Product Description *
+                                        </label>
+                                        <!-- Mode Switch Tabs -->
+                                        <div style="display: inline-flex; border: 1.5px solid #D4AF37; border-radius: 5px; overflow: hidden; background: #FFF;">
+                                            <button type="button" id="smartDescTabOriginal" onclick="switchSmartDescMode('original')" 
+                                                style="padding: 5px 14px; font-size: 12px; border: none; cursor: pointer; background: #D4AF37; color: #141414; font-weight: 700; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px;">
+                                                📝 Original Text
+                                            </button>
+                                            <button type="button" id="smartDescTabHtml" onclick="switchSmartDescMode('html')" 
+                                                style="padding: 5px 14px; font-size: 12px; border: none; cursor: pointer; background: #FAF7F2; color: #78716C; font-weight: 600; border-left: 1px solid #D4AF37; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px;">
+                                                &lt;&gt; HTML Source
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Voice Dictate & Real-Time Sync Indicator -->
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#smartProdDescOriginal')" title="बोलकर हिन्दी में लिखें">
+                                            🎤 बोलें (Hindi)
+                                        </button>
+                                        <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#smartProdDescOriginal', 'en')" title="Voice dictate in English">
+                                            🎤 Voice (Eng)
+                                        </button>
+                                        <span id="smartDescSyncBadge" style="font-size: 11px; color: #166534; font-weight: 600; padding: 3px 8px; background: #DCFCE7; border: 1px solid #BBF7D0; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
+                                            ✓ Auto-generates HTML
+                                        </span>
+                                    </div>
                                 </div>
-                                <textarea name="description" id="smartProdDesc" class="admin-textarea" rows="7" style="font-family: monospace; font-size: 13px;"></textarea>
+
+                                <!-- View 1: Original Clean Text (Active by Default) -->
+                                <div id="smartDescOriginalPane" style="display: block;">
+                                    <textarea id="smartProdDescOriginal" class="admin-textarea" rows="8" 
+                                        placeholder="यहाँ प्रोडक्ट का विवरण लिखें या पेस्ट करें (हिंदी या इंग्लिश)... पेस्ट करने पर HTML अपने आप तैयार हो जाएगा।"
+                                        style="font-size: 13.5px; line-height: 1.65; color: #1C1917; background: #FFFFFF; border: 1.5px solid #D4AF37; box-shadow: inset 0 1px 3px rgba(0,0,0,0.04);"></textarea>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: 11px; color: #78716C;">
+                                        <span>💡 <em>Original Text:</em> स्वच्छ टेक्स्ट दिखेगा। पैराग्राफ या टेक्स्ट टाइप / पेस्ट करें — HTML अपने आप बैकग्राउंड में बन जाता है।</span>
+                                        <span id="smartDescWordCount" style="font-weight: 600;">0 words</span>
+                                    </div>
+                                </div>
+
+                                <!-- View 2: Raw HTML Source (Hidden by default, shown on HTML tab click) -->
+                                <div id="smartDescHtmlPane" style="display: none;">
+                                    <textarea name="description" id="smartProdDesc" class="admin-textarea" rows="8" 
+                                        style="font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 12.5px; line-height: 1.5; color: #0F172A; background: #F8FAFC; border: 1.5px solid #94A3B8;"></textarea>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: 11px; color: #78716C;">
+                                        <span>💻 <em>HTML Source:</em> स्टोर पर जाने वाला वास्तविक कोड। यहाँ बदलाव करने पर Original Text भी अपडेट होगा।</span>
+                                        <button type="button" onclick="beautifySmartHtml()" style="background: none; border: none; color: #8A6D1C; cursor: pointer; text-decoration: underline; font-size: 11px; font-weight: 600;">
+                                            ✨ Format HTML
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Care Guide & Delivery -->
@@ -254,8 +303,23 @@
                                 </div>
 
                                 <div class="admin-form-group" style="margin-bottom: 0;">
-                                    <label class="admin-label" style="font-size: 11px;">Draft Content (HTML)</label>
-                                    <textarea name="article_content" id="smartArticleContent" class="admin-textarea" rows="4" style="font-size: 12px; font-family: monospace;"></textarea>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                        <label class="admin-label" style="font-size: 11px; margin: 0;">Draft Content</label>
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#smartArticleContentOriginal')" style="font-size: 10px; padding: 2px 6px;">🎤 बोलें</button>
+                                            <div style="display: inline-flex; border: 1px solid #D4AF37; border-radius: 3px; overflow: hidden; background: #FFF;">
+                                                <button type="button" id="smartArtTabOriginal" onclick="switchSmartArtMode('original')" style="padding: 2px 8px; font-size: 10px; border: none; cursor: pointer; background: #D4AF37; color: #141414; font-weight: 700;">📝 Original</button>
+                                                <button type="button" id="smartArtTabHtml" onclick="switchSmartArtMode('html')" style="padding: 2px 8px; font-size: 10px; border: none; cursor: pointer; background: #FAF7F2; color: #78716C; font-weight: 600; border-left: 1px solid #D4AF37;">&lt;&gt; HTML</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="smartArtOriginalPane" style="display: block;">
+                                        <textarea id="smartArticleContentOriginal" class="admin-textarea" rows="4" style="font-size: 12px; line-height: 1.5;" placeholder="यहाँ आर्टिकल का टेक्स्ट लिखें या पेस्ट करें..."></textarea>
+                                    </div>
+                                    <div id="smartArtHtmlPane" style="display: none;">
+                                        <textarea name="article_content" id="smartArticleContent" class="admin-textarea" rows="4" style="font-size: 12px; font-family: monospace;"></textarea>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -449,7 +513,17 @@
             document.getElementById('smartProdSalePrice').value = prod.sale_price || '';
             document.getElementById('smartProdCategory').value = prod.category_id || 1;
             document.getElementById('smartProdShortDesc').value = prod.short_description || '';
-            document.getElementById('smartProdDesc').value = prod.description || '';
+            
+            // Full Description: populate HTML and show Clean Original Text by default
+            const rawDesc = prod.description || '';
+            document.getElementById('smartProdDesc').value = rawDesc;
+            const origDescEl = document.getElementById('smartProdDescOriginal');
+            if (origDescEl) {
+                origDescEl.value = convertHtmlToCleanText(rawDesc);
+                updateDescWordCount(origDescEl.value);
+            }
+            switchSmartDescMode('original');
+
             document.getElementById('smartProdCare').value = prod.care_guide || '';
             document.getElementById('smartProdDelivery').value = prod.delivery_returns || '';
 
@@ -475,8 +549,199 @@
                 document.getElementById('smartArticleTitle').value = data.article.title || '';
                 document.getElementById('smartArticleSub').value = data.article.subtitle || '';
                 document.getElementById('smartArticleBadge').value = data.article.type_badge || 'GUIDE';
-                document.getElementById('smartArticleContent').value = data.article.content || '';
+                const rawArt = data.article.content || '';
+                document.getElementById('smartArticleContent').value = rawArt;
+                const origArtEl = document.getElementById('smartArticleContentOriginal');
+                if (origArtEl) {
+                    origArtEl.value = convertHtmlToCleanText(rawArt);
+                }
+                switchSmartArtMode('original');
             }
+        }
+
+        // Clean Text & HTML Bidirectional Conversion Utilities
+        function convertHtmlToCleanText(html) {
+            if (!html) return '';
+            let clean = html.replace(/<br\s*[\/]?>/gi, '\n');
+            clean = clean.replace(/<\/p>/gi, '\n\n');
+            clean = clean.replace(/<[^>]+>/g, '');
+            clean = clean.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+            const paras = clean.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+            return paras.join('\n\n');
+        }
+
+        function convertTextToHtml(text) {
+            if (!text || !text.trim()) return '';
+            const clean = text.trim();
+            if (clean.startsWith('<div') || clean.startsWith('<p>')) return clean;
+            const paras = clean.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+            const body = paras.map(p => '  <p>' + p.replace(/\n/g, '<br>') + '</p>').join('\n');
+            return '<div class="product-editorial-overview">\n' + body + '\n</div>';
+        }
+
+        function convertArticleTextToHtml(text) {
+            if (!text || !text.trim()) return '';
+            const clean = text.trim();
+            if (clean.startsWith('<div') || clean.startsWith('<p>')) return clean;
+            const paras = clean.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+            return paras.map(p => '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('\n');
+        }
+
+        function updateDescWordCount(text) {
+            const el = document.getElementById('smartDescWordCount');
+            if (!el) return;
+            const words = text ? text.trim().split(/\s+/).filter(Boolean).length : 0;
+            el.textContent = words + ' words';
+        }
+
+        function switchSmartDescMode(mode) {
+            const origPane = document.getElementById('smartDescOriginalPane');
+            const htmlPane = document.getElementById('smartDescHtmlPane');
+            const tabOrig = document.getElementById('smartDescTabOriginal');
+            const tabHtml = document.getElementById('smartDescTabHtml');
+            const origInput = document.getElementById('smartProdDescOriginal');
+            const htmlInput = document.getElementById('smartProdDesc');
+
+            if (!origPane || !htmlPane) return;
+
+            if (mode === 'original') {
+                if (htmlInput && htmlInput.value.trim()) {
+                    origInput.value = convertHtmlToCleanText(htmlInput.value);
+                }
+                updateDescWordCount(origInput.value);
+
+                origPane.style.display = 'block';
+                htmlPane.style.display = 'none';
+
+                if (tabOrig) {
+                    tabOrig.style.background = '#D4AF37';
+                    tabOrig.style.color = '#141414';
+                    tabOrig.style.fontWeight = '700';
+                }
+                if (tabHtml) {
+                    tabHtml.style.background = '#FAF7F2';
+                    tabHtml.style.color = '#78716C';
+                    tabHtml.style.fontWeight = '600';
+                }
+            } else {
+                if (origInput && origInput.value.trim()) {
+                    htmlInput.value = convertTextToHtml(origInput.value);
+                }
+                origPane.style.display = 'none';
+                htmlPane.style.display = 'block';
+
+                if (tabHtml) {
+                    tabHtml.style.background = '#D4AF37';
+                    tabHtml.style.color = '#141414';
+                    tabHtml.style.fontWeight = '700';
+                }
+                if (tabOrig) {
+                    tabOrig.style.background = '#FAF7F2';
+                    tabOrig.style.color = '#78716C';
+                    tabOrig.style.fontWeight = '600';
+                }
+            }
+        }
+
+        function syncSmartDescOriginalToHtml() {
+            const origInput = document.getElementById('smartProdDescOriginal');
+            const htmlInput = document.getElementById('smartProdDesc');
+            const badge = document.getElementById('smartDescSyncBadge');
+
+            if (!origInput || !htmlInput) return;
+            htmlInput.value = convertTextToHtml(origInput.value);
+            updateDescWordCount(origInput.value);
+
+            if (badge) {
+                badge.innerHTML = '⚡ HTML Generated';
+                badge.style.background = '#FEF08A';
+                badge.style.color = '#854D0E';
+                badge.style.borderColor = '#FDE047';
+                clearTimeout(window._syncBadgeTimer);
+                window._syncBadgeTimer = setTimeout(() => {
+                    badge.innerHTML = '✓ Auto-generates HTML';
+                    badge.style.background = '#DCFCE7';
+                    badge.style.color = '#166534';
+                    badge.style.borderColor = '#BBF7D0';
+                }, 1200);
+            }
+        }
+
+        function syncSmartDescHtmlToOriginal() {
+            const origInput = document.getElementById('smartProdDescOriginal');
+            const htmlInput = document.getElementById('smartProdDesc');
+            if (!origInput || !htmlInput) return;
+            origInput.value = convertHtmlToCleanText(htmlInput.value);
+            updateDescWordCount(origInput.value);
+        }
+
+        function beautifySmartHtml() {
+            const htmlInput = document.getElementById('smartProdDesc');
+            if (!htmlInput || !htmlInput.value.trim()) return;
+            const clean = convertHtmlToCleanText(htmlInput.value);
+            htmlInput.value = convertTextToHtml(clean);
+            syncSmartDescHtmlToOriginal();
+        }
+
+        function switchSmartArtMode(mode) {
+            const origPane = document.getElementById('smartArtOriginalPane');
+            const htmlPane = document.getElementById('smartArtHtmlPane');
+            const tabOrig = document.getElementById('smartArtTabOriginal');
+            const tabHtml = document.getElementById('smartArtTabHtml');
+            const origInput = document.getElementById('smartArticleContentOriginal');
+            const htmlInput = document.getElementById('smartArticleContent');
+
+            if (!origPane || !htmlPane) return;
+
+            if (mode === 'original') {
+                if (htmlInput && htmlInput.value.trim()) {
+                    origInput.value = convertHtmlToCleanText(htmlInput.value);
+                }
+                origPane.style.display = 'block';
+                htmlPane.style.display = 'none';
+
+                if (tabOrig) {
+                    tabOrig.style.background = '#D4AF37';
+                    tabOrig.style.color = '#141414';
+                    tabOrig.style.fontWeight = '700';
+                }
+                if (tabHtml) {
+                    tabHtml.style.background = '#FAF7F2';
+                    tabHtml.style.color = '#78716C';
+                    tabHtml.style.fontWeight = '600';
+                }
+            } else {
+                if (origInput && origInput.value.trim()) {
+                    htmlInput.value = convertArticleTextToHtml(origInput.value);
+                }
+                origPane.style.display = 'none';
+                htmlPane.style.display = 'block';
+
+                if (tabHtml) {
+                    tabHtml.style.background = '#D4AF37';
+                    tabHtml.style.color = '#141414';
+                    tabHtml.style.fontWeight = '700';
+                }
+                if (tabOrig) {
+                    tabOrig.style.background = '#FAF7F2';
+                    tabOrig.style.color = '#78716C';
+                    tabOrig.style.fontWeight = '600';
+                }
+            }
+        }
+
+        function syncSmartArtOriginalToHtml() {
+            const origInput = document.getElementById('smartArticleContentOriginal');
+            const htmlInput = document.getElementById('smartArticleContent');
+            if (!origInput || !htmlInput) return;
+            htmlInput.value = convertArticleTextToHtml(origInput.value);
+        }
+
+        function syncSmartArtHtmlToOriginal() {
+            const origInput = document.getElementById('smartArticleContentOriginal');
+            const htmlInput = document.getElementById('smartArticleContent');
+            if (!origInput || !htmlInput) return;
+            origInput.value = convertHtmlToCleanText(htmlInput.value);
         }
 
         function addSmartSpecRow(key = '', val = '') {
@@ -498,6 +763,47 @@
             const wrap = document.getElementById('smartArticleDraftWrap');
             wrap.style.display = chk.checked ? 'block' : 'none';
         }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const origDesc = document.getElementById('smartProdDescOriginal');
+            const htmlDesc = document.getElementById('smartProdDesc');
+            if (origDesc) {
+                ['input', 'paste', 'change', 'keyup'].forEach(evt => {
+                    origDesc.addEventListener(evt, () => setTimeout(syncSmartDescOriginalToHtml, 15));
+                });
+            }
+            if (htmlDesc) {
+                ['input', 'change', 'keyup'].forEach(evt => {
+                    htmlDesc.addEventListener(evt, () => syncSmartDescHtmlToOriginal());
+                });
+            }
+
+            const origArt = document.getElementById('smartArticleContentOriginal');
+            const htmlArt = document.getElementById('smartArticleContent');
+            if (origArt) {
+                ['input', 'paste', 'change', 'keyup'].forEach(evt => {
+                    origArt.addEventListener(evt, () => setTimeout(syncSmartArtOriginalToHtml, 15));
+                });
+            }
+            if (htmlArt) {
+                ['input', 'change', 'keyup'].forEach(evt => {
+                    htmlArt.addEventListener(evt, () => syncSmartArtHtmlToOriginal());
+                });
+            }
+
+            // Sync on form submit
+            const smartForm = document.querySelector('#autoFilledFormCard form');
+            if (smartForm) {
+                smartForm.addEventListener('submit', function() {
+                    if (origDesc && origDesc.value.trim() && (!htmlDesc.value || !htmlDesc.value.trim())) {
+                        htmlDesc.value = convertTextToHtml(origDesc.value);
+                    }
+                    if (origArt && origArt.value.trim() && (!htmlArt.value || !htmlArt.value.trim())) {
+                        htmlArt.value = convertArticleTextToHtml(origArt.value);
+                    }
+                });
+            }
+        });
     </script>
 
 @endsection

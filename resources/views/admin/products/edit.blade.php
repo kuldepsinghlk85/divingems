@@ -138,12 +138,62 @@
                             <textarea name="short_description" class="admin-textarea" rows="2">{{ old('short_description', $product->short_description) }}</textarea>
                         </div>
 
-                        <div class="admin-form-group">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <label class="admin-label" style="margin: 0;">Full Description & Spiritual Craft (HTML)</label>
-                                <span style="font-size: 11px; color: #8A6D1C;">Displayed in primary 'Description' tab</span>
+                        <!-- Dual-Mode Full Description (Original Text & HTML Source) -->
+                        <div class="admin-form-group" style="margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label class="admin-label" style="margin: 0; font-weight: 700; color: #141414; font-size: 0.95rem;">
+                                        Full Description & Spiritual Craft *
+                                    </label>
+                                    <!-- Mode Switch Tabs -->
+                                    <div style="display: inline-flex; border: 1.5px solid #D4AF37; border-radius: 5px; overflow: hidden; background: #FFF;">
+                                        <button type="button" id="editDescTabOriginal" onclick="switchEditDescMode('original')" 
+                                            style="padding: 5px 14px; font-size: 12px; border: none; cursor: pointer; background: #D4AF37; color: #141414; font-weight: 700; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px;">
+                                            📝 Original Text
+                                        </button>
+                                        <button type="button" id="editDescTabHtml" onclick="switchEditDescMode('html')" 
+                                            style="padding: 5px 14px; font-size: 12px; border: none; cursor: pointer; background: #FAF7F2; color: #78716C; font-weight: 600; border-left: 1px solid #D4AF37; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px;">
+                                            &lt;&gt; HTML Source
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Voice Dictate & Sync Indicator -->
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#editProdDescOriginal')" title="बोलकर हिन्दी में लिखें">
+                                        🎤 बोलें (Hindi)
+                                    </button>
+                                    <button type="button" class="voice-dictate-btn" onclick="toggleVoiceDictate('#editProdDescOriginal', 'en')" title="Voice dictate in English">
+                                        🎤 Voice (Eng)
+                                    </button>
+                                    <span id="editDescSyncBadge" style="font-size: 11px; color: #166534; font-weight: 600; padding: 3px 8px; background: #DCFCE7; border: 1px solid #BBF7D0; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
+                                        ✓ Auto-generates HTML
+                                    </span>
+                                </div>
                             </div>
-                            <textarea name="description" class="admin-textarea" rows="7" style="font-family: monospace; font-size: 13px;">{{ old('description', $product->description) }}</textarea>
+
+                            <!-- View 1: Original Clean Text (Active by Default) -->
+                            <div id="editDescOriginalPane" style="display: block;">
+                                <textarea id="editProdDescOriginal" class="admin-textarea" rows="8" 
+                                    placeholder="यहाँ प्रोडक्ट का विवरण लिखें या पेस्ट करें (हिंदी या इंग्लिश)... पेस्ट करने पर HTML अपने आप तैयार हो जाएगा।"
+                                    style="font-size: 13.5px; line-height: 1.65; color: #1C1917; background: #FFFFFF; border: 1.5px solid #D4AF37; box-shadow: inset 0 1px 3px rgba(0,0,0,0.04);"></textarea>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: 11px; color: #78716C;">
+                                    <span>💡 <em>Original Text:</em> यहाँ साधारण पठनीय टेक्स्ट दिखेगा। टाइप या पेस्ट करने पर HTML अपने आप अपडेट हो जाता है।</span>
+                                    <span id="editDescWordCount" style="font-weight: 600;">0 words</span>
+                                </div>
+                            </div>
+
+                            <!-- View 2: Raw HTML Source (Hidden by default, shown on HTML tab click) -->
+                            <div id="editDescHtmlPane" style="display: none;">
+                                <textarea name="description" id="editProdDescHtml" class="admin-textarea" rows="8" 
+                                    style="font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 12.5px; line-height: 1.5; color: #0F172A; background: #F8FAFC; border: 1.5px solid #94A3B8;">{{ old('description', $product->description) }}</textarea>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: 11px; color: #78716C;">
+                                    <span>💻 <em>HTML Source:</em> स्टोर पर जाने वाला वास्तविक कोड।</span>
+                                    <button type="button" onclick="beautifyEditHtml()" style="background: none; border: none; color: #8A6D1C; cursor: pointer; text-decoration: underline; font-size: 11px; font-weight: 600;">
+                                        ✨ Format HTML
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
@@ -473,6 +523,153 @@
                 document.getElementById('productVideoUrlInput').value = text;
             };
         }
+
+        // Product Description Clean Text & HTML Sync
+        function convertHtmlToCleanText(html) {
+            if (!html) return '';
+            let clean = html.replace(/<br\s*[\/]?>/gi, '\n');
+            clean = clean.replace(/<\/p>/gi, '\n\n');
+            clean = clean.replace(/<[^>]+>/g, '');
+            clean = clean.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+            const paras = clean.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+            return paras.join('\n\n');
+        }
+
+        function convertTextToHtml(text) {
+            if (!text || !text.trim()) return '';
+            const clean = text.trim();
+            if (clean.startsWith('<div') || clean.startsWith('<p>')) return clean;
+            const paras = clean.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+            const body = paras.map(p => '  <p>' + p.replace(/\n/g, '<br>') + '</p>').join('\n');
+            return '<div class="product-editorial-overview">\n' + body + '\n</div>';
+        }
+
+        function updateEditDescWordCount(text) {
+            const el = document.getElementById('editDescWordCount');
+            if (!el) return;
+            const words = text ? text.trim().split(/\s+/).filter(Boolean).length : 0;
+            el.textContent = words + ' words';
+        }
+
+        function switchEditDescMode(mode) {
+            const origPane = document.getElementById('editDescOriginalPane');
+            const htmlPane = document.getElementById('editDescHtmlPane');
+            const tabOrig = document.getElementById('editDescTabOriginal');
+            const tabHtml = document.getElementById('editDescTabHtml');
+            const origInput = document.getElementById('editProdDescOriginal');
+            const htmlInput = document.getElementById('editProdDescHtml');
+
+            if (!origPane || !htmlPane) return;
+
+            if (mode === 'original') {
+                if (htmlInput && htmlInput.value.trim()) {
+                    origInput.value = convertHtmlToCleanText(htmlInput.value);
+                }
+                updateEditDescWordCount(origInput.value);
+
+                origPane.style.display = 'block';
+                htmlPane.style.display = 'none';
+
+                if (tabOrig) {
+                    tabOrig.style.background = '#D4AF37';
+                    tabOrig.style.color = '#141414';
+                    tabOrig.style.fontWeight = '700';
+                }
+                if (tabHtml) {
+                    tabHtml.style.background = '#FAF7F2';
+                    tabHtml.style.color = '#78716C';
+                    tabHtml.style.fontWeight = '600';
+                }
+            } else {
+                if (origInput && origInput.value.trim()) {
+                    htmlInput.value = convertTextToHtml(origInput.value);
+                }
+                origPane.style.display = 'none';
+                htmlPane.style.display = 'block';
+
+                if (tabHtml) {
+                    tabHtml.style.background = '#D4AF37';
+                    tabHtml.style.color = '#141414';
+                    tabHtml.style.fontWeight = '700';
+                }
+                if (tabOrig) {
+                    tabOrig.style.background = '#FAF7F2';
+                    tabOrig.style.color = '#78716C';
+                    tabOrig.style.fontWeight = '600';
+                }
+            }
+        }
+
+        function syncEditDescOriginalToHtml() {
+            const origInput = document.getElementById('editProdDescOriginal');
+            const htmlInput = document.getElementById('editProdDescHtml');
+            const badge = document.getElementById('editDescSyncBadge');
+
+            if (!origInput || !htmlInput) return;
+            htmlInput.value = convertTextToHtml(origInput.value);
+            updateEditDescWordCount(origInput.value);
+
+            if (badge) {
+                badge.innerHTML = '⚡ HTML Generated';
+                badge.style.background = '#FEF08A';
+                badge.style.color = '#854D0E';
+                badge.style.borderColor = '#FDE047';
+                clearTimeout(window._editSyncBadgeTimer);
+                window._editSyncBadgeTimer = setTimeout(() => {
+                    badge.innerHTML = '✓ Auto-generates HTML';
+                    badge.style.background = '#DCFCE7';
+                    badge.style.color = '#166534';
+                    badge.style.borderColor = '#BBF7D0';
+                }, 1200);
+            }
+        }
+
+        function syncEditDescHtmlToOriginal() {
+            const origInput = document.getElementById('editProdDescOriginal');
+            const htmlInput = document.getElementById('editProdDescHtml');
+            if (!origInput || !htmlInput) return;
+            origInput.value = convertHtmlToCleanText(htmlInput.value);
+            updateEditDescWordCount(origInput.value);
+        }
+
+        function beautifyEditHtml() {
+            const htmlInput = document.getElementById('editProdDescHtml');
+            if (!htmlInput || !htmlInput.value.trim()) return;
+            const clean = convertHtmlToCleanText(htmlInput.value);
+            htmlInput.value = convertTextToHtml(clean);
+            syncEditDescHtmlToOriginal();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const origDesc = document.getElementById('editProdDescOriginal');
+            const htmlDesc = document.getElementById('editProdDescHtml');
+
+            if (origDesc && htmlDesc) {
+                // Initialize clean text from current HTML
+                if (htmlDesc.value.trim()) {
+                    origDesc.value = convertHtmlToCleanText(htmlDesc.value);
+                    updateEditDescWordCount(origDesc.value);
+                }
+
+                ['input', 'paste', 'change', 'keyup'].forEach(evt => {
+                    origDesc.addEventListener(evt, () => setTimeout(syncEditDescOriginalToHtml, 15));
+                });
+
+                ['input', 'change', 'keyup'].forEach(evt => {
+                    htmlDesc.addEventListener(evt, () => syncEditDescHtmlToOriginal());
+                });
+            }
+
+            // Sync on form submit
+            const productForm = document.querySelector('form[action*="products"]');
+            if (productForm) {
+                productForm.addEventListener('submit', function() {
+                    if (origDesc && origDesc.value.trim() && (!htmlDesc.value || !htmlDesc.value.trim())) {
+                        htmlDesc.value = convertTextToHtml(origDesc.value);
+                    }
+                });
+            }
+        });
     </script>
 
 
