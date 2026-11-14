@@ -333,33 +333,35 @@
                 @else
                     <!-- Products Responsive Grid -->
                     <div class="catalog-grid" id="catalogGrid">
-                        @foreach($products as $product)
-                            <div class="product-card">
-                                <a href="{{ route('products.show', $product->slug) }}" class="product-card-img-wrap">
-                                    <img src="{{ $product->main_image_url }}" alt="{{ $product->name }}" loading="lazy">
-                                </a>
-                                <div class="product-card-info">
-                                    <h3 class="product-card-title">
-                                        <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
-                                    </h3>
-                                    @if($product->subtitle)
-                                        <div class="product-card-subtitle">({{ $product->subtitle }})</div>
-                                    @endif
-                                    <div class="product-card-price">{{ $product->formatted_price }}</div>
-                                    <div class="product-card-actions">
-                                        <a href="{{ route('products.show', $product->slug) }}" class="btn-outline-card">
-                                            VIEW DETAILS →
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
+                        @include('products.partials.product_cards', ['products' => $products])
                     </div>
 
-                    <!-- Rectified Luxury Pagination Row -->
-                    <div class="pagination-row" style="margin: 40px 0 20px;">
-                        {{ $products->links() }}
+                    <!-- Infinite Scroll Trigger Sentinel (Observed by IntersectionObserver) -->
+                    <div id="infiniteScrollSentinel" style="height: 20px; margin: 10px 0;"></div>
+
+                    <!-- Luxury Loading Indicator while mouse slides down / scrolling -->
+                    <div id="infiniteScrollLoading" style="display: none; text-align: center; padding: 24px 0 32px 0;">
+                        <div style="display: inline-flex; align-items: center; gap: 12px; background: #FAF7F2; border: 1.5px solid #D4AF37; padding: 10px 24px; border-radius: 30px; box-shadow: 0 4px 15px rgba(212,175,55,0.15);">
+                            <span class="sacred-scroll-spinner" style="width: 18px; height: 18px; border: 2.5px solid #D4AF37; border-top-color: transparent; border-radius: 50%; display: inline-block; animation: sacredSpin 0.75s linear infinite;"></span>
+                            <span style="font-size: 13px; font-weight: 600; color: #141414; letter-spacing: 0.5px;">Loading more sacred pieces...</span>
+                        </div>
                     </div>
+
+                    <!-- End of Collection Notification -->
+                    <div id="infiniteScrollEnd" style="display: {{ $products->hasMorePages() ? 'none' : 'block' }}; text-align: center; padding: 28px 0 40px; color: #8A6418; font-size: 13px; font-weight: 600;">
+                        <span style="display: inline-flex; align-items: center; gap: 12px;">
+                            <span style="height: 1px; width: 45px; background: #D4AF37; opacity: 0.5;"></span>
+                            <span>✦ You have viewed all {{ $products->total() }} handcrafted pieces ✦</span>
+                            <span style="height: 1px; width: 45px; background: #D4AF37; opacity: 0.5;"></span>
+                        </span>
+                    </div>
+
+                    <!-- Fallback Pagination (for non-JS search crawlers) -->
+                    <noscript>
+                        <div class="pagination-row" style="margin: 40px 0 20px;">
+                            {{ $products->links() }}
+                        </div>
+                    </noscript>
                 @endif
             </main>
         </div>
@@ -407,6 +409,111 @@
                 if (toggleIcon) toggleIcon.textContent = '▶';
                 if (toggleText) toggleText.textContent = 'Show Filters';
             }
+        });
+
+        // =========================================================================
+        // INFINITE SCROLL: AUTOMATICALLY LOAD PRODUCTS AS MOUSE SLIDES DOWN
+        // =========================================================================
+        let currentCatalogPage = {{ $products->currentPage() }};
+        let hasMoreCatalogPages = {{ $products->hasMorePages() ? 'true' : 'false' }};
+        let isCatalogLoading = false;
+
+        function loadNextProducts() {
+            if (isCatalogLoading || !hasMoreCatalogPages) return;
+
+            isCatalogLoading = true;
+            const loadingIndicator = document.getElementById('infiniteScrollLoading');
+            const endMessage = document.getElementById('infiniteScrollEnd');
+            const grid = document.getElementById('catalogGrid');
+
+            if (loadingIndicator) loadingIndicator.style.display = 'block';
+
+            const nextPage = currentCatalogPage + 1;
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set('page', nextPage);
+
+            fetch(currentUrl.toString(), {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP error ' + res.status);
+                return res.json();
+            })
+            .then(data => {
+                if (data.success && data.html) {
+                    const temp = document.createElement('div');
+                    temp.innerHTML = data.html;
+                    const newCards = Array.from(temp.querySelectorAll('.product-card'));
+                    
+                    newCards.forEach(card => {
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateY(16px)';
+                        card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                        grid.appendChild(card);
+                        requestAnimationFrame(() => {
+                            card.style.opacity = '1';
+                            card.style.transform = 'translateY(0)';
+                        });
+                    });
+
+                    currentCatalogPage = data.currentPage;
+                    hasMoreCatalogPages = data.hasMore;
+
+                    // Update results counter in top toolbar
+                    const counter = document.querySelector('.catalog-results-count');
+                    if (counter && data.to && data.total) {
+                        counter.innerHTML = 'Showing <strong>1–' + data.to + '</strong> of <strong>' + data.total + '</strong> handcrafted pieces';
+                    }
+
+                    // Update browser address bar without page reload
+                    window.history.replaceState(null, '', currentUrl.toString());
+
+                    if (!hasMoreCatalogPages) {
+                        if (endMessage) endMessage.style.display = 'block';
+                    }
+                }
+            })
+            .catch(err => {
+                console.error('Error auto-loading products on slide down:', err);
+            })
+            .finally(() => {
+                isCatalogLoading = false;
+                if (loadingIndicator) loadingIndicator.style.display = 'none';
+            });
+        }
+
+        // Initialize IntersectionObserver & Scroll Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const sentinel = document.getElementById('infiniteScrollSentinel');
+
+            if (sentinel && 'IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            loadNextProducts();
+                        }
+                    });
+                }, {
+                    rootMargin: '300px' // Automatically starts fetching 300px before reaching the end of current list
+                });
+
+                observer.observe(sentinel);
+            }
+
+            // Window scroll fallback for fast mouse slide down
+            window.addEventListener('scroll', function() {
+                if (isCatalogLoading || !hasMoreCatalogPages) return;
+                const scrollY = window.scrollY || window.pageYOffset;
+                const windowHeight = window.innerHeight;
+                const docHeight = document.documentElement.scrollHeight;
+
+                if (scrollY + windowHeight >= docHeight - 450) {
+                    loadNextProducts();
+                }
+            }, { passive: true });
         });
     </script>
 

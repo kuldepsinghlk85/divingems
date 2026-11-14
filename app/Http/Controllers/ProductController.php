@@ -97,6 +97,23 @@ class ProductController extends Controller
 
         $products = $query->paginate(12)->withQueryString();
 
+        // Handle AJAX Infinite Scroll requests
+        if ($request->ajax() || $request->wantsJson() || $request->has('load_more')) {
+            $html = view('products.partials.product_cards', compact('products'))->render();
+            return response()->json([
+                'success' => true,
+                'html' => $html,
+                'hasMore' => $products->hasMorePages(),
+                'nextPageUrl' => $products->nextPageUrl(),
+                'currentPage' => $products->currentPage(),
+                'lastPage' => $products->lastPage(),
+                'total' => $products->total(),
+                'from' => $products->firstItem() ?? 0,
+                'to' => $products->lastItem() ?? 0,
+                'countText' => 'Showing 1–' . ($products->lastItem() ?? 0) . ' of ' . $products->total() . ' handcrafted pieces',
+            ]);
+        }
+
         $categories = Category::whereNull('parent_id')
             ->with('subcategories')
             ->withCount(['products' => function($q) {

@@ -2882,6 +2882,15 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 3px;
 }
 
+@keyframes sacredSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.animate-product-card {
+  will-change: opacity, transform;
+}
+
 /* Collapsed State */
 .catalog-filter-sidebar.collapsed {
   width: 0 !important;
