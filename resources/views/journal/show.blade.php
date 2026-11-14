@@ -41,30 +41,94 @@
 
             <!-- Content Grid with Sticky Sidebar -->
             <div class="single-article-body-layout">
+                @php
+                    // Auto-inject anchor IDs into h2 and h3 if missing
+                    $processedContent = preg_replace_callback('/<(h[23])([^>]*)>(.*?)<\/\1>/i', function($m) {
+                        $tag = $m[1];
+                        $attrs = $m[2];
+                        $text = $m[3];
+                        if (!str_contains($attrs, 'id=')) {
+                            $slug = \Illuminate\Support\Str::slug(strip_tags($text));
+                            return "<{$tag}{$attrs} id=\"{$slug}\">{$text}</{$tag}>";
+                        }
+                        return $m[0];
+                    }, $article->content);
+
+                    // Resolve story navigation items
+                    $storyNavItems = [];
+                    $rawStory = $article->in_this_story;
+
+                    if (is_array($rawStory)) {
+                        if (!empty($rawStory['topics']) && is_array($rawStory['topics'])) {
+                            $storyNavItems = $rawStory['topics'];
+                        } elseif (!empty($rawStory['sections']) && is_array($rawStory['sections'])) {
+                            $storyNavItems = $rawStory['sections'];
+                        } else {
+                            // Check for sequential list with 'title' keys (seed data)
+                            $isSequentialList = true;
+                            foreach ($rawStory as $k => $v) {
+                                if (!is_numeric($k) || !is_array($v) || empty($v['title'])) {
+                                    $isSequentialList = false;
+                                    break;
+                                }
+                            }
+                            if ($isSequentialList && !empty($rawStory)) {
+                                $storyNavItems = $rawStory;
+                            }
+                        }
+                    }
+
+                    // Auto-extract from content headings if not explicitly configured
+                    if (empty($storyNavItems) && !empty($article->content)) {
+                        preg_match_all('/<h[23][^>]*>(.*?)<\/h[23]>/i', $article->content, $headingMatches);
+                        if (!empty($headingMatches[1])) {
+                            foreach ($headingMatches[1] as $headingHtml) {
+                                $cleanTitle = trim(strip_tags($headingHtml));
+                                if ($cleanTitle) {
+                                    $storyNavItems[] = [
+                                        'title' => $cleanTitle,
+                                        'anchor' => \Illuminate\Support\Str::slug($cleanTitle)
+                                    ];
+                                }
+                            }
+                        }
+                    }
+
+                    // Fallback topics
+                    if (empty($storyNavItems)) {
+                        $storyNavItems = [
+                            ['title' => 'Sacred Origins & Significance', 'anchor' => 'origins'],
+                            ['title' => 'Mindful Pairing & Sacred Care', 'anchor' => 'sacred-care'],
+                            ['title' => 'Authenticity & Vedic Wisdom', 'anchor' => 'authenticity']
+                        ];
+                    }
+                @endphp
+
                 <!-- Main Body -->
                 <div class="article-content-prose">
-                    {!! $article->content !!}
+                    {!! $processedContent !!}
                 </div>
 
                 <!-- Right Sticky "IN THIS STORY" Sidebar -->
                 <aside class="in-this-story-sidebar">
                     <div class="in-this-story-title">IN THIS STORY</div>
                     <ul class="in-this-story-links">
-                        @if(!empty($article->in_this_story))
-                            @foreach($article->in_this_story as $item)
+                        @foreach($storyNavItems as $navItem)
+                            @php
+                                $itemTitle = is_array($navItem) ? ($navItem['title'] ?? '') : (string)$navItem;
+                                $itemAnchor = is_array($navItem) ? ($navItem['anchor'] ?? \Illuminate\Support\Str::slug($itemTitle)) : \Illuminate\Support\Str::slug($itemTitle);
+                            @endphp
+                            @if(!empty($itemTitle))
                                 <li>
-                                    <a href="#{{ $item['anchor'] ?? '' }}" class="in-this-story-link">
-                                        {{ $item['title'] }}
+                                    <a href="#{{ $itemAnchor }}" class="in-this-story-link">
+                                        {{ $itemTitle }}
                                     </a>
                                 </li>
-                            @endforeach
-                        @else
-                            <li><a href="#" class="in-this-story-link">A little care, every day</a></li>
-                            <li><a href="#" class="in-this-story-link">Give every piece its own space</a></li>
-                            <li><a href="#" class="in-this-story-link">Care begins with knowing your materials</a></li>
-                        @endif
+                            @endif
+                        @endforeach
                     </ul>
                 </aside>
+            </div>
         </div>
 
         <!-- Attached / Recommended Pieces in This Article (Bottom Attachment) -->
