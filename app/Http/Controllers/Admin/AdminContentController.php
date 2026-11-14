@@ -525,4 +525,136 @@ class AdminContentController extends Controller
 
         return back()->with('success', 'मिशन एवं विज़न दर्शन (Our Mission & Philosophy) सफलतापूर्वक अपडेट हो गया है।');
     }
+
+    /**
+     * Page Header Themes & Banners Manager
+     */
+    public function headerThemes()
+    {
+        $settings = [
+            'header_theme_global' => StoreSetting::get('header_theme_global', 'sacred_mandala'),
+            
+            // About Us
+            'header_theme_about' => StoreSetting::get('header_theme_about', 'sacred_mandala'),
+            'header_custom_img_about' => StoreSetting::get('header_custom_img_about', ''),
+            'header_overlay_about' => StoreSetting::get('header_overlay_about', '0.35'),
+            'header_badge_about' => StoreSetting::get('header_badge_about', 'OUR HERITAGE & APPROACH'),
+            'header_title_about' => StoreSetting::get('header_title_about', 'Meaningful pieces.<br>Thoughtfully chosen.'),
+            'header_subtitle_about' => StoreSetting::get('header_subtitle_about', 'Welcome to DIVINGEMS, a destination for crystals, gemstones and spiritual essentials chosen for their beauty, craftsmanship and personal significance.'),
+            
+            // Contact Us
+            'header_theme_contact' => StoreSetting::get('header_theme_contact', 'sacred_mandala'),
+            'header_custom_img_contact' => StoreSetting::get('header_custom_img_contact', ''),
+            'header_overlay_contact' => StoreSetting::get('header_overlay_contact', '0.35'),
+            'header_badge_contact' => StoreSetting::get('header_badge_contact', 'CUSTOMER SUPPORT & CONSULTATIONS'),
+            'header_title_contact' => StoreSetting::get('header_title_contact', 'We are here to help.'),
+            'header_subtitle_contact' => StoreSetting::get('header_subtitle_contact', 'Whether you have a question about a product, want to know more about materials and sizing, need help with an existing order or wish to enquire about returns, please reach out to us. We aim to reply to all enquiries within 1–2 business days.'),
+            
+            // Collections & Categories
+            'header_collection_banner_active' => StoreSetting::get('header_collection_banner_active', '1'),
+            'header_collection_banner_height' => StoreSetting::get('header_collection_banner_height', '260'),
+            'header_collection_default_banner' => StoreSetting::get('header_collection_default_banner', 'images/themes/category-default-banner.jpg'),
+            'header_banner_gemstones' => StoreSetting::get('header_banner_gemstones', 'images/themes/category-gemstones-banner.jpg'),
+            'header_banner_malas' => StoreSetting::get('header_banner_malas', 'images/themes/category-malas-banner.jpg'),
+            'header_banner_pyramids' => StoreSetting::get('header_banner_pyramids', 'images/themes/category-pyramids-banner.jpg'),
+            
+            // Journal & Static
+            'header_theme_journal' => StoreSetting::get('header_theme_journal', 'sacred_mandala'),
+            'header_theme_static' => StoreSetting::get('header_theme_static', 'sacred_mandala'),
+        ];
+
+        return view('admin.content.header_themes', compact('settings'));
+    }
+
+    public function updateHeaderThemes(Request $request)
+    {
+        StoreSetting::set('header_theme_global', $request->input('header_theme_global', 'sacred_mandala'), 'header_themes');
+
+        // About Us
+        StoreSetting::set('header_theme_about', $request->input('header_theme_about', 'sacred_mandala'), 'header_themes');
+        StoreSetting::set('header_overlay_about', $request->input('header_overlay_about', '0.35'), 'header_themes');
+        StoreSetting::set('header_badge_about', $request->input('header_badge_about', ''), 'header_themes');
+        StoreSetting::set('header_title_about', $request->input('header_title_about', ''), 'header_themes');
+        StoreSetting::set('header_subtitle_about', $request->input('header_subtitle_about', ''), 'header_themes');
+
+        if ($request->hasFile('custom_img_about_file')) {
+            $file = $request->file('custom_img_about_file');
+            if ($file->isValid()) {
+                $name = 'header_about_' . time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('images/themes'), $name);
+                StoreSetting::set('header_custom_img_about', "images/themes/{$name}", 'header_themes');
+            }
+        } elseif ($request->filled('header_custom_img_about')) {
+            StoreSetting::set('header_custom_img_about', $request->input('header_custom_img_about'), 'header_themes');
+        }
+
+        // Contact Us
+        StoreSetting::set('header_theme_contact', $request->input('header_theme_contact', 'sacred_mandala'), 'header_themes');
+        StoreSetting::set('header_overlay_contact', $request->input('header_overlay_contact', '0.35'), 'header_themes');
+        StoreSetting::set('header_badge_contact', $request->input('header_badge_contact', ''), 'header_themes');
+        StoreSetting::set('header_title_contact', $request->input('header_title_contact', ''), 'header_themes');
+        StoreSetting::set('header_subtitle_contact', $request->input('header_subtitle_contact', ''), 'header_themes');
+
+        if ($request->hasFile('custom_img_contact_file')) {
+            $file = $request->file('custom_img_contact_file');
+            if ($file->isValid()) {
+                $name = 'header_contact_' . time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('images/themes'), $name);
+                StoreSetting::set('header_custom_img_contact', "images/themes/{$name}", 'header_themes');
+            }
+        } elseif ($request->filled('header_custom_img_contact')) {
+            StoreSetting::set('header_custom_img_contact', $request->input('header_custom_img_contact'), 'header_themes');
+        }
+
+        // Collections & Categories
+        StoreSetting::set('header_collection_banner_active', $request->has('header_collection_banner_active') ? '1' : '0', 'header_themes');
+        StoreSetting::set('header_collection_banner_height', $request->input('header_collection_banner_height', '260'), 'header_themes');
+
+        if ($request->hasFile('collection_default_banner_file')) {
+            $file = $request->file('collection_default_banner_file');
+            if ($file->isValid()) {
+                $name = 'collection_banner_def_' . time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('images/themes'), $name);
+                StoreSetting::set('header_collection_default_banner', "images/themes/{$name}", 'header_themes');
+            }
+        } elseif ($request->filled('header_collection_default_banner')) {
+            StoreSetting::set('header_collection_default_banner', $request->input('header_collection_default_banner'), 'header_themes');
+        }
+
+        // Category specific banner uploads
+        if ($request->hasFile('banner_gemstones_file')) {
+            $file = $request->file('banner_gemstones_file');
+            if ($file->isValid()) {
+                $name = 'cat_gemstones_' . time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('images/themes'), $name);
+                StoreSetting::set('header_banner_gemstones', "images/themes/{$name}", 'header_themes');
+            }
+        }
+
+        if ($request->hasFile('banner_malas_file')) {
+            $file = $request->file('banner_malas_file');
+            if ($file->isValid()) {
+                $name = 'cat_malas_' . time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('images/themes'), $name);
+                StoreSetting::set('header_banner_malas', "images/themes/{$name}", 'header_themes');
+            }
+        }
+
+        if ($request->hasFile('banner_pyramids_file')) {
+            $file = $request->file('banner_pyramids_file');
+            if ($file->isValid()) {
+                $name = 'cat_pyramids_' . time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('images/themes'), $name);
+                StoreSetting::set('header_banner_pyramids', "images/themes/{$name}", 'header_themes');
+            }
+        }
+
+        // Journal & Static
+        StoreSetting::set('header_theme_journal', $request->input('header_theme_journal', 'sacred_mandala'), 'header_themes');
+        StoreSetting::set('header_theme_static', $request->input('header_theme_static', 'sacred_mandala'), 'header_themes');
+
+        ActivityLog::log('Updated Page Header Themes and Banners configuration', 'StoreSetting');
+
+        return back()->with('success', 'पेज हेडर एवं बैनर थीम (Header Themes & Banners) सफलतापूर्वक अपडेट हो गई है।');
+    }
 }

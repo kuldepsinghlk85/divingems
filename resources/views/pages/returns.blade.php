@@ -5,25 +5,13 @@
 
 @section('content')
 
-    <!-- Hero Header -->
-    <section style="background: #141414; color: #FFF; padding: 60px 0 50px 0; border-bottom: 1px solid rgba(212, 175, 55, 0.3);">
-        <div class="container-narrow text-center" style="max-width: 820px; margin: 0 auto; padding: 0 20px;">
-            <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #D4AF37; margin-bottom: 12px;">
-                STORE POLICY
-            </div>
-            <h1 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.8rem; font-weight: 700; line-height: 1.2; color: #FFF; margin: 0 0 16px 0;">
-                Returns, Refunds & Cancellations
-            </h1>
-            <div style="display: flex; align-items: center; justify-content: center; gap: 16px; color: #D4AF37; margin: 16px 0 20px 0;">
-                <span style="height: 1px; width: 60px; background: #D4AF37;"></span>
-                <span>✦</span>
-                <span style="height: 1px; width: 60px; background: #D4AF37;"></span>
-            </div>
-            <p style="font-size: 1.05rem; color: #D6CEC1; line-height: 1.7; margin: 0 auto; max-width: 680px;">
-                Clear, transparent, and fair policies for returns, arrival issues, replacements, and cancellations.
-            </p>
-        </div>
-    </section>
+    <!-- Themed Hero Header -->
+    @include('partials.page_header_theme', [
+        'page' => 'returns',
+        'badge' => 'STORE POLICY',
+        'title' => 'Returns, Refunds & Cancellations',
+        'subtitle' => 'Clear, transparent, and fair policies for returns, arrival issues, replacements, and cancellations.'
+    ])
 
     <!-- Policy Content -->
     <section style="background: #FFF; padding: 60px 0 80px 0;">

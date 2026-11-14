@@ -39,9 +39,38 @@
                 @endif
             </div>
 
+            @php
+                $showCollectionBanner = \App\Models\StoreSetting::get('header_collection_banner_active', '1') == '1';
+                $collectionBannerHeight = \App\Models\StoreSetting::get('header_collection_banner_height', '260');
+                
+                // Determine appropriate banner image for this category
+                $catSlug = $currentCategory ? $currentCategory->slug : 'all';
+                $defaultBanner = \App\Models\StoreSetting::get('header_collection_default_banner', 'images/themes/category-default-banner.jpg');
+                
+                // Category-specific mapping
+                $categoryBanners = [
+                    'natural-gemstones' => 'images/themes/category-gemstones-banner.jpg',
+                    'precious-gems' => 'images/themes/category-gemstones-banner.jpg',
+                    'healing-crystals' => 'images/themes/category-gemstones-banner.jpg',
+                    'raw-crystals' => 'images/themes/category-gemstones-banner.jpg',
+                    'rudraksha-malas' => 'images/themes/category-malas-banner.jpg',
+                    'japa-malas' => 'images/themes/category-malas-banner.jpg',
+                    'sacred-essentials' => 'images/themes/category-malas-banner.jpg',
+                    'sacred-pyramids' => 'images/themes/category-pyramids-banner.jpg',
+                    'hanging-pyramids-vastu' => 'images/themes/category-pyramids-banner.jpg',
+                    'gold-silver' => 'images/hero/hero-slide-dhan-silver.png',
+                    'dhan-yog' => 'images/hero/hero-slide-dhan-yog.png',
+                ];
+                
+                $fallbackBannerImg = $categoryBanners[$catSlug] ?? null;
+                if (!$fallbackBannerImg) {
+                    $fallbackBannerImg = !empty($currentCategory?->banner_image) ? $currentCategory->banner_image : $defaultBanner;
+                }
+            @endphp
+
             <!-- Category Gallery Image Slider (if current category has gallery photos) -->
             @if($currentCategory && !empty($currentCategory->gallery_images) && count($currentCategory->gallery_images) > 0)
-                <div class="category-slider-wrap" id="catSliderWrap" style="position: relative; margin-top: 18px; border-radius: 6px; overflow: hidden; height: 260px; background: #141414; border: 1px solid #EAE0CE;">
+                <div class="category-slider-wrap" id="catSliderWrap" style="position: relative; margin-top: 18px; border-radius: 6px; overflow: hidden; height: {{ $collectionBannerHeight }}px; background: #141414; border: 1px solid #EAE0CE;">
                     <div id="catSlidesContainer" style="display: flex; height: 100%; transition: transform 0.5s ease;">
                         @foreach($currentCategory->gallery_images as $cgIdx => $cgImg)
                             <div style="min-width: 100%; height: 100%; background: url('{{ asset($cgImg) }}') center/cover no-repeat; position: relative;">
@@ -65,6 +94,25 @@
                         document.getElementById('catSlidesContainer').style.transform = `translateX(-${currentCatSlide * 100}%)`;
                     }
                 </script>
+            @elseif($showCollectionBanner)
+                <!-- Category Themed Luxury Hero Banner (Prevents Empty Void on Categories) -->
+                <div class="category-slider-wrap" style="position: relative; margin-top: 18px; border-radius: 6px; overflow: hidden; height: {{ $collectionBannerHeight }}px; background: #141414 url('{{ asset($fallbackBannerImg) }}') center/cover no-repeat; border: 1px solid #EAE0CE; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
+                    <!-- Subtle Dark Vignette & Gold Frame Overlay -->
+                    <div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,18,18,0.75) 0%, rgba(18,18,18,0.2) 50%, rgba(18,18,18,0.65) 100%); pointer-events: none;"></div>
+                    <div style="position: absolute; top: 0; left: 0; right: 0; height: 1.5px; background: linear-gradient(90deg, transparent, #D4AF37, transparent);"></div>
+                    <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 1.5px; background: linear-gradient(90deg, transparent, #D4AF37, transparent);"></div>
+
+                    <!-- Category Badge & Details -->
+                    <div style="position: absolute; bottom: 16px; left: 20px; z-index: 2;">
+                        <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: #D4AF37; background: rgba(14,14,14,0.75); padding: 5px 12px; border-radius: 4px; border: 1px solid rgba(212,175,55,0.4); backdrop-filter: blur(4px);">
+                            ✦ {{ $currentCategory ? $currentCategory->name : 'DIVINGEMS SACRED COLLECTION' }}
+                        </span>
+                    </div>
+
+                    <div style="position: absolute; bottom: 16px; right: 20px; z-index: 2; color: #FAF7F2; font-size: 11px; font-weight: 600; background: rgba(14,14,14,0.75); padding: 5px 12px; border-radius: 4px; border: 1px solid rgba(212,175,55,0.3); backdrop-filter: blur(4px);">
+                        {{ $currentCategory ? ($products->total() ?? 0) . ' Handcrafted Pieces' : '100% Lab Tested & Certified' }}
+                    </div>
+                </div>
             @endif
 
             <!-- Category Video Modal -->

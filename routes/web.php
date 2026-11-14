@@ -141,6 +141,8 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::post('/trust', [AdminContentController::class, 'updateTrustBanners'])->name('trust.update');
     Route::get('/mission', [AdminContentController::class, 'mission'])->name('mission');
     Route::post('/mission', [AdminContentController::class, 'updateMission'])->name('mission.update');
+    Route::get('/header-themes', [AdminContentController::class, 'headerThemes'])->name('header_themes');
+    Route::post('/header-themes', [AdminContentController::class, 'updateHeaderThemes'])->name('header_themes.update');
     Route::get('/social', [AdminContentController::class, 'social'])->name('social');
     Route::post('/social', [AdminContentController::class, 'updateSocial'])->name('social.update');
     Route::get('/media', [AdminContentController::class, 'media'])->name('media');
