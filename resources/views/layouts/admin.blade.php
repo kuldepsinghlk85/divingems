@@ -325,7 +325,7 @@
                 setVoiceLanguage(lang);
             }
 
-            const targetEl = document.querySelector(targetSelector);
+            const targetEl = (typeof targetSelector === 'string') ? document.querySelector(targetSelector) : targetSelector;
             if (!targetEl) {
                 console.warn('Target element not found for voice dictate: ' + targetSelector);
                 return;
