@@ -174,26 +174,45 @@
                         </div>
                     @endif
 
-                    <div class="promo-grid-4">
-                        @php
-                            $promoCards = $section->content_data['cards'] ?? [
-                                ['title' => 'Festive Divine Hampers', 'tagline' => 'Sacred idols & silver essentials', 'image' => 'images/categories/gold-silver.png', 'link' => '/collection/festive-collection'],
-                                ['title' => 'Wealth & Prosperity Sets', 'tagline' => 'Pyrite, Citrine & Green Aventurine', 'image' => 'images/categories/natural-gemstones.png', 'link' => '/collection/money-magnet-collection'],
-                                ['title' => 'Healing Corner Crystals', 'tagline' => 'Raw geodes, wands & pyramids', 'image' => 'images/categories/sacred-essentials.png', 'link' => '/collection/raw-crystals'],
-                                ['title' => 'Sacred Zodiac Talismans', 'tagline' => 'Astrologically tuned gemstones', 'image' => 'images/categories/zodiac-bracelets.png', 'link' => '/collection/zodiac-bracelets'],
-                            ];
-                        @endphp
+                    @php
+                        $promoCards = $section->content_data['cards'] ?? [
+                            ['title' => 'Festive Divine Hampers', 'tagline' => 'Sacred idols & silver essentials', 'image' => 'images/categories/gold-silver.png', 'link' => '/collection/festive-collection'],
+                            ['title' => 'Wealth & Prosperity Sets', 'tagline' => 'Pyrite, Citrine & Green Aventurine', 'image' => 'images/categories/natural-gemstones.png', 'link' => '/collection/money-magnet-collection'],
+                            ['title' => 'Healing Corner Crystals', 'tagline' => 'Raw geodes, wands & pyramids', 'image' => 'images/categories/sacred-essentials.png', 'link' => '/collection/raw-crystals'],
+                            ['title' => 'Sacred Zodiac Talismans', 'tagline' => 'Astrologically tuned gemstones', 'image' => 'images/categories/zodiac-bracelets.png', 'link' => '/collection/zodiac-bracelets'],
+                        ];
+                        $sliderAutoplay = $section->content_data['autoplay'] ?? true;
+                        $sliderInterval = $section->content_data['interval'] ?? 4500;
+                    @endphp
 
-                        @foreach($promoCards as $card)
-                            <a href="{{ $card['link'] ?? '/collections' }}" class="promo-card">
-                                <img src="{{ asset($card['image']) }}" alt="{{ $card['title'] }}">
-                                <div class="promo-card-overlay">
-                                    <span class="promo-card-tag">{{ $card['tagline'] }}</span>
-                                    <h3 class="promo-card-title">{{ $card['title'] }}</h3>
-                                </div>
-                            </a>
-                        @endforeach
+                    <div class="promo-slider-container" id="promoSliderContainer_{{ $section->id }}" data-autoplay="{{ $sliderAutoplay ? '1' : '0' }}" data-interval="{{ $sliderInterval }}">
+                        <button type="button" class="promo-slider-nav-btn promo-nav-prev" onclick="window.movePromoSlider_{{ $section->id }} && window.movePromoSlider_{{ $section->id }}(-1)" aria-label="Previous Slide">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        </button>
+
+                        <div class="promo-slider-viewport" id="promoSliderViewport_{{ $section->id }}">
+                            <div class="promo-slider-track" id="promoSliderTrack_{{ $section->id }}">
+                                @foreach($promoCards as $card)
+                                    <div class="promo-slide-item">
+                                        <a href="{{ $card['link'] ?? '/collections' }}" class="promo-card">
+                                            <img src="{{ asset($card['image']) }}" alt="{{ $card['title'] }}" loading="lazy">
+                                            <div class="promo-card-overlay">
+                                                <span class="promo-card-tag">{{ $card['tagline'] }}</span>
+                                                <h3 class="promo-card-title">{{ $card['title'] }}</h3>
+                                                <span class="promo-card-link-hint">Explore Edition →</span>
+                                            </div>
+                                        </a>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <button type="button" class="promo-slider-nav-btn promo-nav-next" onclick="window.movePromoSlider_{{ $section->id }} && window.movePromoSlider_{{ $section->id }}(1)" aria-label="Next Slide">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </button>
                     </div>
+
+                    <div class="promo-slider-dots" id="promoSliderDots_{{ $section->id }}"></div>
                 </div>
             </section>
 
@@ -874,6 +893,229 @@
             }, { passive: true });
 
             startTimer();
+        });
+    </script>
+
+    {{-- Frontend Curated Editions Slider Controller --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.promo-slider-container').forEach(function(container) {
+                const sectionIdMatch = container.id.match(/\d+/);
+                const sectionId = sectionIdMatch ? sectionIdMatch[0] : '';
+                const viewport = container.querySelector('.promo-slider-viewport');
+                const track = container.querySelector('.promo-slider-track');
+                const prevBtn = container.querySelector('.promo-nav-prev');
+                const nextBtn = container.querySelector('.promo-nav-next');
+                const dotsContainer = document.getElementById('promoSliderDots_' + sectionId);
+
+                if (!viewport || !track) return;
+
+                const items = track.querySelectorAll('.promo-slide-item');
+                const totalItems = items.length;
+                if (totalItems <= 1) {
+                    if (prevBtn) prevBtn.style.display = 'none';
+                    if (nextBtn) nextBtn.style.display = 'none';
+                    return;
+                }
+
+                let currentIndex = 0;
+                let autoTimer = null;
+                const isAutoplay = container.getAttribute('data-autoplay') !== '0';
+                const interval = parseInt(container.getAttribute('data-interval'), 10) || 4500;
+
+                function getVisibleCount() {
+                    const w = window.innerWidth;
+                    if (w <= 600) return 1;
+                    if (w <= 900) return 2;
+                    if (w <= 1199) return 3;
+                    return 4;
+                }
+
+                function getMaxIndex() {
+                    const visible = getVisibleCount();
+                    return Math.max(0, totalItems - visible);
+                }
+
+                function getStep() {
+                    if (!items[0]) return 0;
+                    const itemWidth = items[0].getBoundingClientRect().width;
+                    const gap = parseFloat(window.getComputedStyle(track).gap) || 20;
+                    return itemWidth + gap;
+                }
+
+                function createDots() {
+                    if (!dotsContainer) return;
+                    dotsContainer.innerHTML = '';
+                    const maxIdx = getMaxIndex();
+                    for (let i = 0; i <= maxIdx; i++) {
+                        const dot = document.createElement('button');
+                        dot.type = 'button';
+                        dot.className = 'promo-dot' + (i === currentIndex ? ' active' : '');
+                        dot.setAttribute('aria-label', 'Go to curated edition ' + (i + 1));
+                        dot.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            goToSlide(i);
+                            resetAutoplay();
+                        });
+                        dotsContainer.appendChild(dot);
+                    }
+                }
+
+                function updateDots() {
+                    if (!dotsContainer) return;
+                    const dots = dotsContainer.querySelectorAll('.promo-dot');
+                    dots.forEach((dot, idx) => {
+                        dot.classList.toggle('active', idx === currentIndex);
+                    });
+                }
+
+                function goToSlide(index) {
+                    const maxIdx = getMaxIndex();
+                    if (index < 0) {
+                        index = maxIdx;
+                    } else if (index > maxIdx) {
+                        index = 0;
+                    }
+                    currentIndex = index;
+
+                    const step = getStep();
+                    track.style.transform = 'translateX(-' + Math.round(currentIndex * step) + 'px)';
+                    updateDots();
+                }
+
+                function moveSlide(direction) {
+                    goToSlide(currentIndex + direction);
+                    resetAutoplay();
+                }
+
+                if (sectionId) {
+                    window['movePromoSlider_' + sectionId] = moveSlide;
+                }
+
+                function startAutoplay() {
+                    if (!isAutoplay) return;
+                    if (autoTimer) clearInterval(autoTimer);
+                    autoTimer = setInterval(function() {
+                        const maxIdx = getMaxIndex();
+                        if (currentIndex >= maxIdx) {
+                            goToSlide(0);
+                        } else {
+                            goToSlide(currentIndex + 1);
+                        }
+                    }, interval);
+                }
+
+                function resetAutoplay() {
+                    if (autoTimer) clearInterval(autoTimer);
+                    startAutoplay();
+                }
+
+                container.addEventListener('mouseenter', function() {
+                    if (autoTimer) clearInterval(autoTimer);
+                });
+
+                container.addEventListener('mouseleave', function() {
+                    startAutoplay();
+                });
+
+                // Touch swipe support for mobile & tablet
+                let touchStartX = 0;
+                let touchMoved = false;
+
+                viewport.addEventListener('touchstart', function(e) {
+                    touchStartX = e.touches[0].clientX;
+                    touchMoved = false;
+                    if (autoTimer) clearInterval(autoTimer);
+                }, { passive: true });
+
+                viewport.addEventListener('touchmove', function(e) {
+                    const currentX = e.touches[0].clientX;
+                    if (Math.abs(currentX - touchStartX) > 10) {
+                        touchMoved = true;
+                    }
+                }, { passive: true });
+
+                viewport.addEventListener('touchend', function(e) {
+                    const endX = e.changedTouches[0].clientX;
+                    const diff = endX - touchStartX;
+                    if (Math.abs(diff) > 40) {
+                        if (diff < 0) {
+                            moveSlide(1);
+                        } else {
+                            moveSlide(-1);
+                        }
+                    } else {
+                        startAutoplay();
+                    }
+                }, { passive: true });
+
+                // Mouse drag support for desktop
+                let mouseStartX = 0;
+                let isMouseDown = false;
+                let hasDragged = false;
+
+                viewport.addEventListener('mousedown', function(e) {
+                    if (e.button !== 0) return;
+                    isMouseDown = true;
+                    hasDragged = false;
+                    mouseStartX = e.clientX;
+                    viewport.classList.add('is-dragging');
+                    if (autoTimer) clearInterval(autoTimer);
+                });
+
+                window.addEventListener('mousemove', function(e) {
+                    if (!isMouseDown) return;
+                    if (Math.abs(e.clientX - mouseStartX) > 8) {
+                        hasDragged = true;
+                    }
+                });
+
+                window.addEventListener('mouseup', function(e) {
+                    if (!isMouseDown) return;
+                    isMouseDown = false;
+                    viewport.classList.remove('is-dragging');
+                    const diff = e.clientX - mouseStartX;
+                    if (hasDragged && Math.abs(diff) > 45) {
+                        if (diff < 0) {
+                            moveSlide(1);
+                        } else {
+                            moveSlide(-1);
+                        }
+                    } else {
+                        startAutoplay();
+                    }
+                });
+
+                // Suppress click navigation if user was dragging
+                viewport.querySelectorAll('a').forEach(function(link) {
+                    link.addEventListener('click', function(e) {
+                        if (hasDragged || touchMoved) {
+                            e.preventDefault();
+                            hasDragged = false;
+                            touchMoved = false;
+                        }
+                    });
+                });
+
+                // Window resize handler
+                let resizeTimer;
+                window.addEventListener('resize', function() {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(function() {
+                        const maxIdx = getMaxIndex();
+                        if (currentIndex > maxIdx) {
+                            currentIndex = maxIdx;
+                        }
+                        createDots();
+                        goToSlide(currentIndex);
+                    }, 150);
+                });
+
+                // Init dots and slide
+                createDots();
+                goToSlide(0);
+                startAutoplay();
+            });
         });
     </script>
 

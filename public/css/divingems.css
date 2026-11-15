@@ -2105,58 +2105,231 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: 0.2px;
 }
 
-/* 3. Promo Grid 4 */
+/* 3. Promo Grid 4 / Curated Editions Slider */
 .promo-grid-4-wrap {
-  padding: 40px 0;
+  padding: 50px 0 60px 0;
   background: #FFF;
+  position: relative;
+  overflow: hidden;
 }
-.promo-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+
+.promo-slider-container {
+  position: relative;
+  margin-top: 10px;
+}
+
+.promo-slider-viewport {
+  overflow: hidden;
+  width: 100%;
+  border-radius: 8px;
+  padding: 10px 0;
+  cursor: grab;
+  user-select: none;
+}
+
+.promo-slider-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.promo-slider-track {
+  display: flex;
   gap: 20px;
+  transition: transform 0.55s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform;
 }
+
+.promo-slide-item {
+  flex: 0 0 calc(25% - 15px);
+  min-width: 0;
+}
+
 .promo-card {
   position: relative;
-  height: 280px;
-  border-radius: 6px;
+  height: 290px;
+  border-radius: 8px;
   overflow: hidden;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  border: 1px solid #EBE4D5;
+  box-shadow: 0 4px 15px rgba(20, 20, 20, 0.08);
+  border: 1.5px solid #EBE4D5;
+  display: block;
+  background: #141414;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
 .promo-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s ease;
+  transition: transform 0.5s ease;
 }
+
+.promo-card:hover {
+  border-color: #D4AF37;
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(212, 175, 55, 0.22);
+}
+
 .promo-card:hover img {
-  transform: scale(1.05);
+  transform: scale(1.08);
 }
+
 .promo-card-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0.1) 40%, rgba(20,20,20,0.92) 100%);
+  background: linear-gradient(180deg, rgba(0,0,0,0.05) 30%, rgba(20,20,20,0.65) 65%, rgba(15,15,15,0.95) 100%);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 20px;
+  padding: 22px 20px;
+  pointer-events: none;
 }
+
 .promo-card-tag {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.8px;
   text-transform: uppercase;
   color: #D4AF37;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
 }
+
 .promo-card-title {
   font-family: var(--font-serif);
   font-size: 20px;
   font-weight: 700;
   color: #FFF;
-  margin: 0;
-  line-height: 1.2;
+  margin: 0 0 6px 0;
+  line-height: 1.25;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+}
+
+.promo-card-link-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: #FAF7F2;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.promo-card:hover .promo-card-link-hint {
+  opacity: 1;
+  color: #D4AF37;
+  transform: translateY(0);
+}
+
+/* Slider Circular Navigation Arrows */
+.promo-slider-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1.5px solid #D4AF37;
+  color: #141414;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: absolute;
+  top: calc(50% - 10px);
+  transform: translateY(-50%);
+  z-index: 10;
+  box-shadow: 0 4px 14px rgba(20, 20, 20, 0.15);
+  transition: all 0.25s ease;
+}
+
+.promo-slider-nav-btn svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.promo-nav-prev {
+  left: -22px;
+}
+
+.promo-nav-next {
+  right: -22px;
+}
+
+.promo-slider-nav-btn:hover {
+  background: #141414;
+  color: #D4AF37;
+  border-color: #D4AF37;
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+}
+
+.promo-nav-prev:hover svg {
+  transform: translateX(-2px);
+}
+
+.promo-nav-next:hover svg {
+  transform: translateX(2px);
+}
+
+.promo-slider-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: translateY(-50%) scale(1);
+}
+
+/* Dots & Progress Bar */
+.promo-slider-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.promo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #D9D2C5;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  padding: 0;
+}
+
+.promo-dot.active {
+  width: 24px;
+  border-radius: 12px;
+  background: #D4AF37;
+}
+
+@media (max-width: 1199px) {
+  .promo-slide-item {
+    flex: 0 0 calc(33.333% - 14px);
+  }
+  .promo-nav-prev { left: -10px; }
+  .promo-nav-next { right: -10px; }
+}
+
+@media (max-width: 900px) {
+  .promo-slide-item {
+    flex: 0 0 calc(50% - 10px);
+  }
+  .promo-nav-prev { left: 4px; }
+  .promo-nav-next { right: 4px; }
+}
+
+@media (max-width: 600px) {
+  .promo-slide-item {
+    flex: 0 0 85%;
+  }
+  .promo-nav-prev { left: 2px; }
+  .promo-nav-next { right: 2px; }
+  .promo-slider-nav-btn {
+    width: 36px;
+    height: 36px;
+  }
 }
 
 /* 4. Modular Section Headings */
