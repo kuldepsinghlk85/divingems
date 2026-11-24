@@ -35,17 +35,17 @@ class AdminArticleController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'required|string|max:500',
             'slug' => 'nullable|string|max:255',
             'category_id' => 'required|exists:article_categories,id',
-            'subtitle' => 'nullable|string|max:500',
+            'subtitle' => 'nullable|string|max:5000',
             'type_badge' => 'nullable|string|max:50',
             'read_time' => 'nullable|string|max:30',
             'content' => 'required|string',
             'is_published' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
-            'featured_image_path' => 'nullable|string|max:255',
-            'video_url' => 'nullable|string|max:255',
+            'featured_image_path' => 'nullable|string|max:1000',
+            'video_url' => 'nullable|string|max:1000',
         ]);
 
         $data['slug'] = !empty($request->slug) ? Str::slug($request->slug) : Str::slug($data['title']);
@@ -101,15 +101,15 @@ class AdminArticleController extends Controller
         $article = Article::findOrFail($id);
 
         $data = $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'required|string|max:500',
             'slug' => 'nullable|string|max:255',
             'category_id' => 'required|exists:article_categories,id',
-            'subtitle' => 'nullable|string|max:500',
+            'subtitle' => 'nullable|string|max:5000',
             'type_badge' => 'nullable|string|max:50',
             'read_time' => 'nullable|string|max:30',
             'content' => 'required|string',
-            'featured_image_path' => 'nullable|string|max:255',
-            'video_url' => 'nullable|string|max:255',
+            'featured_image_path' => 'nullable|string|max:1000',
+            'video_url' => 'nullable|string|max:1000',
         ]);
 
         $data['slug'] = !empty($request->slug) ? Str::slug($request->slug) : ($article->slug ?: Str::slug($data['title']));
