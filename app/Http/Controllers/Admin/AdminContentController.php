@@ -227,47 +227,68 @@ class AdminContentController extends Controller
 
     public function uploadMedia(Request $request)
     {
-        $request->validate([
-            'file' => 'required|file|image|max:10240', // max 10MB
-            'alt_text' => 'nullable|string|max:200',
-        ]);
+        $uploadedFiles = [];
+        if ($request->hasFile('files')) {
+            $uploadedFiles = $request->file('files');
+        } elseif ($request->hasFile('file')) {
+            $uploadedFiles = [$request->file('file')];
+        }
 
-        $file = $request->file('file');
-        $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
-        
+        if (empty($uploadedFiles)) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'No image file uploaded.'], 422);
+            }
+            return back()->with('error', 'No image file uploaded.');
+        }
+
         $destDir = public_path('images/uploads');
         if (!file_exists($destDir)) {
             mkdir($destDir, 0755, true);
         }
-        
-        $file->move($destDir, $filename);
 
-        $media = MediaItem::create([
-            'file_name' => $file->getClientOriginalName(),
-            'file_path' => 'images/uploads/' . $filename,
-            'file_type' => $file->getClientMimeType(),
-            'file_size' => $file->getSize(),
-            'alt_text' => $request->alt_text ?: $file->getClientOriginalName(),
-            'title' => ucwords(str_replace(['-', '_'], ' ', pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))),
-        ]);
+        $results = [];
+        foreach ($uploadedFiles as $file) {
+            if (!$file->isValid()) continue;
+            $origName = $file->getClientOriginalName();
+            $filename = time() . '_' . uniqid() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $origName);
+            $mime = $file->getClientMimeType() ?: 'image/jpeg';
+            $file->move($destDir, $filename);
 
-        ActivityLog::log('Uploaded media: ' . $media->file_name, 'MediaItem', $media->id);
+            $media = MediaItem::create([
+                'file_name' => $origName,
+                'file_path' => 'images/uploads/' . $filename,
+                'file_type' => $mime,
+                'file_size' => @filesize($destDir . '/' . $filename) ?: 0,
+                'alt_text' => $request->alt_text ?: $origName,
+                'title' => ucwords(str_replace(['-', '_'], ' ', pathinfo($origName, PATHINFO_FILENAME))),
+            ]);
+
+            $results[] = [
+                'id' => $media->id,
+                'title' => $media->title,
+                'file_name' => $media->file_name,
+                'url' => asset($media->file_path),
+                'relative_path' => $media->file_path,
+            ];
+
+            ActivityLog::log('Uploaded media: ' . $media->file_name, 'MediaItem', $media->id);
+        }
+
+        if (empty($results)) {
+            return response()->json(['success' => false, 'message' => 'Failed to upload image(s).'], 500);
+        }
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'media' => [
-                    'id' => $media->id,
-                    'title' => $media->title,
-                    'file_name' => $media->file_name,
-                    'url' => asset($media->file_path),
-                    'relative_path' => $media->file_path,
-                ],
-                'message' => 'Media uploaded successfully.'
+                'media' => $results[0],
+                'items' => $results,
+                'count' => count($results),
+                'message' => count($results) . ' image(s) uploaded successfully.'
             ]);
         }
 
-        return back()->with('success', 'Media uploaded successfully.');
+        return back()->with('success', count($results) . ' image(s) uploaded successfully.');
     }
 
     /**

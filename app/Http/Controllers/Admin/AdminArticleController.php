@@ -57,17 +57,44 @@ class AdminArticleController extends Controller
             $data['published_at'] = now();
         }
 
-        // Image from Media Picker or direct upload
-        if ($request->filled('featured_image_path')) {
-            $data['featured_image'] = $request->featured_image_path;
-        } elseif ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('images/uploads'), $filename);
-            $data['featured_image'] = 'images/uploads/' . $filename;
+        $destDir = public_path('images/uploads');
+        if (!file_exists($destDir)) {
+            mkdir($destDir, 0755, true);
         }
 
-        // Extra metadata (Recommended Products, Video, Social Links)
+        // Direct Cover Photo Upload takes priority over hidden default preset
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
+            $file->move($destDir, $filename);
+            $data['featured_image'] = 'images/uploads/' . $filename;
+        } elseif ($request->filled('featured_image_path')) {
+            $data['featured_image'] = $request->featured_image_path;
+        }
+
+        // Dedicated Inset Photos (2-3 Photos within Article)
+        $galleryImages = [];
+        for ($i = 1; $i <= 3; $i++) {
+            $caption = $request->input("inset_caption_{$i}");
+            if ($request->hasFile("inset_photo_{$i}")) {
+                $f = $request->file("inset_photo_{$i}");
+                $fn = time() . "_inset{$i}_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $f->getClientOriginalName());
+                $f->move($destDir, $fn);
+                $galleryImages[] = [
+                    'url' => 'images/uploads/' . $fn,
+                    'caption' => $caption ?: "Article Illustration {$i}",
+                    'index' => $i
+                ];
+            } elseif ($request->filled("inset_photo_path_{$i}")) {
+                $galleryImages[] = [
+                    'url' => $request->input("inset_photo_path_{$i}"),
+                    'caption' => $caption ?: "Article Illustration {$i}",
+                    'index' => $i
+                ];
+            }
+        }
+
+        // Extra metadata (Recommended Products, Video, Social Links, Inset Photos)
         $inThisStory = [
             'video_url' => $request->video_url ?? null,
             'social_links' => [
@@ -77,7 +104,8 @@ class AdminArticleController extends Controller
                 'instagram' => $request->social_instagram ?? null,
                 'linkedin' => $request->social_linkedin ?? null,
             ],
-            'recommended_products' => $request->input('recommended_products', [])
+            'recommended_products' => $request->input('recommended_products', []),
+            'gallery_images' => $galleryImages,
         ];
         $data['in_this_story'] = $inThisStory;
 
@@ -118,16 +146,48 @@ class AdminArticleController extends Controller
         $data['is_published'] = $request->boolean('is_published');
         $data['is_featured'] = $request->boolean('is_featured');
 
-        if ($request->filled('featured_image_path')) {
-            $data['featured_image'] = $request->featured_image_path;
-        } elseif ($request->hasFile('image')) {
+        $destDir = public_path('images/uploads');
+        if (!file_exists($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+
+        // Direct Cover Photo Upload takes priority
+        if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('images/uploads'), $filename);
+            $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
+            $file->move($destDir, $filename);
             $data['featured_image'] = 'images/uploads/' . $filename;
+        } elseif ($request->filled('featured_image_path')) {
+            $data['featured_image'] = $request->featured_image_path;
         }
 
         $inThisStory = $article->in_this_story ?: [];
+        $galleryImages = $inThisStory['gallery_images'] ?? [];
+
+        // Check for newly uploaded or updated inset photos 1, 2, 3
+        for ($i = 1; $i <= 3; $i++) {
+            $caption = $request->input("inset_caption_{$i}");
+            if ($request->hasFile("inset_photo_{$i}")) {
+                $f = $request->file("inset_photo_{$i}");
+                $fn = time() . "_inset{$i}_" . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $f->getClientOriginalName());
+                $f->move($destDir, $fn);
+                $galleryImages[$i - 1] = [
+                    'url' => 'images/uploads/' . $fn,
+                    'caption' => $caption ?: "Article Illustration {$i}",
+                    'index' => $i
+                ];
+            } elseif ($request->filled("inset_photo_path_{$i}")) {
+                $galleryImages[$i - 1] = [
+                    'url' => $request->input("inset_photo_path_{$i}"),
+                    'caption' => $caption ?: "Article Illustration {$i}",
+                    'index' => $i
+                ];
+            } elseif (!empty($caption) && isset($galleryImages[$i - 1])) {
+                $galleryImages[$i - 1]['caption'] = $caption;
+            }
+        }
+        $inThisStory['gallery_images'] = array_values(array_filter($galleryImages));
+
         $inThisStory['video_url'] = $request->video_url ?? null;
         $inThisStory['social_links'] = [
             'whatsapp' => $request->social_whatsapp ?? null,

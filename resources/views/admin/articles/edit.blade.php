@@ -112,32 +112,38 @@
                         </div>
 
                         <!-- Module Insertion Helper Bar -->
-                        <div style="background: #FAF7F2; border: 1px solid #EAE0CE; border-bottom: none; border-radius: 6px 6px 0 0; padding: 8px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                            <span style="font-size: 11px; font-weight: 700; color: #8A6D1C; text-transform: uppercase;">+ Add Modules:</span>
+                        <!-- Module Insertion Helper Bar -->
+                        <div style="background: #FAF7F2; border: 1px solid #EAE0CE; border-bottom: none; border-radius: 6px 6px 0 0; padding: 10px 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                            <span style="font-size: 11px; font-weight: 700; color: #8A6D1C; text-transform: uppercase;">+ Add to Article:</span>
+
+                            <!-- Direct Inline Photo Upload (Supports Multiple Files at Once) -->
+                            <label id="multiInlinePhotoWrap" class="btn-admin-gold" style="padding: 5px 12px; font-size: 11px; margin: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 700;">
+                                📁 Upload Photo(s) into Article
+                                <input type="file" id="inlineMultiPhotoUploader" accept="image/*" multiple style="display: none;" onchange="handleInlineMultiPhotoUpload(this)">
+                            </label>
 
                             <!-- Insert Image from Media Library -->
-                            <button type="button" onclick="openMediaPickerForArticle()" class="btn-admin-gold" style="padding: 4px 10px; font-size: 11px; margin: 0;">
+                            <button type="button" onclick="openMediaPickerForArticle()" class="btn-admin-white" style="padding: 5px 10px; font-size: 11px; margin: 0;">
                                 🖼 Media Library Photo
                             </button>
 
-                            <!-- Direct Inline Photo Upload -->
-                            <label class="btn-admin-white" style="padding: 4px 10px; font-size: 11px; margin: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
-                                📁 Upload Photo into Article
-                                <input type="file" id="inlinePhotoUploader" accept="image/*" style="display: none;" onchange="handleInlinePhotoUpload(this)">
-                            </label>
+                            <!-- Insert 2-Photo Gallery Grid -->
+                            <button type="button" onclick="insertMultiPhotoGallery(2)" class="btn-admin-white" style="padding: 5px 10px; font-size: 11px; margin: 0;">
+                                📸 2-Photo Row
+                            </button>
 
-                            <!-- Insert Multi-Photo Gallery Grid -->
-                            <button type="button" onclick="insertMultiPhotoGallery()" class="btn-admin-white" style="padding: 4px 10px; font-size: 11px; margin: 0;">
-                                📸 2-Column Photo Gallery
+                            <!-- Insert 3-Photo Gallery Grid -->
+                            <button type="button" onclick="insertMultiPhotoGallery(3)" class="btn-admin-white" style="padding: 5px 10px; font-size: 11px; margin: 0;">
+                                📸 3-Photo Row
                             </button>
 
                             <!-- Insert Mindful Paragraph Section -->
-                            <button type="button" onclick="insertParagraphSection()" class="btn-admin-white" style="padding: 4px 10px; font-size: 11px; margin: 0;">
+                            <button type="button" onclick="insertParagraphSection()" class="btn-admin-white" style="padding: 5px 10px; font-size: 11px; margin: 0;">
                                 📝 Paragraph Section
                             </button>
 
                             <!-- Insert Highlight Callout -->
-                            <button type="button" onclick="insertQuoteBox()" class="btn-admin-white" style="padding: 4px 10px; font-size: 11px; margin: 0;">
+                            <button type="button" onclick="insertQuoteBox()" class="btn-admin-white" style="padding: 5px 10px; font-size: 11px; margin: 0;">
                                 📦 Sacred Insight Box
                             </button>
                         </div>
@@ -188,13 +194,85 @@
 
                 </div>
 
-                <!-- Attached Products / Recommended Items Module (Bottom Attachment) -->
+                <!-- Dedicated In-Article Photos (बीच-बीच की 2 से 3 तस्वीरें) -->
                 @php
                     $storyMeta = $article->in_this_story ?: [];
+                    $existingGallery = $storyMeta['gallery_images'] ?? [];
                     $selectedRecProducts = $storyMeta['recommended_products'] ?? [];
                     $savedVideoUrl = $storyMeta['video_url'] ?? '';
                     $socialSaved = $storyMeta['social_links'] ?? [];
                 @endphp
+                <div class="admin-card" style="margin-bottom: 24px; border-left: 4px solid #D4AF37;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                        <div>
+                            <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; font-weight: 700; margin: 0; color: #141414;">
+                                📸 In-Article Photos (आर्टिकल के बीच-बीच की 2 से 3 तस्वीरें)
+                            </h3>
+                            <div style="font-size: 12px; color: #7A7670;">Upload up to 3 dedicated photos to place between paragraphs. You can insert them at cursor, after specific paragraphs, or as a gallery.</div>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn-admin-white" style="font-size: 11px; padding: 5px 10px;" onclick="distributePhotosInParagraphs()">
+                                ✨ Auto-Weave Photos between Paragraphs
+                            </button>
+                            <button type="button" class="btn-admin-gold" style="font-size: 11px; padding: 5px 10px;" onclick="insertGalleryGridFromSlots()">
+                                🖼 Insert Photos as Gallery Grid
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+                        @for($i = 1; $i <= 3; $i++)
+                            @php
+                                $slotPhoto = $existingGallery[$i - 1] ?? null;
+                                $slotUrl = $slotPhoto['url'] ?? '';
+                                $slotCaption = $slotPhoto['caption'] ?? '';
+                            @endphp
+                            <div style="background: #FAF7F2; border: 1.5px dashed #D8CFC4; border-radius: 6px; padding: 14px; position: relative;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <strong style="font-size: 12px; color: #8A6D1C; text-transform: uppercase;">Photo #{{ $i }}</strong>
+                                    <span id="slotStatus_{{ $i }}" style="font-size: 10px; font-weight: 700; color: {{ $slotUrl ? '#2E7D32' : '#8A8175' }};">
+                                        {{ $slotUrl ? '✓ Photo Ready' : 'Empty' }}
+                                    </span>
+                                </div>
+
+                                <div style="width: 100%; height: 130px; border-radius: 4px; overflow: hidden; background: #FFF; border: 1px solid #EAE0CE; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; position: relative;">
+                                    <img id="slotImgPreview_{{ $i }}" src="{{ $slotUrl ? asset($slotUrl) : '' }}" style="width: 100%; height: 100%; object-fit: cover; {{ $slotUrl ? '' : 'display: none;' }}">
+                                    <div id="slotPlaceholder_{{ $i }}" style="color: #A8A29E; font-size: 11px; text-align: center; {{ $slotUrl ? 'display: none;' : '' }}">
+                                        <div style="font-size: 24px; margin-bottom: 4px;">📷</div>
+                                        Upload or Select Photo {{ $i }}
+                                    </div>
+                                </div>
+
+                                <input type="hidden" name="inset_photo_path_{{ $i }}" id="slotPathInput_{{ $i }}" value="{{ $slotUrl }}">
+
+                                <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                                    <label class="btn-admin-white" style="flex: 1; text-align: center; font-size: 11px; padding: 5px 8px; margin: 0; cursor: pointer;">
+                                        📁 Upload
+                                        <input type="file" name="inset_photo_{{ $i }}" accept="image/*" style="display: none;" onchange="handleSlotPhotoUpload(this, {{ $i }})">
+                                    </label>
+                                    <button type="button" class="btn-admin-white" style="flex: 1; font-size: 11px; padding: 5px 8px; margin: 0;" onclick="openMediaPicker('#slotPathInput_{{ $i }}', '#slotImgPreview_{{ $i }}', () => onSlotMediaPicked({{ $i }}))">
+                                        🖼 Media
+                                    </button>
+                                </div>
+
+                                <div style="margin-bottom: 8px;">
+                                    <input type="text" name="inset_caption_{{ $i }}" id="slotCaptionInput_{{ $i }}" value="{{ $slotCaption }}" class="admin-input" placeholder="Photo {{ $i }} Caption / Description" style="font-size: 11px; padding: 6px 8px;">
+                                </div>
+
+                                <div style="display: flex; gap: 6px;">
+                                    <button type="button" class="btn-admin-gold" style="flex: 1; font-size: 11px; padding: 5px 6px; justify-content: center;" onclick="insertSlotPhotoToEditor({{ $i }})">
+                                        📥 Insert at Cursor
+                                    </button>
+                                    <button type="button" class="btn-admin-white" style="font-size: 11px; padding: 5px 6px;" title="Insert after Paragraph {{ $i }}" onclick="insertPhotoAfterParagraph({{ $i }})">
+                                        After ¶{{ $i }}
+                                    </button>
+                                </div>
+                            </div>
+                        @endfor
+                    </div>
+                </div>
+
+                <!-- Attached Products / Recommended Items Module (Bottom Attachment) -->
                 <div class="admin-card" style="margin-bottom: 24px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                         <div>
@@ -276,14 +354,15 @@
                     </div>
 
                     <input type="hidden" name="featured_image_path" id="featuredImagePathInput" value="{{ old('featured_image_path', $article->featured_image) }}">
+                    <div id="coverFileSelectedBadge" style="display: none; background: #E8F5E9; color: #2E7D32; font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 4px; margin-bottom: 8px; border: 1px solid #C8E6C9;"></div>
 
                     <div style="display: flex; flex-direction: column; gap: 8px;">
-                        <label class="btn-admin-white" style="cursor: pointer; padding: 7px 12px; font-size: 12px; text-align: center; margin: 0;">
-                            📁 Choose Local File
-                            <input type="file" name="image" accept="image/*" style="display: none;" onchange="previewLocalImage(this, '#coverPreviewImg')">
+                        <label class="btn-admin-white" style="cursor: pointer; padding: 8px 12px; font-size: 12px; text-align: center; margin: 0; font-weight: 600;">
+                            📁 Choose Local File (नई फोटो चुनें)
+                            <input type="file" name="image" id="coverFileInput" accept="image/*" style="display: none;" onchange="handleCoverFileSelect(this)">
                         </label>
 
-                        <button type="button" class="btn-admin-gold" style="padding: 7px 12px; font-size: 12px; justify-content: center;" onclick="openMediaPicker('#featuredImagePathInput', '#coverPreviewImg')">
+                        <button type="button" class="btn-admin-gold" style="padding: 8px 12px; font-size: 12px; justify-content: center;" onclick="openMediaPicker('#featuredImagePathInput', '#coverPreviewImg')">
                             🖼 Choose from Media Library
                         </button>
                     </div>
@@ -378,58 +457,213 @@
             syncContent();
         }
 
-        function insertQuoteBox() {
-            const html = '<div style="background: #FAF7F2; border-left: 4px solid #D4AF37; padding: 16px 20px; margin: 20px 0; font-style: italic; color: #333; font-size: 15px;">"Write your highlighted devotional quote or gemstone insight here..."</div><p><br></p>';
-            document.getElementById('visualContentEditor').focus();
-            document.execCommand('insertHTML', false, html);
+        // Modern, fail-safe HTML insertion at cursor or end of editor
+        function insertHtmlAtCursor(html) {
+            const editor = document.getElementById('visualContentEditor');
+            editor.focus();
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+                const range = sel.getRangeAt(0);
+                range.deleteContents();
+                const el = document.createElement('div');
+                el.innerHTML = html;
+                const frag = document.createDocumentFragment();
+                let node, lastNode;
+                while ((node = el.firstChild)) {
+                    lastNode = frag.appendChild(node);
+                }
+                range.insertNode(frag);
+                if (lastNode) {
+                    range.setStartAfter(lastNode);
+                    range.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+            } else {
+                editor.insertAdjacentHTML('beforeend', html);
+            }
             syncContent();
         }
 
-        function insertParagraphSection() {
-            const html = '<section style="margin: 28px 0; padding-bottom: 16px; border-bottom: 1px solid #FAF7F2;"><h2 style="font-family: Georgia, serif; font-size: 1.8rem; color: #141414; margin-bottom: 10px;">New Section Sub-Heading</h2><p style="font-size: 15px; line-height: 1.8; color: #333;">Write or dictate your mindful story paragraph here...</p></section><p><br></p>';
-            document.getElementById('visualContentEditor').focus();
-            document.execCommand('insertHTML', false, html);
-            syncContent();
+        function handleCoverFileSelect(input) {
+            if (input.files && input.files[0]) {
+                previewLocalImage(input, '#coverPreviewImg');
+                const badge = document.getElementById('coverFileSelectedBadge');
+                if (badge) {
+                    badge.textContent = '✓ Selected File: ' + input.files[0].name;
+                    badge.style.display = 'block';
+                }
+                const pathInput = document.getElementById('featuredImagePathInput');
+                if (pathInput) pathInput.value = '';
+            }
         }
 
-        function insertMultiPhotoGallery() {
+        // Dedicated Slot Photo Upload
+        function handleSlotPhotoUpload(input, slot) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('slotImgPreview_' + slot);
+                const placeholder = document.getElementById('slotPlaceholder_' + slot);
+                const status = document.getElementById('slotStatus_' + slot);
+                if (img) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                }
+                if (placeholder) placeholder.style.display = 'none';
+                if (status) {
+                    status.textContent = '✓ Ready to Insert';
+                    status.style.color = '#2E7D32';
+                }
+                const captionInput = document.getElementById('slotCaptionInput_' + slot);
+                if (captionInput && !captionInput.value) {
+                    captionInput.value = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, ' ');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function onSlotMediaPicked(slot) {
+            const pathInput = document.getElementById('slotPathInput_' + slot);
+            const img = document.getElementById('slotImgPreview_' + slot);
+            const placeholder = document.getElementById('slotPlaceholder_' + slot);
+            const status = document.getElementById('slotStatus_' + slot);
+            if (img && pathInput && pathInput.value) {
+                img.style.display = 'block';
+                if (placeholder) placeholder.style.display = 'none';
+                if (status) {
+                    status.textContent = '✓ Media Selected';
+                    status.style.color = '#2E7D32';
+                }
+            }
+        }
+
+        function insertSlotPhotoToEditor(slot) {
+            const img = document.getElementById('slotImgPreview_' + slot);
+            const captionInput = document.getElementById('slotCaptionInput_' + slot);
+            if (!img || !img.src || img.style.display === 'none') {
+                alert('कृपया पहले Photo ' + slot + ' में कोई फोटो चुनें या अपलोड करें।');
+                return;
+            }
+            const caption = captionInput ? captionInput.value : '';
             const html = `
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 24px 0;">
-                    <div style="text-align: center;">
-                        <img src="/images/categories/natural-gemstones.png" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px; border: 1px solid #EAE0CE;">
-                        <div style="font-size: 11px; color: #78716C; margin-top: 5px; font-style: italic;">Photo 1 Description / Caption</div>
-                    </div>
-                    <div style="text-align: center;">
-                        <img src="/images/categories/sacred-essentials.png" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px; border: 1px solid #EAE0CE;">
-                        <div style="font-size: 11px; color: #78716C; margin-top: 5px; font-style: italic;">Photo 2 Description / Caption</div>
-                    </div>
-                </div>
+                <figure class="article-figure-block" style="text-align: center; margin: 32px 0;">
+                    <img src="${img.src}" alt="${caption || 'Article Photo'}" style="max-width: 100%; border-radius: 6px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); border: 1px solid #EAE0CE;">
+                    ${caption ? `<figcaption style="font-size: 13px; color: #78716C; margin-top: 8px; font-style: italic;">${caption}</figcaption>` : ''}
+                </figure>
                 <p><br></p>
             `;
-            document.getElementById('visualContentEditor').focus();
-            document.execCommand('insertHTML', false, html);
+            insertHtmlAtCursor(html);
+        }
+
+        function insertPhotoAfterParagraph(slot) {
+            const img = document.getElementById('slotImgPreview_' + slot);
+            const captionInput = document.getElementById('slotCaptionInput_' + slot);
+            if (!img || !img.src || img.style.display === 'none') {
+                alert('कृपया पहले Photo ' + slot + ' में कोई फोटो चुनें या अपलोड करें।');
+                return;
+            }
+            const caption = captionInput ? captionInput.value : '';
+            const editor = document.getElementById('visualContentEditor');
+            const paragraphs = editor.querySelectorAll('p');
+
+            const photoHtml = `
+                <figure class="article-figure-block" style="text-align: center; margin: 32px 0;">
+                    <img src="${img.src}" alt="${caption || 'Article Photo'}" style="max-width: 100%; border-radius: 6px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); border: 1px solid #EAE0CE;">
+                    ${caption ? `<figcaption style="font-size: 13px; color: #78716C; margin-top: 8px; font-style: italic;">${caption}</figcaption>` : ''}
+                </figure>
+                <p><br></p>
+            `;
+
+            const targetIdx = slot - 1;
+            if (paragraphs.length > targetIdx) {
+                paragraphs[targetIdx].insertAdjacentHTML('afterend', photoHtml);
+            } else if (paragraphs.length > 0) {
+                paragraphs[paragraphs.length - 1].insertAdjacentHTML('afterend', photoHtml);
+            } else {
+                editor.insertAdjacentHTML('beforeend', photoHtml);
+            }
             syncContent();
+            alert(`Photo ${slot} को पैराग्राफ के बाद सफलतापूर्वक जोड़ दिया गया है!`);
         }
 
-        function openMediaPickerForArticle() {
-            openMediaPicker('#featuredImagePathInput', null);
-            const originalSelect = window.selectMediaItem;
-            window.selectMediaItem = function(relPath, fullUrl) {
-                const imgHtml = `<figure style="text-align: center; margin: 20px 0;"><img src="${fullUrl}" alt="Article Illustration" style="max-width: 100%; border-radius: 4px; border: 1px solid #EAE0CE; box-shadow: 0 4px 12px rgba(0,0,0,0.06);"><figcaption style="font-size: 12px; color: #78716C; margin-top: 6px; font-style: italic;">Illustration / Gemstone Detail</figcaption></figure><p><br></p>`;
-                document.getElementById('visualContentEditor').focus();
-                document.execCommand('insertHTML', false, imgHtml);
-                syncContent();
-                window.selectMediaItem = originalSelect;
-                closeMediaPicker();
-            };
+        function distributePhotosInParagraphs() {
+            const editor = document.getElementById('visualContentEditor');
+            const paragraphs = editor.querySelectorAll('p');
+            if (paragraphs.length === 0) {
+                alert('कृपया पहले आर्टिकल में कुछ पैराग्राफ लिखें ताकि फोटो उनके बीच में लगाई जा सकें।');
+                return;
+            }
+
+            let insertedCount = 0;
+            for (let i = 1; i <= 3; i++) {
+                const img = document.getElementById('slotImgPreview_' + i);
+                const captionInput = document.getElementById('slotCaptionInput_' + i);
+                if (img && img.src && img.style.display !== 'none') {
+                    const caption = captionInput ? captionInput.value : '';
+                    const photoHtml = `
+                        <figure class="article-figure-block" style="text-align: center; margin: 32px 0;">
+                            <img src="${img.src}" alt="${caption || 'Article Photo'}" style="max-width: 100%; border-radius: 6px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); border: 1px solid #EAE0CE;">
+                            ${caption ? `<figcaption style="font-size: 13px; color: #78716C; margin-top: 8px; font-style: italic;">${caption}</figcaption>` : ''}
+                        </figure>
+                        <p><br></p>
+                    `;
+                    const targetIdx = Math.min((i - 1) * 2, paragraphs.length - 1);
+                    paragraphs[targetIdx].insertAdjacentHTML('afterend', photoHtml);
+                    insertedCount++;
+                }
+            }
+
+            if (insertedCount === 0) {
+                alert('कृपया पहले नीचे Photo 1, 2, या 3 में से कम से कम एक फोटो चुनें या अपलोड करें।');
+                return;
+            }
+            syncContent();
+            alert(`${insertedCount} तस्वीरें सफलतापूर्वक पैराग्राफ्स के बीच में व्यवस्थित कर दी गई हैं!`);
         }
 
-        function handleInlinePhotoUpload(input) {
+        function insertGalleryGridFromSlots() {
+            const validPhotos = [];
+            for (let i = 1; i <= 3; i++) {
+                const img = document.getElementById('slotImgPreview_' + i);
+                const captionInput = document.getElementById('slotCaptionInput_' + i);
+                if (img && img.src && img.style.display !== 'none') {
+                    validPhotos.push({
+                        src: img.src,
+                        caption: captionInput ? captionInput.value : `Photo ${i}`
+                    });
+                }
+            }
+
+            if (validPhotos.length < 2) {
+                alert('गैलरी ग्रिड बनाने के लिए नीचे कम से कम 2 फोटो अपलोड करें।');
+                return;
+            }
+
+            const colClass = validPhotos.length === 2 ? 'photo-gallery-2col' : 'photo-gallery-3col';
+            let gridHtml = `<div class="${colClass}" style="display: grid; grid-template-columns: repeat(${validPhotos.length}, 1fr); gap: 16px; margin: 32px 0;">`;
+            validPhotos.forEach(p => {
+                gridHtml += `
+                    <div class="photo-gallery-item" style="text-align: center;">
+                        <img src="${p.src}" alt="${p.caption}" style="width: 100%; height: 230px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE;">
+                        ${p.caption ? `<div style="font-size: 12px; color: #78716C; margin-top: 6px; font-style: italic;">${p.caption}</div>` : ''}
+                    </div>
+                `;
+            });
+            gridHtml += `</div><p><br></p>`;
+            insertHtmlAtCursor(gridHtml);
+        }
+
+        function handleInlineMultiPhotoUpload(input) {
             if (!input.files || input.files.length === 0) return;
-            const file = input.files[0];
+            const files = Array.from(input.files);
             const formData = new FormData();
-            formData.append('file', file);
+            files.forEach(f => formData.append('files[]', f));
             formData.append('_token', '{{ csrf_token() }}');
+
+            const wrap = document.getElementById('multiInlinePhotoWrap');
+            if (wrap) wrap.style.opacity = '0.6';
 
             fetch('{{ route("admin.media.upload") }}', {
                 method: 'POST',
@@ -438,19 +672,104 @@
             })
             .then(res => res.json())
             .then(data => {
-                if (data.success && data.media) {
-                    const imgHtml = `<figure style="text-align: center; margin: 20px 0;"><img src="${data.media.url}" alt="${file.name}" style="max-width: 100%; border-radius: 4px; border: 1px solid #EAE0CE; box-shadow: 0 4px 12px rgba(0,0,0,0.06);"><figcaption style="font-size: 12px; color: #78716C; margin-top: 6px; font-style: italic;">${file.name}</figcaption></figure><p><br></p>`;
-                    document.getElementById('visualContentEditor').focus();
-                    document.execCommand('insertHTML', false, imgHtml);
-                    syncContent();
+                if (wrap) wrap.style.opacity = '1';
+                if (data.success && data.items && data.items.length > 0) {
+                    if (data.items.length === 1) {
+                        const it = data.items[0];
+                        const html = `
+                            <figure class="article-figure-block" style="text-align: center; margin: 32px 0;">
+                                <img src="${it.url}" alt="${it.title}" style="max-width: 100%; border-radius: 6px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); border: 1px solid #EAE0CE;">
+                                <figcaption style="font-size: 12px; color: #78716C; margin-top: 8px; font-style: italic;">${it.title}</figcaption>
+                            </figure>
+                            <p><br></p>
+                        `;
+                        insertHtmlAtCursor(html);
+                    } else {
+                        const cols = Math.min(data.items.length, 3);
+                        let gridHtml = `<div class="photo-gallery-${cols}col" style="display: grid; grid-template-columns: repeat(${cols}, 1fr); gap: 16px; margin: 32px 0;">`;
+                        data.items.forEach(it => {
+                            gridHtml += `
+                                <div class="photo-gallery-item" style="text-align: center;">
+                                    <img src="${it.url}" alt="${it.title}" style="width: 100%; height: 230px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE;">
+                                    <div style="font-size: 12px; color: #78716C; margin-top: 6px; font-style: italic;">${it.title}</div>
+                                </div>
+                            `;
+                        });
+                        gridHtml += `</div><p><br></p>`;
+                        insertHtmlAtCursor(gridHtml);
+                    }
                 } else {
-                    alert('Upload failed: ' + (data.message || 'Unknown error'));
+                    alert('Upload failed: ' + (data.message || 'Error'));
                 }
+                input.value = '';
             })
             .catch(err => {
+                if (wrap) wrap.style.opacity = '1';
                 console.error(err);
-                alert('Upload error.');
+                alert('Upload error. Please try again.');
+                input.value = '';
             });
+        }
+
+        function insertQuoteBox() {
+            const html = '<div style="background: #FAF7F2; border-left: 4px solid #D4AF37; padding: 18px 24px; margin: 26px 0; font-style: italic; color: #333; font-size: 16px; line-height: 1.7; border-radius: 0 4px 4px 0;">"Write your highlighted devotional quote or gemstone insight here..."</div><p><br></p>';
+            insertHtmlAtCursor(html);
+        }
+
+        function insertParagraphSection() {
+            const html = `
+                <section class="article-section-block" style="margin: 36px 0; padding-bottom: 24px; border-bottom: 1px solid #F3EDE2;">
+                    <h2 style="font-family: Georgia, serif; font-size: 1.85rem; color: #141414; margin-bottom: 12px;">New Section Heading</h2>
+                    <p style="font-size: 16px; line-height: 1.8; color: #333; margin-bottom: 16px;">Write or dictate your mindful story paragraph here. You can also place photos right below this paragraph.</p>
+                </section>
+                <p><br></p>
+            `;
+            insertHtmlAtCursor(html);
+        }
+
+        function insertMultiPhotoGallery(cols = 2) {
+            const placeholder1 = '/images/categories/natural-gemstones.png';
+            const placeholder2 = '/images/categories/sacred-essentials.png';
+            const placeholder3 = '/images/categories/gold-silver.png';
+
+            let gridHtml = `<div class="photo-gallery-${cols}col" style="display: grid; grid-template-columns: repeat(${cols}, 1fr); gap: 16px; margin: 32px 0;">`;
+            gridHtml += `
+                <div class="photo-gallery-item" style="text-align: center;">
+                    <img src="${placeholder1}" style="width: 100%; height: 230px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE;">
+                    <div style="font-size: 12px; color: #78716C; margin-top: 6px; font-style: italic;">Photo 1 Caption</div>
+                </div>
+                <div class="photo-gallery-item" style="text-align: center;">
+                    <img src="${placeholder2}" style="width: 100%; height: 230px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE;">
+                    <div style="font-size: 12px; color: #78716C; margin-top: 6px; font-style: italic;">Photo 2 Caption</div>
+                </div>
+            `;
+            if (cols === 3) {
+                gridHtml += `
+                    <div class="photo-gallery-item" style="text-align: center;">
+                        <img src="${placeholder3}" style="width: 100%; height: 230px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE;">
+                        <div style="font-size: 12px; color: #78716C; margin-top: 6px; font-style: italic;">Photo 3 Caption</div>
+                    </div>
+                `;
+            }
+            gridHtml += `</div><p><br></p>`;
+            insertHtmlAtCursor(gridHtml);
+        }
+
+        function openMediaPickerForArticle() {
+            openMediaPicker('#featuredImagePathInput', null);
+            const originalSelect = window.selectMediaItem;
+            window.selectMediaItem = function(relPath, fullUrl) {
+                const imgHtml = `
+                    <figure class="article-figure-block" style="text-align: center; margin: 32px 0;">
+                        <img src="${fullUrl}" alt="Article Illustration" style="max-width: 100%; border-radius: 6px; border: 1px solid #EAE0CE; box-shadow: 0 4px 18px rgba(0,0,0,0.08);">
+                        <figcaption style="font-size: 12px; color: #78716C; margin-top: 8px; font-style: italic;">Illustration / Gemstone Detail</figcaption>
+                    </figure>
+                    <p><br></p>
+                `;
+                insertHtmlAtCursor(imgHtml);
+                window.selectMediaItem = originalSelect;
+                closeMediaPicker();
+            };
         }
 
         function switchEditorMode(mode) {

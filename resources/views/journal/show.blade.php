@@ -107,6 +107,52 @@
                 <!-- Main Body -->
                 <div class="article-content-prose">
                     {!! $processedContent !!}
+
+                    @php
+                        $inThisStory = $article->in_this_story ?: [];
+                        $galleryImages = $inThisStory['gallery_images'] ?? [];
+                        // Render any uploaded article photos that were not already placed inside the HTML text
+                        $unembeddedImages = array_filter($galleryImages, function($img) use ($processedContent) {
+                            return !empty($img['url']) && !str_contains($processedContent, $img['url']);
+                        });
+                    @endphp
+
+                    @if(!empty($unembeddedImages))
+                        <div class="article-unembedded-gallery" style="margin-top: 45px; padding-top: 30px; border-top: 1px solid #EAE0CE;">
+                            <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #D4AF37; font-weight: 700; margin-bottom: 16px; text-align: center;">SACRED GALLERY & VISUAL DETAILS</div>
+                            @if(count($unembeddedImages) === 1)
+                                @php $one = reset($unembeddedImages); @endphp
+                                <figure class="article-figure-block">
+                                    <img src="{{ asset($one['url']) }}" alt="{{ $one['caption'] ?? $article->title }}">
+                                    @if(!empty($one['caption']))
+                                        <figcaption>{{ $one['caption'] }}</figcaption>
+                                    @endif
+                                </figure>
+                            @elseif(count($unembeddedImages) === 2)
+                                <div class="photo-gallery-2col">
+                                    @foreach($unembeddedImages as $img)
+                                        <div class="photo-gallery-item">
+                                            <img src="{{ asset($img['url']) }}" alt="{{ $img['caption'] ?? $article->title }}">
+                                            @if(!empty($img['caption']))
+                                                <div class="article-photo-caption">{{ $img['caption'] }}</div>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="photo-gallery-3col">
+                                    @foreach($unembeddedImages as $img)
+                                        <div class="photo-gallery-item">
+                                            <img src="{{ asset($img['url']) }}" alt="{{ $img['caption'] ?? $article->title }}">
+                                            @if(!empty($img['caption']))
+                                                <div class="article-photo-caption">{{ $img['caption'] }}</div>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Right Sticky "IN THIS STORY" Sidebar -->
