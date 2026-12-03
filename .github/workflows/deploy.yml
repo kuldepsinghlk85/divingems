@@ -1,0 +1,325 @@
+
+name: Divingems Production Deployment
+
+on:
+  push:
+    branches:
+      - qa
+  workflow_dispatch:
+
+env:
+  REGISTRY: registry.gitlab.com
+  IMAGE_NAME: your-gitlab-group/your-project/divingems
+  STACK_NAME: divingems
+  APP_DIR: /srv/apps/divingems
+  APP_PORT: "8080"
+
+jobs:
+
+  # --------------------------------------------------
+  # 1. Validate branch and application
+  # --------------------------------------------------
+  validate:
+    name: Validate Application
+    runs-on: ubuntu-latest
+
+    if: github.ref == 'refs/heads/qa'
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: curl, mbstring, pdo_mysql, mysqli, gd, opcache
+          coverage: none
+
+      - name: Validate Composer
+        run: composer validate --no-check-publish
+
+      - name: Check Startup Script
+        run: bash -n bin/start_app.sh
+
+      - name: Check Docker Files
+        run: |
+          test -f .devops/Dockerfile
+          test -f .devops/docker-stack.yml
+          test -f bin/start_app.sh
+
+          echo "All required deployment files are present."
+
+      - name: Validate PHP Syntax
+        run: |
+          find app bootstrap config database routes -type f -name "*.php" \
+            -print0 | xargs -0 -n1 php -l
+
+  # --------------------------------------------------
+  # 2. Build and Push Docker Image
+  # --------------------------------------------------
+  build-and-push:
+    name: Build and Push Image
+    runs-on: ubuntu-latest
+    needs: validate
+
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Image Name
+        id: image
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${GITHUB_SHA}"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "Building image: $IMAGE"
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitLab Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.DIVINGEMS_BUILD_USERNAME }}
+          password: ${{ secrets.DIVINGEMS_BUILD_TOKEN }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: .devops/Dockerfile
+          push: true
+          tags: ${{ steps.image.outputs.image }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # --------------------------------------------------
+  # 3. Prepare Production Server
+  # --------------------------------------------------
+  prepare-server:
+    name: Prepare Production Server
+    runs-on: ubuntu-latest
+    needs: build-and-push
+
+    steps:
+      - name: Create Deployment Directory
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ vars.REMOTE_HOST }}
+          username: ${{ vars.REMOTE_USER }}
+          key: ${{ secrets.REMOTE_SERVER_SSH_KEY }}
+          script: |
+            set -e
+
+            mkdir -p /srv/apps/divingems
+
+            echo "Production deployment directory is ready."
+
+  # --------------------------------------------------
+  # 4. Deploy to Production
+  # --------------------------------------------------
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    environment: qa
+    needs:
+      - build-and-push
+      - prepare-server
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Copy Docker Stack File
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ vars.REMOTE_HOST }}
+          username: ${{ vars.REMOTE_USER }}
+          key: ${{ secrets.REMOTE_SERVER_SSH_KEY }}
+          source: ".devops/docker-stack.yml"
+          target: "/srv/apps/divingems/"
+          strip_components: 1
+
+      - name: Deploy Application on Production Server
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          IMAGE: ${{ needs.build-and-push.outputs.image }}
+          REGISTRY: ${{ env.REGISTRY }}
+          REGISTRY_USERNAME: ${{ secrets.DIVINGEMS_DEPLOY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.DIVINGEMS_DEPLOY_TOKEN }}
+          APP_PORT: ${{ env.APP_PORT }}
+          STACK_NAME: ${{ env.STACK_NAME }}
+          APP_DIR: ${{ env.APP_DIR }}
+
+        with:
+          host: ${{ vars.REMOTE_HOST }}
+          username: ${{ vars.REMOTE_USER }}
+          key: ${{ secrets.REMOTE_SERVER_SSH_KEY }}
+          envs: IMAGE,REGISTRY,REGISTRY_USERNAME,REGISTRY_PASSWORD,APP_PORT,STACK_NAME,APP_DIR
+
+          script: |
+            set -Eeuo pipefail
+
+            echo "======================================"
+            echo "Starting Divingems Production Deploy"
+            echo "======================================"
+
+            cd "$APP_DIR"
+
+            # ------------------------------------------
+            # Phase 1: Validate deployment configuration
+            # ------------------------------------------
+            echo "[1/7] Validating deployment configuration..."
+
+            test -f "$APP_DIR/.env"
+            test -f "$APP_DIR/docker-stack.yml"
+            test -n "$IMAGE"
+            test -n "$APP_PORT"
+
+            if ! docker info --format '{{.Swarm.ControlAvailable}}' | grep -q true; then
+              echo "ERROR: Docker Swarm is not initialized on this server."
+              exit 1
+            fi
+
+            # ------------------------------------------
+            # Phase 2: Prepare persistent directories
+            # ------------------------------------------
+            echo "[2/7] Preparing persistent directories..."
+
+            mkdir -p /opt/divingems/storage
+            mkdir -p /opt/divingems/public/images
+
+            chown -R 33:33 /opt/divingems/storage
+            chown -R 33:33 /opt/divingems/public/images
+
+            # ------------------------------------------
+            # Phase 3: Login and pull image
+            # ------------------------------------------
+            echo "[3/7] Logging in to GitLab Registry..."
+
+            echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" \
+              --username "$REGISTRY_USERNAME" \
+              --password-stdin
+
+            echo "Pulling image: $IMAGE"
+            docker pull "$IMAGE"
+
+            # ------------------------------------------
+            # Phase 4: Run database migrations
+            # ------------------------------------------
+            echo "[4/7] Running Laravel migrations..."
+
+            docker run --rm \
+              --env-file "$APP_DIR/.env" \
+              -e RUN_MIGRATIONS=true \
+              --entrypoint /var/www/html/bin/start_app.sh \
+              "$IMAGE" \
+              --migrate-only
+
+            echo "Database migrations completed."
+
+            # ------------------------------------------
+            # Phase 5: Deploy Docker Stack
+            # ------------------------------------------
+            echo "[5/7] Deploying Docker Stack..."
+
+            export APP_IMAGE="$IMAGE"
+
+            docker stack config \
+              --compose-file "$APP_DIR/docker-stack.yml" >/dev/null
+
+            docker stack deploy \
+              --with-registry-auth \
+              --resolve-image always \
+              --compose-file "$APP_DIR/docker-stack.yml" \
+              "$STACK_NAME"
+
+            # ------------------------------------------
+            # Phase 6: Wait for services
+            # ------------------------------------------
+            echo "[6/7] Waiting for services to become ready..."
+
+            READY=false
+
+            for attempt in $(seq 1 30); do
+
+              SERVICES="$(docker stack services \
+                --format '{{.Replicas}}' "$STACK_NAME" 2>/dev/null || true)"
+
+              if [ -n "$SERVICES" ] && \
+                ! echo "$SERVICES" | grep -vqE '^[0-9]+/[0-9]+$' && \
+                echo "$SERVICES" | awk -F/ '$1 != $2 { exit 1 }'; then
+
+                READY=true
+                break
+              fi
+
+              echo "Waiting for services... ($attempt/30)"
+              sleep 10
+            done
+
+            if [ "$READY" != "true" ]; then
+              echo "ERROR: Services did not become ready."
+
+              docker stack services "$STACK_NAME" || true
+
+              echo "Attempting service rollback..."
+
+              while IFS= read -r SERVICE; do
+                [ -n "$SERVICE" ] || continue
+                docker service rollback "$SERVICE" || true
+              done < <(
+                docker stack services \
+                  --format '{{.Name}}' "$STACK_NAME" 2>/dev/null || true
+              )
+
+              exit 1
+            fi
+
+            # ------------------------------------------
+            # Phase 7: Application health check
+            # ------------------------------------------
+            echo "[7/7] Checking application health..."
+
+            HEALTHY=false
+
+            for attempt in $(seq 1 12); do
+              if curl --fail --silent \
+                "http://127.0.0.1:${APP_PORT}/up" >/dev/null; then
+
+                HEALTHY=true
+                break
+              fi
+
+              echo "Waiting for application health... ($attempt/12)"
+              sleep 10
+            done
+
+            if [ "$HEALTHY" != "true" ]; then
+              echo "ERROR: Application health check failed."
+
+              docker stack services "$STACK_NAME" || true
+
+              echo "Attempting service rollback..."
+
+              while IFS= read -r SERVICE; do
+                [ -n "$SERVICE" ] || continue
+                docker service rollback "$SERVICE" || true
+              done < <(
+                docker stack services \
+                  --format '{{.Name}}' "$STACK_NAME" 2>/dev/null || true
+              )
+
+              exit 1
+            fi
+
+            echo "======================================"
+            echo "Divingems Production Deployment Done"
+            echo "Image: $IMAGE"
+            echo "======================================"
+
+            docker stack services "$STACK_NAME"
