@@ -341,6 +341,50 @@
                     @endforeach
                 </div>
             </div>
+
+            <!-- Customer Order Queries for this Order -->
+            <div class="admin-card" id="admin-order-queries">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin: 0;">Order Queries ({{ $order->queries->count() }})</h3>
+                    @if($order->user_id)
+                        <a href="{{ route('admin.clients.show', $order->user_id) }}" style="font-size: 12px; color: #7D561F; font-weight: 600;">Client Profile →</a>
+                    @endif
+                </div>
+
+                @if($order->queries->count() > 0)
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        @foreach($order->queries as $oq)
+                            @php $qb = $oq->status_badge_style; @endphp
+                            <div style="border: 1px solid #EAE0CE; border-radius: 6px; padding: 12px; background: #FAF7F2;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px;">
+                                    <strong style="font-size: 0.84rem;">{{ $oq->ticket_number }} — {{ $oq->subject }}</strong>
+                                    <span style="padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; background: {{ $qb['bg'] }}; color: {{ $qb['color'] }};">
+                                        {{ strtoupper(str_replace('_', ' ', $oq->status)) }}
+                                    </span>
+                                </div>
+                                @foreach($oq->messages as $msg)
+                                    <div style="padding: 6px 8px; margin-top: 4px; border-radius: 4px; background: {{ $msg->sender_type === 'admin' ? '#F0FDF4' : '#FFFFFF' }}; border-left: 2px solid {{ $msg->sender_type === 'admin' ? '#166534' : '#D4AF37' }}; font-size: 0.78rem;">
+                                        <strong>{{ $msg->sender_type === 'admin' ? 'Admin' : 'Customer' }}:</strong> {{ $msg->message }}
+                                    </div>
+                                @endforeach
+                                <form action="{{ route('admin.order_queries.reply', $oq->id) }}" method="POST" style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+                                    @csrf
+                                    <select name="status" class="admin-select" style="font-size: 11px; padding: 4px 8px;">
+                                        <option value="open" {{ $oq->status === 'open' ? 'selected' : '' }}>Status: Open</option>
+                                        <option value="in_progress" {{ $oq->status === 'in_progress' ? 'selected' : '' }}>Status: In Progress</option>
+                                        <option value="resolved" {{ $oq->status === 'resolved' ? 'selected' : '' }}>Status: Resolved</option>
+                                        <option value="closed" {{ $oq->status === 'closed' ? 'selected' : '' }}>Status: Closed</option>
+                                    </select>
+                                    <textarea name="reply_message" class="admin-textarea" rows="2" placeholder="Write reply to customer..." style="font-size: 12px;"></textarea>
+                                    <button type="submit" class="btn-admin-gold" style="font-size: 11px; padding: 6px 10px;">Send Reply & Update</button>
+                                </form>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p style="font-size: 0.82rem; color: #78716C; margin: 0;">No queries raised by customer for this order.</p>
+                @endif
+            </div>
         </div>
     </div>
 

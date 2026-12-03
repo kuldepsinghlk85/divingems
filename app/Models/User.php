@@ -20,6 +20,13 @@ class User extends Authenticatable
         'is_admin',
         'permissions',
         'phone',
+        'alt_phone',
+        'gender',
+        'date_of_birth',
+        'birth_time',
+        'birth_place',
+        'zodiac_sign',
+        'notes',
         'avatar',
     ];
 
@@ -32,6 +39,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'date_of_birth' => 'date',
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'permissions' => 'array',
@@ -55,5 +63,33 @@ class User extends Authenticatable
     public function orders()
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function addresses()
+    {
+        return $this->hasMany(UserAddress::class)->orderByDesc('is_default')->orderByDesc('id');
+    }
+
+    public function defaultAddress()
+    {
+        return $this->hasOne(UserAddress::class)->where('is_default', true);
+    }
+
+    public function orderQueries()
+    {
+        return $this->hasMany(OrderQuery::class)->orderByDesc('id');
+    }
+
+    public function getProfileCompletionAttribute(): int
+    {
+        $fields = [
+            !empty($this->name) && $this->name !== 'DIVINGEMS Patron',
+            !empty($this->phone),
+            !empty($this->email),
+            !empty($this->zodiac_sign) || !empty($this->date_of_birth),
+            $this->addresses()->exists(),
+        ];
+        $filled = count(array_filter($fields));
+        return (int) round(($filled / count($fields)) * 100);
     }
 }

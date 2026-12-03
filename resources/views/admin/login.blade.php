@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -69,6 +69,9 @@
                     <input type="checkbox" name="remember" checked>
                     <span>Remember me</span>
                 </label>
+                <a href="{{ route('password.request') }}" style="color: #D4AF37; text-decoration: underline;">
+                    Forgot Password?
+                </a>
             </div>
 
             <button type="submit" class="btn-admin-gold" style="width: 100%; justify-content: center; padding: 12px; font-size: 0.95rem;">

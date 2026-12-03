@@ -14,10 +14,23 @@ class AdminOrderController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Order::with(['items', 'latestShipment']);
+        $query = Order::with(['items', 'latestShipment', 'queries']);
 
         if ($request->filled('status')) {
             $query->where('order_status', $request->status);
+        }
+
+        if ($request->filled('tracking_status')) {
+            $ts = $request->tracking_status;
+            if ($ts === 'has_query') {
+                $query->whereHas('queries', fn ($q) => $q->whereIn('status', ['open', 'in_progress']));
+            } elseif ($ts === 'unassigned') {
+                $query->whereNull('awb_code');
+            } elseif ($ts === 'in_transit') {
+                $query->whereIn('delivery_status', ['AWB ASSIGNED', 'PICKUP SCHEDULED', 'MANIFEST GENERATED', 'PICKED UP', 'SHIPPED', 'IN TRANSIT', 'OUT FOR DELIVERY']);
+            } elseif ($ts === 'delivered') {
+                $query->where(fn ($q) => $q->where('delivery_status', 'DELIVERED')->orWhere('order_status', 'delivered'));
+            }
         }
 
         if ($request->filled('q')) {
@@ -26,6 +39,7 @@ class AdminOrderController extends Controller
                 $q->where('order_number', 'like', "%{$s}%")
                   ->orWhere('customer_name', 'like', "%{$s}%")
                   ->orWhere('customer_email', 'like', "%{$s}%")
+                  ->orWhere('customer_phone', 'like', "%{$s}%")
                   ->orWhere('awb_code', 'like', "%{$s}%");
             });
         }
@@ -37,7 +51,7 @@ class AdminOrderController extends Controller
 
     public function show(int $id, ShiprocketService $shiprocket)
     {
-        $order = Order::with(['items.product', 'statusHistories', 'user', 'shipments'])->findOrFail($id);
+        $order = Order::with(['items.product', 'statusHistories', 'user', 'shipments', 'queries.messages'])->findOrFail($id);
         $srDefaults = [
             'mode' => $shiprocket->getMode(),
             'pickup_location' => $shiprocket->getDefaultPickupLocation(),

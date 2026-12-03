@@ -10,6 +10,9 @@ use App\Models\CouponUsage;
 use App\Models\Product;
 use App\Models\StoreSetting;
 use App\Models\Shipment;
+use App\Models\UserAddress;
+use App\Models\OrderQuery;
+use App\Models\OrderQueryMessage;
 use App\Services\ShiprocketService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +44,8 @@ class CheckoutController extends Controller
         $shipping = ($subtotal >= $freeThreshold) ? 0 : $flatRate;
         $total = max(0, $subtotal - $discount + $shipping);
 
+        $savedAddresses = auth()->check() ? auth()->user()->addresses : collect();
+
         // Payment options - only configured options shown
         $payments = [
             'cod' => ['name' => 'Cash on Delivery (Verified Orders)', 'enabled' => true, 'desc' => 'Pay cash upon delivery of your insured package.'],
@@ -48,7 +53,7 @@ class CheckoutController extends Controller
             'razorpay' => ['name' => 'Online Payment (Cards / UPI / NetBanking)', 'enabled' => (bool) StoreSetting::get('payments_configured', 0), 'desc' => 'Instant secure sandbox/gateway payment.'],
         ];
 
-        return view('checkout.index', compact('cart', 'subtotal', 'coupon', 'discount', 'shipping', 'total', 'payments'));
+        return view('checkout.index', compact('cart', 'subtotal', 'coupon', 'discount', 'shipping', 'total', 'payments', 'savedAddresses'));
     }
 
     public function process(Request $request, ShiprocketService $shiprocket)
@@ -159,6 +164,29 @@ class CheckoutController extends Controller
                 ]);
             }
 
+            // Optionally save new address to authenticated user's saved addresses
+            if (auth()->check() && ($request->boolean('save_address') || !auth()->user()->addresses()->exists())) {
+                $user = auth()->user();
+                $exists = $user->addresses()
+                    ->where('postal_code', $request->postal_code)
+                    ->where('address_line1', $request->shipping_address)
+                    ->exists();
+                if (!$exists) {
+                    UserAddress::create([
+                        'user_id' => $user->id,
+                        'label' => $request->input('address_label', 'Home'),
+                        'recipient_name' => $request->customer_name,
+                        'phone' => $request->customer_phone,
+                        'address_line1' => $request->shipping_address,
+                        'city' => $request->city,
+                        'state' => $request->state,
+                        'postal_code' => $request->postal_code,
+                        'country' => 'India',
+                        'is_default' => !$user->addresses()->exists(),
+                    ]);
+                }
+            }
+
             // Clear session cart
             session()->forget(['cart', 'applied_coupon']);
 
@@ -195,6 +223,27 @@ class CheckoutController extends Controller
         $order = null;
         $shipment = null;
         $searched = false;
+        $recentUserOrders = collect();
+
+        if (auth()->check()) {
+            $user = auth()->user();
+            $digits = preg_replace('/[^0-9]/', '', (string) $user->phone);
+            $last10 = strlen($digits) >= 10 ? substr($digits, -10) : null;
+
+            $recentUserOrders = Order::with('forwardShipment')
+                ->where(function ($q) use ($user, $last10) {
+                    $q->where('user_id', $user->id);
+                    if ($user->email) {
+                        $q->orWhere('customer_email', $user->email);
+                    }
+                    if ($last10) {
+                        $q->orWhere('customer_phone', 'like', "%{$last10}");
+                    }
+                })
+                ->orderBy('id', 'desc')
+                ->take(6)
+                ->get();
+        }
 
         if ($request->filled('order_number')) {
             $searched = true;
@@ -216,7 +265,7 @@ class CheckoutController extends Controller
                 });
             }
 
-            $order = $query->with(['items', 'statusHistories', 'forwardShipment'])->first();
+            $order = $query->with(['items', 'statusHistories', 'forwardShipment', 'queries.messages'])->first();
 
             if ($order) {
                 $shipment = $order->forwardShipment;
@@ -228,6 +277,44 @@ class CheckoutController extends Controller
             }
         }
 
-        return view('checkout.track', compact('order', 'shipment', 'searched'));
+        return view('checkout.track', compact('order', 'shipment', 'searched', 'recentUserOrders'));
+    }
+
+    /**
+     * Raise an Order Query directly from the Order Tracking Page
+     */
+    public function submitTrackQuery(Request $request)
+    {
+        $data = $request->validate([
+            'order_id' => 'required|exists:orders,id',
+            'category' => 'required|string|max:50',
+            'subject' => 'required|string|max:200',
+            'message' => 'required|string|max:2000',
+        ]);
+
+        $order = Order::findOrFail($data['order_id']);
+        $ticketNo = '#OQ-' . (1000 + OrderQuery::count() + 1);
+
+        $queryTicket = OrderQuery::create([
+            'ticket_number' => $ticketNo,
+            'order_id' => $order->id,
+            'user_id' => auth()->id() ?? $order->user_id,
+            'customer_name' => auth()->user()->name ?? $order->customer_name,
+            'customer_email' => auth()->user()->email ?? $order->customer_email,
+            'customer_phone' => auth()->user()->phone ?? $order->customer_phone,
+            'category' => $data['category'],
+            'subject' => $data['subject'],
+            'message' => $data['message'],
+            'status' => 'open',
+        ]);
+
+        OrderQueryMessage::create([
+            'order_query_id' => $queryTicket->id,
+            'sender_type' => 'customer',
+            'sender_name' => $queryTicket->customer_name,
+            'message' => $data['message'],
+        ]);
+
+        return back()->with('success', "Your order query {$ticketNo} has been submitted. Track updates right below!");
     }
 }

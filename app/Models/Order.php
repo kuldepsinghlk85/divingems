@@ -75,6 +75,11 @@ class Order extends Model
         return $this->hasOne(Shipment::class)->where('type', 'forward')->latestOfMany();
     }
 
+    public function queries()
+    {
+        return $this->hasMany(OrderQuery::class)->orderByDesc('id');
+    }
+
     public function getFormattedTotalAttribute(): string
     {
         return '₹' . number_format($this->total, 2);

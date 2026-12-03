@@ -21,6 +21,10 @@ use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminInvoiceDesignerController;
 use App\Http\Controllers\Admin\AdminDeliveryController;
+use App\Http\Controllers\Admin\AdminClientController;
+use App\Http\Controllers\Admin\AdminOrderQueryController;
+use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\PageController;
 
@@ -57,6 +61,38 @@ Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.in
 Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
 Route::get('/order/confirmation/{orderNumber}', [CheckoutController::class, 'confirmation'])->name('order.confirmation');
 Route::get('/order/track', [CheckoutController::class, 'track'])->name('order.track');
+Route::post('/order/track/query', [CheckoutController::class, 'submitTrackQuery'])->name('order.track.query');
+
+// Customer Authentication, Password & Forgot Password
+Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [CustomerAuthController::class, 'login'])->name('login.post');
+Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.post');
+Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
+
+Route::get('/forgot-password', [CustomerAuthController::class, 'showForgotPassword'])->name('password.request');
+Route::post('/forgot-password', [CustomerAuthController::class, 'sendResetLink'])->name('password.email');
+Route::get('/reset-password/{token}', [CustomerAuthController::class, 'showResetPassword'])->name('password.reset');
+Route::post('/reset-password', [CustomerAuthController::class, 'resetPassword'])->name('password.update');
+
+// Authenticated Customer Account, Addresses, Order Tracking & Queries
+Route::prefix('account')->middleware('auth')->name('account.')->group(function () {
+    Route::get('/', [AccountController::class, 'dashboard'])->name('dashboard');
+    Route::get('/orders', [AccountController::class, 'orders'])->name('orders');
+    Route::get('/orders/{id}', [AccountController::class, 'orderDetail'])->name('orders.show');
+    Route::post('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/password', [AccountController::class, 'updatePassword'])->name('password.update');
+
+    // Saved Multiple Addresses
+    Route::post('/addresses', [AccountController::class, 'storeAddress'])->name('addresses.store');
+    Route::post('/addresses/{id}/default', [AccountController::class, 'setDefaultAddress'])->name('addresses.default');
+    Route::delete('/addresses/{id}', [AccountController::class, 'deleteAddress'])->name('addresses.destroy');
+
+    // Customer Order Queries
+    Route::get('/queries', [AccountController::class, 'queries'])->name('queries');
+    Route::post('/orders/{orderId}/queries', [AccountController::class, 'storeOrderQuery'])->name('orders.query');
+    Route::post('/queries/{queryId}/reply', [AccountController::class, 'replyOrderQuery'])->name('queries.reply');
+});
 
 // Delivery Pincode Check & Logistics Webhook (no shiprocket/sr/kr keywords in webhook URI)
 Route::post('/delivery/check-pincode', [DeliveryController::class, 'checkPincode'])->name('delivery.check_pincode');
@@ -142,6 +178,18 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::post('/delivery/orders/{orderId}/return', [AdminDeliveryController::class, 'createReturn'])->name('delivery.return');
     Route::get('/delivery/ndr', [AdminDeliveryController::class, 'ndr'])->name('delivery.ndr');
     Route::post('/delivery/ndr/action', [AdminDeliveryController::class, 'actionNdr'])->name('delivery.ndr.action');
+
+    // Client Registrations & Profiles
+    Route::get('/clients', [AdminClientController::class, 'index'])->name('clients.index');
+    Route::post('/clients', [AdminClientController::class, 'store'])->name('clients.store');
+    Route::get('/clients/{id}', [AdminClientController::class, 'show'])->name('clients.show');
+    Route::put('/clients/{id}', [AdminClientController::class, 'update'])->name('clients.update');
+    Route::post('/clients/{id}/address', [AdminClientController::class, 'storeAddress'])->name('clients.address.store');
+
+    // Order Queries & Support Desk
+    Route::get('/order-queries', [AdminOrderQueryController::class, 'index'])->name('order_queries.index');
+    Route::get('/order-queries/{id}', [AdminOrderQueryController::class, 'show'])->name('order_queries.show');
+    Route::post('/order-queries/{id}/reply', [AdminOrderQueryController::class, 'reply'])->name('order_queries.reply');
 
     // Product Enquiries
     Route::get('/enquiries', [AdminEnquiryController::class, 'index'])->name('enquiries.index');

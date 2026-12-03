@@ -79,6 +79,11 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('order.track') }}" class="nav-link {{ request()->is('order/track*') ? 'active' : '' }}">
+                            Track Order
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('contact') }}" class="nav-link {{ request()->is('contact*') ? 'active' : '' }}">
                             Contact
                         </a>
@@ -86,7 +91,7 @@
                 </ul>
             </nav>
 
-            <!-- Actions (Search & Shopping Bag) -->
+            <!-- Actions (Search, Account/Login & Shopping Bag) -->
             <div class="header-actions">
                 <button type="button" class="header-action-btn" id="openSearchBtn" title="Search Catalogue">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -94,6 +99,48 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
                 </button>
+
+                <div class="nav-item" style="display: flex; align-items: center;">
+                    @auth
+                        <a href="{{ route('account.dashboard') }}" class="header-action-btn" title="My Account ({{ auth()->user()->name }})" style="display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 8px;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 20px; height: 20px;">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span style="font-size: 0.8rem; color: #D4AF37; font-weight: 600;">{{ \Illuminate\Support\Str::words(auth()->user()->name, 1, '') }}</span>
+                        </a>
+                        <div class="nav-dropdown" style="right: 0; left: auto; min-width: 210px;">
+                            <a href="{{ route('account.dashboard') }}">My Account & Addresses</a>
+                            <a href="{{ route('account.orders') }}">My Orders & Tracking</a>
+                            <a href="{{ route('account.queries') }}">My Order Queries</a>
+                            <a href="{{ route('order.track') }}">Track Any Order</a>
+                            @if(auth()->user()->isAdmin())
+                                <a href="{{ route('admin.dashboard') }}" style="color: #D4AF37; font-weight: 700;">Admin Panel</a>
+                            @endif
+                            <form action="{{ route('logout') }}" method="POST" style="margin: 0; padding: 4px 14px 8px;">
+                                @csrf
+                                <button type="submit" style="background: none; border: none; color: #DC2626; font-size: 0.84rem; font-weight: 600; cursor: pointer; padding: 4px 0; width: 100%; text-align: left;">
+                                    Sign Out
+                                </button>
+                            </form>
+                        </div>
+                    @else
+                        <a href="{{ route('login') }}" class="header-action-btn" title="Sign In / Register" style="display: inline-flex; align-items: center; gap: 5px; width: auto; padding: 0 8px;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width: 20px; height: 20px;">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span style="font-size: 0.8rem; color: #E2DDD5;">Login</span>
+                        </a>
+                        <div class="nav-dropdown" style="right: 0; left: auto; min-width: 190px;">
+                            <a href="{{ route('login') }}">Sign In</a>
+                            <a href="{{ route('register') }}">Create Account</a>
+                            <a href="{{ route('password.request') }}">Forgot Password</a>
+                            <a href="{{ route('order.track') }}">Track Order Status</a>
+                        </div>
+                    @endauth
+                </div>
+
                 <a href="{{ route('cart.index') }}" class="header-action-btn" title="Shopping Bag">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
@@ -181,10 +228,16 @@
                 <div>
                     <h4 class="footer-col-title">Customer Care</h4>
                     <ul class="footer-links">
+                        @auth
+                            <li><a href="{{ route('account.dashboard') }}" class="footer-link">My Account</a></li>
+                            <li><a href="{{ route('account.orders') }}" class="footer-link">My Orders & Tracking</a></li>
+                        @else
+                            <li><a href="{{ route('login') }}" class="footer-link">Customer Sign In</a></li>
+                            <li><a href="{{ route('register') }}" class="footer-link">Create Account</a></li>
+                        @endauth
                         <li><a href="{{ route('faq') }}" class="footer-link">FAQs & Guidance</a></li>
                         <li><a href="{{ route('shipping') }}" class="footer-link">Shipping & Delivery</a></li>
                         <li><a href="{{ route('returns') }}" class="footer-link">Returns & Refunds</a></li>
-                        <li><a href="{{ route('journal.show', 'small-rituals-for-lasting-beauty') }}" class="footer-link">Gemstone Care Guide</a></li>
                         <li><a href="{{ route('admin.login') }}" class="footer-link">Admin Portal</a></li>
                     </ul>
                 </div>

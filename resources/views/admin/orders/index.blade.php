@@ -28,18 +28,26 @@
 
     <!-- Orders Filter Bar -->
     <div class="admin-card" style="padding: 14px 20px; margin-bottom: 20px; border: 1.5px solid #EAE0CE;">
-        <form action="{{ route('admin.orders.index') }}" method="GET" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Search by order #, customer name or phone..." class="admin-input" style="max-width: 340px; font-size: 13px;">
-            <select name="status" class="admin-select" style="max-width: 180px; font-size: 13px;" onchange="this.form.submit()">
-                <option value="">All Statuses</option>
+        <form action="{{ route('admin.orders.index') }}" method="GET" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Search order #, name, phone, AWB..." class="admin-input" style="max-width: 280px; font-size: 13px;">
+            <select name="status" class="admin-select" style="max-width: 170px; font-size: 13px;" onchange="this.form.submit()">
+                <option value="">All Order Statuses</option>
+                <option value="processing" {{ request('status') == 'processing' ? 'selected' : '' }}>Processing</option>
                 <option value="confirmed" {{ request('status') == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
                 <option value="packed" {{ request('status') == 'packed' ? 'selected' : '' }}>Packed</option>
                 <option value="shipped" {{ request('status') == 'shipped' ? 'selected' : '' }}>Dispatched / Shipped</option>
                 <option value="delivered" {{ request('status') == 'delivered' ? 'selected' : '' }}>Delivered</option>
                 <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
             </select>
+            <select name="tracking_status" class="admin-select" style="max-width: 200px; font-size: 13px;" onchange="this.form.submit()">
+                <option value="">All Tracking Statuses</option>
+                <option value="unassigned" {{ request('tracking_status') == 'unassigned' ? 'selected' : '' }}>Pending AWB / Dispatch</option>
+                <option value="in_transit" {{ request('tracking_status') == 'in_transit' ? 'selected' : '' }}>Shiprocket Active / In Transit</option>
+                <option value="delivered" {{ request('tracking_status') == 'delivered' ? 'selected' : '' }}>Tracking Delivered</option>
+                <option value="has_query" {{ request('tracking_status') == 'has_query' ? 'selected' : '' }}>Has Open Customer Query</option>
+            </select>
             <button type="submit" class="btn-admin-gold" style="padding: 7px 16px; font-size: 13px;">Filter</button>
-            @if(request('q') || request('status'))
+            @if(request('q') || request('status') || request('tracking_status'))
                 <a href="{{ route('admin.orders.index') }}" class="btn-admin-white" style="padding: 7px 14px; font-size: 13px;">Reset</a>
             @endif
         </form>
@@ -66,12 +74,14 @@
 
                     $adminAlertPhone = \App\Models\StoreSetting::get('admin_whatsapp_mobile', '+919991841515');
                     $customerPhone = $o->customer_phone ?: '+919569896239';
+                    $trackingStatusLabel = strtoupper($o->delivery_status ?: ($o->latestShipment?->shipment_status ?? 'NOT PUSHED'));
+                    $openQueryCount = $o->queries->whereIn('status', ['open', 'in_progress'])->count();
                 @endphp
                 <div class="admin-card" style="margin-bottom: 0; padding: 20px; border: 1.5px solid #EAE0CE;">
                     <!-- Top Order Info Bar -->
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px; margin-bottom: 12px; border-bottom: 1px solid #FAF7F2; padding-bottom: 12px;">
                         <div>
-                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
                                 <span style="font-family: monospace; font-size: 1.15rem; font-weight: 700; color: #141414; letter-spacing: 0.05em;">
                                     {{ $o->order_number }}
                                 </span>
@@ -83,6 +93,14 @@
                                     <span style="background: #FEE2E2; color: #DC2626; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px;">
                                         ⚠ Stock Shortage
                                     </span>
+                                @endif
+                                <span style="background: #EFF6FF; color: #1E40AF; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px;">
+                                    🚚 Track: {{ $trackingStatusLabel }}
+                                </span>
+                                @if($openQueryCount > 0)
+                                    <a href="{{ route('admin.orders.show', $o->id) }}#admin-order-queries" style="background: #FEF3C7; color: #92400E; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-decoration: none;">
+                                        💬 {{ $openQueryCount }} Open Query
+                                    </a>
                                 @endif
                             </div>
 

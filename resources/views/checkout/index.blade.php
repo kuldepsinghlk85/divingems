@@ -25,14 +25,48 @@
             <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; align-items: flex-start;">
                 <!-- Left: Shipping & Billing Details -->
                 <div style="background-color: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-sm); padding: 32px;">
-                    <h3 style="font-family: var(--font-serif); font-size: 1.6rem; margin-bottom: 20px; border-bottom: 1px solid #DFD5C4; padding-bottom: 10px;">
-                        1. Delivery Details
-                    </h3>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #DFD5C4; padding-bottom: 10px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                        <h3 style="font-family: var(--font-serif); font-size: 1.6rem; margin: 0;">
+                            1. Delivery Details
+                        </h3>
+                        @guest
+                            <span style="font-size: 0.82rem; color: #57534E;">
+                                Returning patron? <a href="{{ route('login') }}" style="color: #9C712C; font-weight: 700; text-decoration: underline;">Sign In</a>
+                            </span>
+                        @endguest
+                    </div>
+
+                    @if(isset($savedAddresses) && $savedAddresses->count() > 0)
+                        <div style="margin-bottom: 18px;">
+                            <label class="form-label" style="margin-bottom: 8px; display: block;">Choose from Saved Addresses:</label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;">
+                                @foreach($savedAddresses as $addr)
+                                    <div onclick="applySavedAddress(this)"
+                                         data-name="{{ $addr->recipient_name }}"
+                                         data-phone="{{ $addr->phone }}"
+                                         data-address="{{ $addr->formatted_address }}"
+                                         data-city="{{ $addr->city }}"
+                                         data-state="{{ $addr->state }}"
+                                         data-pin="{{ $addr->postal_code }}"
+                                         style="cursor: pointer; background: #FFFFFF; border: 1.5px solid {{ $addr->is_default ? '#A67C37' : '#DFD5C4' }}; border-radius: 6px; padding: 10px 12px; font-size: 0.8rem;">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                                            <strong style="color: #7D561F; text-transform: uppercase; font-size: 0.72rem;">{{ $addr->label }}</strong>
+                                            @if($addr->is_default)<span style="color: #166534; font-weight: 700; font-size: 0.7rem;">Default</span>@endif
+                                        </div>
+                                        <div style="font-weight: 600;">{{ $addr->recipient_name }}</div>
+                                        <div style="color: #57534E;">{{ $addr->city }} - {{ $addr->postal_code }}</div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    @php $defAddr = isset($savedAddresses) ? ($savedAddresses->firstWhere('is_default', true) ?? $savedAddresses->first()) : null; @endphp
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                         <div class="form-group" style="grid-column: span 2;">
                             <label class="form-label">Full Name *</label>
-                            <input type="text" name="customer_name" class="form-input" value="{{ old('customer_name', auth()->user()->name ?? '') }}" placeholder="e.g. Aarav Sharma" required>
+                            <input type="text" name="customer_name" id="coName" class="form-input" value="{{ old('customer_name', $defAddr->recipient_name ?? (auth()->user()->name ?? '')) }}" placeholder="e.g. Aarav Sharma" required>
                         </div>
 
                         <div class="form-group">
@@ -42,27 +76,27 @@
 
                         <div class="form-group">
                             <label class="form-label">Mobile Number *</label>
-                            <input type="tel" name="customer_phone" class="form-input" value="{{ old('customer_phone') }}" placeholder="e.g. +91 98201 12345" required>
+                            <input type="tel" name="customer_phone" id="coPhone" class="form-input" value="{{ old('customer_phone', $defAddr->phone ?? (auth()->user()->phone ?? '')) }}" placeholder="e.g. +91 98201 12345" required>
                         </div>
 
                         <div class="form-group" style="grid-column: span 2;">
                             <label class="form-label">Street Address *</label>
-                            <textarea name="shipping_address" class="form-textarea" rows="2" placeholder="House/Flat number, building, street and landmark" required>{{ old('shipping_address') }}</textarea>
+                            <textarea name="shipping_address" id="coAddress" class="form-textarea" rows="2" placeholder="House/Flat number, building, street and landmark" required>{{ old('shipping_address', $defAddr->formatted_address ?? '') }}</textarea>
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">City *</label>
-                            <input type="text" name="city" class="form-input" value="{{ old('city', 'Jaipur') }}" required>
+                            <input type="text" name="city" id="coCity" class="form-input" value="{{ old('city', $defAddr->city ?? 'Jaipur') }}" required>
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">State *</label>
-                            <input type="text" name="state" class="form-input" value="{{ old('state', 'Rajasthan') }}" required>
+                            <input type="text" name="state" id="coState" class="form-input" value="{{ old('state', $defAddr->state ?? 'Rajasthan') }}" required>
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">PIN / Postal Code *</label>
-                            <input type="text" name="postal_code" id="checkoutPincode" maxlength="6" class="form-input" value="{{ old('postal_code') }}" placeholder="e.g. 302001" required onblur="checkCheckoutPincode()" oninput="if(this.value.length===6) checkCheckoutPincode()">
+                            <input type="text" name="postal_code" id="checkoutPincode" maxlength="6" class="form-input" value="{{ old('postal_code', $defAddr->postal_code ?? '') }}" placeholder="e.g. 302001" required onblur="checkCheckoutPincode()" oninput="if(this.value.length===6) checkCheckoutPincode()">
                             <div id="checkoutPincodeNotice" style="display:none; font-size:0.78rem; margin-top:6px; padding:6px 10px; border-radius:4px;"></div>
                         </div>
 
@@ -72,7 +106,26 @@
                         </div>
                     </div>
 
+                    @auth
+                        <div style="margin-top: 8px; margin-bottom: 10px;">
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: #44403C; cursor: pointer;">
+                                <input type="checkbox" name="save_address" value="1" checked>
+                                Save this delivery address to my DIVINGEMS Account
+                            </label>
+                        </div>
+                    @endauth
+
                     <script>
+                        function applySavedAddress(el) {
+                            document.getElementById('coName').value = el.dataset.name || '';
+                            document.getElementById('coPhone').value = el.dataset.phone || '';
+                            document.getElementById('coAddress').value = el.dataset.address || '';
+                            document.getElementById('coCity').value = el.dataset.city || '';
+                            document.getElementById('coState').value = el.dataset.state || '';
+                            document.getElementById('checkoutPincode').value = el.dataset.pin || '';
+                            checkCheckoutPincode();
+                        }
+
                         async function checkCheckoutPincode() {
                             const pin = (document.getElementById('checkoutPincode')?.value || '').trim();
                             const box = document.getElementById('checkoutPincodeNotice');
