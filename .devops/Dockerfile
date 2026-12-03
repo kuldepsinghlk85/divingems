@@ -133,9 +133,9 @@ RUN cp /usr/local/etc/php/php.ini-production /usr/local/etc/php/php.ini \
 # ------------------------------------------------------------------------------
 RUN a2enmod rewrite headers \
     && (a2disconf -q other-vhosts-access-log || true) \
-    && sed -ri 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
+    && sed -ri 's/^Listen 80$/Listen 8081/' /etc/apache2/ports.conf \
     && { \
-        echo "<VirtualHost *:8080>"; \
+        echo "<VirtualHost *:8081>"; \
         echo "    ServerAdmin webmaster@localhost"; \
         echo "    DocumentRoot /var/www/html/public"; \
         echo ""; \
@@ -214,7 +214,7 @@ RUN mkdir -p \
 # ------------------------------------------------------------------------------
 # Runtime
 # ------------------------------------------------------------------------------
-EXPOSE 8080
+EXPOSE 8081
 
 USER www-data
 

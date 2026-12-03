@@ -12,7 +12,7 @@ env:
   IMAGE_NAME: registry.gitlab.com/easylauncher/elks/divingems
   STACK_NAME: divingems
   APP_DIR: /srv/apps/divingems
-  APP_PORT: "8080"
+  APP_PORT: "8081"
 
 jobs:
 
