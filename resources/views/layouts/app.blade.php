@@ -195,8 +195,10 @@
                     <p style="font-size: 0.85rem; color: #A39E93; line-height: 1.6; max-width: 280px; margin-bottom: 12px;">
                         Discover bracelets, gemstones, malas and spiritual gifts at DIVINGEMS. Product details and available certification are specified on each listing.
                     </p>
-                    <div style="font-size: 0.82rem; color: #D4AF37;">
-                        Support: <a href="mailto:divingems@gmail.com" style="color: #D4AF37; text-decoration: underline;">divingems@gmail.com</a>
+                    <div style="font-size: 0.82rem; color: #D4AF37; line-height: 1.7;">
+                        Support: <a href="mailto:divingems@gmail.com" style="color: #D4AF37; text-decoration: underline;">divingems@gmail.com</a><br>
+                        Phone: <a href="tel:+919598069505" style="color: #D4AF37; text-decoration: underline;">+91 95980 69505</a><br>
+                        <span style="color: #A39E93;">14/1138, Indira Nagar, Lucknow, Uttar Pradesh - 226016</span>
                     </div>
                 </div>
 

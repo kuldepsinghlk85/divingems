@@ -42,12 +42,12 @@
 
                 <div class="admin-form-group">
                     <label class="admin-label">Direct Concierge Phone / WhatsApp</label>
-                    <input type="text" name="contact_phone" value="{{ $settings['contact_phone'] ?? '+91 98765 43210' }}" class="admin-input">
+                    <input type="text" name="contact_phone" value="{{ $settings['contact_phone'] ?? '+91 95980 69505' }}" class="admin-input">
                 </div>
 
                 <div class="admin-form-group">
                     <label class="admin-label">Registered Atelier Address</label>
-                    <textarea name="store_address" class="admin-textarea" rows="3">{{ $settings['store_address'] ?? 'DIVINGEMS Haute Horlogerie & Fine Jewels, 108 Sacred Heritage Boulevard, Jaipur, Rajasthan 302001, India' }}</textarea>
+                    <textarea name="store_address" class="admin-textarea" rows="3">{{ $settings['store_address'] ?? '14/1138, Indira Nagar, Lucknow, Uttar Pradesh - 226016, India' }}</textarea>
                 </div>
             </div>
 

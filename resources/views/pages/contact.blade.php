@@ -79,7 +79,7 @@
                                 </label>
                                 <input type="tel" name="phone" value="{{ old('phone') }}"
                                        style="width: 100%; padding: 11px 14px; border: 1px solid #D8CFC4; border-radius: 4px; font-size: 14px; background: #FAF7F2; box-sizing: border-box;"
-                                       placeholder="+91 98765 43210">
+                                       placeholder="+91 95980 69505">
                             </div>
                             <div>
                                 <label style="display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #141414; margin-bottom: 6px;">
@@ -141,6 +141,21 @@
                             </a>
                             <div style="font-size: 0.85rem; color: #736B63; margin-top: 4px;">
                                 For product enquiries, order tracking, returns and general support.
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 18px;">
+                            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #736B63; margin-bottom: 4px;">Phone / WhatsApp</div>
+                            <a href="tel:+919598069505" style="font-size: 1.05rem; font-weight: 700; color: #141414; text-decoration: none;">
+                                +91 95980 69505
+                            </a>
+                        </div>
+
+                        <div style="margin-bottom: 18px;">
+                            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #736B63; margin-bottom: 4px;">Address</div>
+                            <div style="font-size: 0.95rem; color: #141414; line-height: 1.5;">
+                                14/1138, Indira Nagar, Lucknow,<br>
+                                Uttar Pradesh - 226016, India
                             </div>
                         </div>
 

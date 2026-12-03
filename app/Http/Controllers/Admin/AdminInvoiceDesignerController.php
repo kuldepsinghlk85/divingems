@@ -16,7 +16,7 @@ class AdminInvoiceDesignerController extends Controller
             'company_name' => StoreSetting::get('invoice_company_name', 'DIVINGEMS'),
             'invoice_title' => StoreSetting::get('invoice_title', 'TAX INVOICE'),
             'tagline' => StoreSetting::get('invoice_tagline', 'Crystals, gemstones and spiritual essentials, chosen with care.'),
-            'company_address' => StoreSetting::get('invoice_company_address', 'DIVINGEMS Jewels & Sacred Artefacts, Uttar Pradesh - 225414, India'),
+            'company_address' => StoreSetting::get('invoice_company_address', '14/1138, Indira Nagar, Lucknow, Uttar Pradesh - 226016, India'),
             'gstin' => StoreSetting::get('invoice_gstin', '09AUDPK6610P2Z7'),
             'cin' => StoreSetting::get('invoice_cin', 'U01110UP2024PTC1234'),
             'show_logo' => (bool) StoreSetting::get('invoice_show_logo', 1),
@@ -28,7 +28,7 @@ class AdminInvoiceDesignerController extends Controller
             'promo_code' => StoreSetting::get('invoice_promo_code', 'DIVI10'),
             'promo_image' => StoreSetting::get('invoice_promo_image', 'images/products/scorpio-bracelet.png'),
             'accent_color' => StoreSetting::get('invoice_accent_color', '#141414'),
-            'footer_terms' => StoreSetting::get('invoice_footer_terms', 'Thank you for shopping with DIVINGEMS. At your doorstep with divine authenticity and sacred purity. Support: +91 80901 16226 | divingems@gmail.com | www.divingems.com. This is a computer-generated invoice and does not require a physical signature.'),
+            'footer_terms' => StoreSetting::get('invoice_footer_terms', 'Thank you for shopping with DIVINGEMS. At your doorstep with divine authenticity and sacred purity. Support: +91 95980 69505 | divingems@gmail.com | www.divingems.com. This is a computer-generated invoice and does not require a physical signature.'),
         ];
 
         $sampleOrder = Order::with('items')->first();
@@ -72,7 +72,7 @@ class AdminInvoiceDesignerController extends Controller
             'invoice_company_name' => 'DIVINGEMS',
             'invoice_title' => 'TAX INVOICE',
             'invoice_tagline' => 'Crystals, gemstones and spiritual essentials, chosen with care.',
-            'invoice_company_address' => 'DIVINGEMS Jewels & Sacred Artefacts, Uttar Pradesh - 225414, India',
+            'invoice_company_address' => '14/1138, Indira Nagar, Lucknow, Uttar Pradesh - 226016, India',
             'invoice_gstin' => '09AUDPK6610P2Z7',
             'invoice_cin' => 'U01110UP2024PTC1234',
             'invoice_show_logo' => '1',
@@ -84,7 +84,7 @@ class AdminInvoiceDesignerController extends Controller
             'invoice_promo_code' => 'DIVI10',
             'invoice_promo_image' => 'images/products/scorpio-bracelet.png',
             'invoice_accent_color' => '#141414',
-            'invoice_footer_terms' => 'Thank you for shopping with DIVINGEMS. At your doorstep with divine authenticity and sacred purity. Support: +91 80901 16226 | divingems@gmail.com | www.divingems.com. This is a computer-generated invoice and does not require a physical signature.',
+            'invoice_footer_terms' => 'Thank you for shopping with DIVINGEMS. At your doorstep with divine authenticity and sacred purity. Support: +91 95980 69505 | divingems@gmail.com | www.divingems.com. This is a computer-generated invoice and does not require a physical signature.',
         ];
 
         foreach ($defaults as $key => $val) {

@@ -74,7 +74,39 @@ class ShiprocketService
 
     public function getDefaultPickupPincode(): string
     {
-        return (string) (StoreSetting::get('shiprocket_pickup_pincode') ?: config('services.shiprocket.pickup_pincode', '302001'));
+        return (string) (StoreSetting::get('shiprocket_pickup_pincode') ?: config('services.shiprocket.pickup_pincode', '226016'));
+    }
+
+    /**
+     * Build an HTTP client with proper CA certificate verification across Windows/Linux environments.
+     */
+    protected function baseHttp(int $timeout = 30)
+    {
+        $client = Http::timeout($timeout)->acceptJson()->asJson();
+        $envCa = getenv('CURL_CA_BUNDLE') ?: getenv('SSL_CERT_FILE');
+        $caBundle = ($envCa && file_exists($envCa))
+            ? $envCa
+            : (ini_get('curl.cainfo') ?: ini_get('openssl.cafile'));
+
+        if (empty($caBundle) || !file_exists($caBundle)) {
+            foreach ([
+                'C:/Program Files/Git/mingw64/etc/ssl/certs/ca-bundle.crt',
+                'C:/Program Files/Git/usr/ssl/certs/ca-bundle.crt',
+                'C:/xampp/apache/bin/curl-ca-bundle.crt',
+                '/etc/ssl/certs/ca-certificates.crt',
+            ] as $candidate) {
+                if (file_exists($candidate)) {
+                    $caBundle = $candidate;
+                    break;
+                }
+            }
+        }
+
+        if (!empty($caBundle) && file_exists($caBundle)) {
+            $client = $client->withOptions(['verify' => $caBundle]);
+        }
+
+        return $client;
     }
 
     /**
@@ -110,9 +142,7 @@ class ShiprocketService
         }
 
         try {
-            $response = Http::timeout(20)
-                ->acceptJson()
-                ->asJson()
+            $response = $this->baseHttp(20)
                 ->post($this->baseUrl . '/auth/login', [
                     'email' => $email,
                     'password' => $password,
@@ -150,7 +180,7 @@ class ShiprocketService
     {
         if (!$this->isSimulationMode() && Cache::has(self::CACHE_TOKEN_KEY)) {
             try {
-                Http::timeout(10)
+                $this->baseHttp(10)
                     ->withToken(Cache::get(self::CACHE_TOKEN_KEY))
                     ->post($this->baseUrl . '/auth/logout');
             } catch (\Throwable $e) {
@@ -174,10 +204,7 @@ class ShiprocketService
         $url = $this->baseUrl . '/' . ltrim($endpoint, '/');
 
         try {
-            $client = Http::timeout(30)
-                ->withToken($token)
-                ->acceptJson()
-                ->asJson();
+            $client = $this->baseHttp(30)->withToken($token);
 
             /** @var Response $response */
             $response = match (strtoupper($method)) {
@@ -286,12 +313,12 @@ class ShiprocketService
                         'id' => 1001,
                         'pickup_location' => $this->getDefaultPickupLocation(),
                         'name' => StoreSetting::get('store_name', 'DIVINGEMS Luxury Jewels'),
-                        'address' => StoreSetting::get('store_address', '108 Sacred Heritage Boulevard, Johari Bazar'),
-                        'city' => 'Jaipur',
-                        'state' => 'Rajasthan',
+                        'address' => StoreSetting::get('store_address', '14/1138, Indira Nagar, Lucknow, Uttar Pradesh - 226016'),
+                        'city' => 'Lucknow',
+                        'state' => 'Uttar Pradesh',
                         'country' => 'India',
                         'pin_code' => $this->getDefaultPickupPincode(),
-                        'phone' => '9876543210',
+                        'phone' => '9598069505',
                         'email' => StoreSetting::get('contact_email', 'care@divingems.com'),
                         'status' => 2,
                         'phone_verified' => 1,
@@ -555,9 +582,9 @@ class ShiprocketService
             'billing_last_name' => $lastName,
             'billing_address' => Str::limit($order->shipping_address, 180, ''),
             'billing_address_2' => '',
-            'billing_city' => $order->city ?: 'Jaipur',
-            'billing_pincode' => preg_replace('/[^0-9]/', '', (string) $order->postal_code) ?: '302001',
-            'billing_state' => $order->state ?: 'Rajasthan',
+            'billing_city' => $order->city ?: 'Lucknow',
+            'billing_pincode' => preg_replace('/[^0-9]/', '', (string) $order->postal_code) ?: '226016',
+            'billing_state' => $order->state ?: 'Uttar Pradesh',
             'billing_country' => $order->country ?: 'India',
             'billing_email' => $order->customer_email,
             'billing_phone' => $this->sanitizePhone($order->customer_phone),
@@ -1213,21 +1240,21 @@ class ShiprocketService
             'pickup_customer_name' => $nameParts[0] ?? 'Customer',
             'pickup_last_name' => $nameParts[1] ?? '',
             'pickup_address' => Str::limit($order->shipping_address, 180, ''),
-            'pickup_city' => $order->city ?: 'Jaipur',
-            'pickup_state' => $order->state ?: 'Rajasthan',
+            'pickup_city' => $order->city ?: 'Lucknow',
+            'pickup_state' => $order->state ?: 'Uttar Pradesh',
             'pickup_country' => $order->country ?: 'India',
-            'pickup_pincode' => preg_replace('/[^0-9]/', '', (string) $order->postal_code) ?: '302001',
+            'pickup_pincode' => preg_replace('/[^0-9]/', '', (string) $order->postal_code) ?: '226016',
             'pickup_email' => $order->customer_email,
             'pickup_phone' => $this->sanitizePhone($order->customer_phone),
             'shipping_customer_name' => StoreSetting::get('store_name', 'DIVINGEMS'),
             'shipping_last_name' => 'Atelier',
-            'shipping_address' => Str::limit(StoreSetting::get('store_address', '108 Sacred Heritage Boulevard'), 180, ''),
-            'shipping_city' => 'Jaipur',
-            'shipping_state' => 'Rajasthan',
+            'shipping_address' => Str::limit(StoreSetting::get('store_address', '14/1138, Indira Nagar, Lucknow, Uttar Pradesh - 226016'), 180, ''),
+            'shipping_city' => 'Lucknow',
+            'shipping_state' => 'Uttar Pradesh',
             'shipping_country' => 'India',
             'shipping_pincode' => $this->getDefaultPickupPincode(),
             'shipping_email' => StoreSetting::get('contact_email', 'care@divingems.com'),
-            'shipping_phone' => $this->sanitizePhone(StoreSetting::get('contact_phone', '9876543210')),
+            'shipping_phone' => $this->sanitizePhone(StoreSetting::get('contact_phone', '9598069505')),
             'order_items' => $items,
             'payment_method' => 'PREPAID',
             'total_discount' => 0,

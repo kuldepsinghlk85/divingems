@@ -61,8 +61,8 @@
                 </div>
                 <div style="font-size: 0.75rem; letter-spacing: 0.2em; color: #78716C; text-transform: uppercase;">GEMS · JEWELS · DIVINE</div>
                 <div style="font-size: 0.82rem; color: #666; margin-top: 10px; line-height: 1.5;">
-                    108 Sacred Enclave, Gemstone Boulevard<br>
-                    Jaipur, Rajasthan, India &bull; care@divingems.com
+                    {{ \App\Models\StoreSetting::get('store_address', '14/1138, Indira Nagar, Lucknow, Uttar Pradesh - 226016') }}<br>
+                    {{ \App\Models\StoreSetting::get('contact_phone', '+91 95980 69505') }} &bull; {{ \App\Models\StoreSetting::get('contact_email', 'divingems@gmail.com') }}
                 </div>
             </div>
 

@@ -16,7 +16,7 @@ class AdminNotificationController extends Controller
         $soundEnabled = (bool) StoreSetting::get('notification_sound_enabled', 1);
         $browserEnabled = (bool) StoreSetting::get('notification_browser_enabled', 0);
         $whatsappAlertEnabled = (bool) StoreSetting::get('notification_whatsapp_alert_enabled', 1);
-        $adminPhone = StoreSetting::get('admin_whatsapp_mobile', '+919991841515');
+        $adminPhone = StoreSetting::get('admin_whatsapp_mobile', '+919598069505');
 
         return view('admin.notifications.index', compact(
             'notifications',
