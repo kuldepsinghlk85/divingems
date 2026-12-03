@@ -175,16 +175,66 @@
                     </button>
                 </div>
 
-                <!-- Shipping Notice -->
-                <div class="shipping-availability-notice">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="1" y="3" width="15" height="13"></rect>
-                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
-                    </svg>
-                    <span>For shipping and availability, please enquire about this piece.</span>
+                <!-- Shipping & Live Pincode Delivery Checker -->
+                <div class="shipping-availability-notice" style="flex-direction: column; align-items: stretch; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex-shrink:0;">
+                            <rect x="1" y="3" width="15" height="13"></rect>
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                        </svg>
+                        <span>Check insured delivery & estimated arrival to your PIN code:</span>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="productPincodeInput" maxlength="6" placeholder="Enter 6-digit PIN (e.g. 110001)" class="form-input" style="padding: 8px 12px; font-size: 0.86rem; background: #fff;">
+                        <button type="button" onclick="checkProductDeliveryPincode()" class="btn-outline-card" style="width: auto; white-space: nowrap; padding: 8px 16px; font-size: 0.84rem;">
+                            Check
+                        </button>
+                    </div>
+                    <div id="productPincodeResult" style="display: none; font-size: 0.83rem; padding: 8px 10px; border-radius: 4px;"></div>
                 </div>
+
+                <script>
+                    async function checkProductDeliveryPincode() {
+                        const pin = (document.getElementById('productPincodeInput')?.value || '').trim();
+                        const resBox = document.getElementById('productPincodeResult');
+                        if (!/^[1-9][0-9]{5}$/.test(pin)) {
+                            resBox.style.display = 'block';
+                            resBox.style.background = '#FEF2F2';
+                            resBox.style.color = '#B91C1C';
+                            resBox.innerText = 'Please enter a valid 6-digit Indian PIN code.';
+                            return;
+                        }
+                        resBox.style.display = 'block';
+                        resBox.style.background = '#FEF3C7';
+                        resBox.style.color = '#92400E';
+                        resBox.innerText = 'Checking courier serviceability...';
+
+                        try {
+                            const r = await fetch("{{ route('delivery.check_pincode') }}", {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                                body: JSON.stringify({ pincode: pin })
+                            });
+                            const data = await r.json();
+                            if (r.ok && data.serviceable) {
+                                resBox.style.background = '#F0FDF4';
+                                resBox.style.color = '#166534';
+                                resBox.innerHTML = `<strong>✓ Deliverable to ${pin}</strong><br>Estimated Delivery: <strong>${data.etd}</strong> (${data.estimated_days} days) via ${data.courier_name}` +
+                                    (data.cod_available ? ' &bull; COD Available' : '');
+                            } else {
+                                resBox.style.background = '#FEF2F2';
+                                resBox.style.color = '#B91C1C';
+                                resBox.innerText = '✕ ' + (data.message || 'Not serviceable at this PIN code.');
+                            }
+                        } catch (e) {
+                            resBox.style.background = '#FEF2F2';
+                            resBox.style.color = '#B91C1C';
+                            resBox.innerText = 'Could not verify pincode right now.';
+                        }
+                    }
+                </script>
 
                 <!-- Description excerpt -->
                 @if($product->short_description)

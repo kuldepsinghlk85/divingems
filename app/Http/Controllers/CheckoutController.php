@@ -9,8 +9,11 @@ use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\Product;
 use App\Models\StoreSetting;
+use App\Models\Shipment;
+use App\Services\ShiprocketService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class CheckoutController extends Controller
 {
@@ -33,7 +36,9 @@ class CheckoutController extends Controller
             $discount = $coupon->calculateDiscount($subtotal);
         }
 
-        $shipping = ($subtotal >= 2000) ? 0 : 150;
+        $flatRate = (float) StoreSetting::get('shipping_flat_rate', 150);
+        $freeThreshold = (float) StoreSetting::get('free_shipping_threshold', 2000);
+        $shipping = ($subtotal >= $freeThreshold) ? 0 : $flatRate;
         $total = max(0, $subtotal - $discount + $shipping);
 
         // Payment options - only configured options shown
@@ -46,7 +51,7 @@ class CheckoutController extends Controller
         return view('checkout.index', compact('cart', 'subtotal', 'coupon', 'discount', 'shipping', 'total', 'payments'));
     }
 
-    public function process(Request $request)
+    public function process(Request $request, ShiprocketService $shiprocket)
     {
         $cart = session()->get('cart', []);
         if (empty($cart)) {
@@ -65,7 +70,7 @@ class CheckoutController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
-        return DB::transaction(function () use ($request, $cart) {
+        $order = DB::transaction(function () use ($request, $cart) {
             // Re-calculate and validate on server
             $subtotal = 0;
             $itemsToCreate = [];
@@ -102,7 +107,9 @@ class CheckoutController extends Controller
                 $coupon->increment('used_count');
             }
 
-            $shipping = ($subtotal >= 2000) ? 0 : 150;
+            $flatRate = (float) StoreSetting::get('shipping_flat_rate', 150);
+            $freeThreshold = (float) StoreSetting::get('free_shipping_threshold', 2000);
+            $shipping = ($subtotal >= $freeThreshold) ? 0 : $flatRate;
             $total = max(0, $subtotal - $discount + $shipping);
 
             // Generate unique luxury Order Reference #DG-XXXX
@@ -155,32 +162,51 @@ class CheckoutController extends Controller
             // Clear session cart
             session()->forget(['cart', 'applied_coupon']);
 
-            return redirect()->route('order.confirmation', ['orderNumber' => ltrim($orderNumber, '#')]);
+            return $order;
         });
+
+        // Auto-push to Shiprocket if configured in Delivery Settings (non-blocking)
+        if ($shiprocket->isEnabled() && (bool) StoreSetting::get('shiprocket_auto_push', 0)) {
+            try {
+                if ((bool) StoreSetting::get('shiprocket_auto_assign_awb', 0)) {
+                    $shiprocket->quickShip($order);
+                } else {
+                    $shiprocket->createOrder($order);
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Shiprocket auto-push skipped on checkout: ' . $e->getMessage());
+            }
+        }
+
+        return redirect()->route('order.confirmation', ['orderNumber' => ltrim($order->order_number, '#')]);
     }
 
     public function confirmation(string $orderNumber)
     {
-        $order = Order::where('order_number', '#' . $orderNumber)->with('items')->firstOrFail();
+        $order = Order::where('order_number', '#' . $orderNumber)->with(['items', 'latestShipment'])->firstOrFail();
         return view('checkout.confirmation', compact('order'));
     }
 
     /**
-     * Order Tracking
+     * Order & Live Shiprocket Shipment Tracking
      */
-    public function track(Request $request)
+    public function track(Request $request, ShiprocketService $shiprocket)
     {
         $order = null;
+        $shipment = null;
         $searched = false;
 
         if ($request->filled('order_number')) {
             $searched = true;
-            $num = trim($request->order_number);
-            if (!str_starts_with($num, '#')) {
-                $num = '#' . $num;
-            }
+            $input = trim($request->order_number);
+            $numWithHash = str_starts_with($input, '#') ? $input : ('#' . $input);
 
-            $query = Order::where('order_number', $num);
+            $query = Order::where(function ($q) use ($input, $numWithHash) {
+                $q->where('order_number', $numWithHash)
+                  ->orWhere('order_number', $input)
+                  ->orWhere('awb_code', $input)
+                  ->orWhere('tracking_reference', $input);
+            });
 
             if ($request->filled('email_or_phone')) {
                 $verify = trim($request->email_or_phone);
@@ -190,9 +216,18 @@ class CheckoutController extends Controller
                 });
             }
 
-            $order = $query->with(['items', 'statusHistories'])->first();
+            $order = $query->with(['items', 'statusHistories', 'forwardShipment'])->first();
+
+            if ($order) {
+                $shipment = $order->forwardShipment;
+                if ($shipment && $request->boolean('refresh') && !$shiprocket->isSimulationMode()) {
+                    $shiprocket->syncTracking($shipment);
+                    $order->refresh();
+                    $shipment = $shipment->fresh();
+                }
+            }
         }
 
-        return view('checkout.track', compact('order', 'searched'));
+        return view('checkout.track', compact('order', 'shipment', 'searched'));
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Coupon;
+use App\Models\StoreSetting;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
@@ -29,7 +30,9 @@ class CartController extends Controller
             session()->forget('applied_coupon');
         }
 
-        $shipping = ($subtotal >= 2000 || $subtotal == 0) ? 0 : 150;
+        $flatRate = (float) StoreSetting::get('shipping_flat_rate', 150);
+        $freeThreshold = (float) StoreSetting::get('free_shipping_threshold', 2000);
+        $shipping = ($subtotal >= $freeThreshold || $subtotal == 0) ? 0 : $flatRate;
         $total = max(0, $subtotal - $discount + $shipping);
 
         return view('cart.index', compact('cart', 'subtotal', 'coupon', 'discount', 'shipping', 'total'));

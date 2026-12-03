@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -67,10 +67,21 @@
             </div>
 
             <div style="text-align: right;">
-                <h1 class="invoice-title">TAX INVOICE</h1>
+                @php
+                    $docMode = request('doc', 'invoice');
+                    $docTitle = match ($docMode) {
+                        'shipping-label' => 'SHIPPING LABEL',
+                        'manifest' => 'PICKUP MANIFEST',
+                        default => 'TAX INVOICE',
+                    };
+                @endphp
+                <h1 class="invoice-title">{{ $docTitle }}</h1>
                 <div style="font-size: 0.95rem; font-weight: 600; color: #7D561F; margin-top: 4px;">{{ $order->order_number }}</div>
                 <div style="font-size: 0.82rem; color: #777; margin-top: 4px;">Date: {{ $order->created_at->format('d M Y') }}</div>
-                <div style="font-size: 0.82rem; color: #777;">Tracking: {{ $order->tracking_reference ?: 'Assigned' }}</div>
+                <div style="font-size: 0.82rem; color: #777;">Tracking / AWB: <strong>{{ $order->awb_code ?: ($order->tracking_reference ?: 'Assigned') }}</strong></div>
+                @if($order->courier_name)
+                    <div style="font-size: 0.82rem; color: #193A60;">Courier: <strong>{{ $order->courier_name }}</strong></div>
+                @endif
             </div>
         </div>
 

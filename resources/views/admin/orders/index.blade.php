@@ -206,6 +206,24 @@
                             <a href="{{ route('admin.orders.invoice', $o->id) }}" target="_blank" class="btn-admin-white" style="font-size: 12px; padding: 6px 14px;">
                                 🧾 Invoice
                             </a>
+
+                            <!-- Shiprocket Dispatch / Manage Button -->
+                            @if($o->awb_code)
+                                <a href="{{ route('admin.orders.show', $o->id) }}" class="btn-admin-white" style="font-size: 12px; padding: 6px 12px; color: #193A60; border-color: #193A60;">
+                                    🚚 {{ $o->courier_name ?: 'Shiprocket' }} ({{ $o->awb_code }})
+                                </a>
+                            @else
+                                <form action="{{ route('admin.delivery.push', $o->id) }}" method="POST" style="display:inline;">
+                                    @csrf
+                                    <input type="hidden" name="quick_ship" value="1">
+                                    <button type="submit" class="btn-admin-gold" style="font-size: 12px; padding: 6px 12px;">
+                                        🚚 Ship via Shiprocket
+                                    </button>
+                                </form>
+                                <a href="{{ route('admin.orders.show', $o->id) }}" class="btn-admin-white" style="font-size: 12px; padding: 6px 12px;">
+                                    Manage
+                                </a>
+                            @endif
                         </div>
                     </div>
                 </div>

@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Track Your Order — DIVINGEMS.com')
 
@@ -21,33 +21,68 @@
         <div style="max-width: 650px; margin: 0 auto; background-color: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-sm); padding: 32px; margin-bottom: 40px;">
             <form action="{{ route('order.track') }}" method="GET">
                 <div class="form-group">
-                    <label class="form-label">Order Reference Number *</label>
-                    <input type="text" name="order_number" value="{{ request('order_number') }}" class="form-input" placeholder="e.g. #DG-1003 or #DG-1001" required>
+                    <label class="form-label">Order Number or Courier AWB Number *</label>
+                    <input type="text" name="order_number" value="{{ request('order_number') }}" class="form-input" placeholder="e.g. #DG-1003 or Shiprocket AWB number" required>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Verification (Customer Email or Phone) *</label>
-                    <input type="text" name="email_or_phone" value="{{ request('email_or_phone') }}" class="form-input" placeholder="e.g. aarav.sharma@example.com or +91 98201 12345" required>
+                    <label class="form-label">Verification (Customer Email or Phone — Optional if tracking by AWB)</label>
+                    <input type="text" name="email_or_phone" value="{{ request('email_or_phone') }}" class="form-input" placeholder="e.g. aarav.sharma@example.com or +91 98201 12345">
                 </div>
 
                 <button type="submit" class="btn-gold" style="width: 100%; justify-content: center; padding: 12px;">
-                    Track Order Status →
+                    Track Order & Live Courier Status →
                 </button>
             </form>
         </div>
 
         @if($searched)
             @if($order)
-                <div style="max-width: 750px; margin: 0 auto; background-color: #FFFFFF; border: 1px solid var(--border-card); border-radius: var(--radius-sm); padding: 32px; box-shadow: 0 4px 15px rgba(0,0,0,0.04);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #DFD5C4; padding-bottom: 16px; margin-bottom: 24px;">
+                <div style="max-width: 820px; margin: 0 auto; background-color: #FFFFFF; border: 1px solid var(--border-card); border-radius: var(--radius-sm); padding: 32px; box-shadow: 0 4px 15px rgba(0,0,0,0.04);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #DFD5C4; padding-bottom: 16px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
                         <div>
-                            <span style="font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: #9C712C; font-weight: 600;">Order Details</span>
+                            <span style="font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: #9C712C; font-weight: 600;">Consignment Details</span>
                             <h2 style="font-family: var(--font-serif); font-size: 1.8rem; margin-top: 4px;">{{ $order->order_number }}</h2>
                         </div>
-                        <span class="status-pill status-{{ $order->order_status }}" style="font-size: 0.88rem; padding: 6px 16px;">
-                            {{ ucfirst($order->order_status) }}
-                        </span>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="status-pill status-{{ $order->order_status }}" style="font-size: 0.88rem; padding: 6px 16px;">
+                                {{ ucfirst($order->order_status) }}
+                            </span>
+                            @if($shipment)
+                                <a href="{{ route('order.track', ['order_number' => $order->order_number, 'email_or_phone' => request('email_or_phone'), 'refresh' => 1]) }}" class="btn-outline-card" style="width: auto; padding: 6px 14px; font-size: 0.8rem;">
+                                    🔄 Refresh Live Status
+                                </a>
+                            @endif
+                        </div>
                     </div>
+
+                    @php
+                        $st = strtolower((string) $order->order_status);
+                        $srSt = strtoupper((string) ($shipment?->shipment_status ?? $order->delivery_status ?? ''));
+                        $stepIdx = match (true) {
+                            $st === 'delivered' || str_contains($srSt, 'DELIVERED') && !str_contains($srSt, 'UNDELIVERED') => 4,
+                            str_contains($srSt, 'OUT FOR DELIVERY') => 3,
+                            $st === 'shipped' || str_contains($srSt, 'TRANSIT') || str_contains($srSt, 'PICKED UP') || str_contains($srSt, 'SHIPPED') => 2,
+                            $st === 'packed' || !empty($shipment?->awb_code) => 1,
+                            default => 0,
+                        };
+                        $milestones = ['Order Confirmed', 'Packed & AWB Assigned', 'In Transit', 'Out for Delivery', 'Delivered'];
+                    @endphp
+
+                    @if($st !== 'cancelled')
+                        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 28px; background: #FAF7F2; border: 1px solid #EAE0CE; padding: 16px; border-radius: 6px;">
+                            @foreach($milestones as $idx => $label)
+                                <div style="text-align: center;">
+                                    <div style="width: 28px; height: 28px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; background: {{ $idx <= $stepIdx ? '#9C712C' : '#E5E7EB' }}; color: {{ $idx <= $stepIdx ? '#FFFFFF' : '#6B7280' }};">
+                                        {{ $idx <= $stepIdx ? '✓' : ($idx + 1) }}
+                                    </div>
+                                    <div style="font-size: 0.74rem; font-weight: {{ $idx <= $stepIdx ? '700' : '500' }}; color: {{ $idx <= $stepIdx ? '#141414' : '#78716C' }};">
+                                        {{ $label }}
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
 
                     <!-- Details grid -->
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 0.9rem; margin-bottom: 24px;">
@@ -56,8 +91,13 @@
                             <strong>{{ $order->customer_name }}</strong>
                         </div>
                         <div>
-                            <div style="color: #777; margin-bottom: 2px;">Courier Tracking:</div>
-                            <strong style="color: #9C712C;">{{ $order->tracking_reference ?: 'Assigned upon dispatch' }}</strong>
+                            <div style="color: #777; margin-bottom: 2px;">Courier & AWB Tracking:</div>
+                            <strong style="color: #9C712C;">
+                                {{ $order->courier_name ?: 'Shiprocket Logistics' }} &mdash; {{ $order->awb_code ?: ($order->tracking_reference ?: 'Assigned upon dispatch') }}
+                            </strong>
+                            @if($order->estimated_delivery)
+                                <div style="font-size: 0.8rem; color: #15803D; margin-top: 2px;">Estimated Arrival: <strong>{{ $order->estimated_delivery }}</strong></div>
+                            @endif
                         </div>
                         <div>
                             <div style="color: #777; margin-bottom: 2px;">Shipping Address:</div>
@@ -68,6 +108,28 @@
                             <div>{{ strtoupper($order->payment_method) }} ({{ ucfirst($order->payment_status) }}) &bull; ₹{{ number_format($order->total, 2) }}</div>
                         </div>
                     </div>
+
+                    <!-- Live Courier Scan History from Shiprocket -->
+                    @if($shipment && !empty($shipment->tracking_scans))
+                        <div style="border-top: 1px solid #DFD5C4; padding-top: 16px; margin-bottom: 24px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <h4 style="font-family: var(--font-serif); font-size: 1.25rem; margin: 0;">Live Courier Tracking Updates</h4>
+                                @if($shipment->track_url && str_starts_with($shipment->track_url, 'https://'))
+                                    <a href="{{ $shipment->track_url }}" target="_blank" style="font-size: 0.8rem; color: #9C712C; font-weight: 600;">Open Carrier Page ↗</a>
+                                @endif
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                @foreach($shipment->tracking_scans as $scan)
+                                    <div style="border-left: 2px solid #9C712C; padding-left: 12px; font-size: 0.86rem;">
+                                        <strong style="color: #141414;">{{ $scan['activity'] ?? ($scan['sr-status-label'] ?? 'Update') }}</strong>
+                                        <div style="color: #777; font-size: 0.78rem; margin-top: 2px;">
+                                            {{ $scan['location'] ?? 'Hub' }} &bull; {{ $scan['date'] ?? '' }}
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     <!-- Items -->
                     <div style="border-top: 1px solid #DFD5C4; padding-top: 16px; margin-bottom: 24px;">
@@ -85,7 +147,7 @@
 
                     <!-- Status Timeline -->
                     <div style="border-top: 1px solid #DFD5C4; padding-top: 16px;">
-                        <h4 style="font-family: var(--font-serif); font-size: 1.25rem; margin-bottom: 14px;">Shipment History</h4>
+                        <h4 style="font-family: var(--font-serif); font-size: 1.25rem; margin-bottom: 14px;">Order Audit History</h4>
                         <div style="display: flex; flex-direction: column; gap: 12px;">
                             @foreach($order->statusHistories as $h)
                                 <div style="display: flex; gap: 14px; font-size: 0.86rem;">
@@ -101,7 +163,7 @@
                 <div style="text-align: center; padding: 40px; background-color: #FFF5F5; border: 1px solid #FED7D7; border-radius: var(--radius-sm); max-width: 650px; margin: 0 auto;">
                     <h3 style="font-family: var(--font-serif); font-size: 1.5rem; color: #C53030; margin-bottom: 8px;">Order Not Found</h3>
                     <p style="font-size: 0.9rem; color: #742A2A;">
-                        We could not verify an order matching reference <strong>{{ request('order_number') }}</strong> with the provided contact information. Please verify your reference details.
+                        We could not verify an order matching reference <strong>{{ request('order_number') }}</strong>. Please verify your Order Number or AWB code.
                     </p>
                 </div>
             @endif

@@ -20,6 +20,8 @@ use App\Http\Controllers\Admin\AdminHomepageDesignerController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminInvoiceDesignerController;
+use App\Http\Controllers\Admin\AdminDeliveryController;
+use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\PageController;
 
 /*
@@ -55,6 +57,10 @@ Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.in
 Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
 Route::get('/order/confirmation/{orderNumber}', [CheckoutController::class, 'confirmation'])->name('order.confirmation');
 Route::get('/order/track', [CheckoutController::class, 'track'])->name('order.track');
+
+// Delivery Pincode Check & Logistics Webhook (no shiprocket/sr/kr keywords in webhook URI)
+Route::post('/delivery/check-pincode', [DeliveryController::class, 'checkPincode'])->name('delivery.check_pincode');
+Route::post('/webhooks/logistics/status', [DeliveryController::class, 'webhook'])->name('webhooks.logistics.status');
 
 // Public Enquiries & Newsletter
 Route::post('/enquire', [EnquiryController::class, 'store'])->name('enquire.store');
@@ -117,6 +123,25 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
     Route::get('/orders/{id}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
+
+    // Delivery & Shiprocket Logistics Module
+    Route::get('/delivery', [AdminDeliveryController::class, 'index'])->name('delivery.index');
+    Route::get('/delivery/settings', [AdminDeliveryController::class, 'settings'])->name('delivery.settings');
+    Route::post('/delivery/settings', [AdminDeliveryController::class, 'updateSettings'])->name('delivery.settings.update');
+    Route::post('/delivery/test-connection', [AdminDeliveryController::class, 'testConnection'])->name('delivery.test_connection');
+    Route::post('/delivery/pickup-location', [AdminDeliveryController::class, 'addPickupLocation'])->name('delivery.pickup.store');
+    Route::post('/delivery/check-rates', [AdminDeliveryController::class, 'checkRates'])->name('delivery.check_rates');
+    Route::post('/delivery/orders/{orderId}/push', [AdminDeliveryController::class, 'pushOrder'])->name('delivery.push');
+    Route::post('/delivery/shipments/{shipmentId}/assign-awb', [AdminDeliveryController::class, 'assignAwb'])->name('delivery.assign_awb');
+    Route::post('/delivery/shipments/{shipmentId}/pickup', [AdminDeliveryController::class, 'requestPickup'])->name('delivery.pickup');
+    Route::post('/delivery/shipments/{shipmentId}/label', [AdminDeliveryController::class, 'generateLabel'])->name('delivery.label');
+    Route::post('/delivery/shipments/{shipmentId}/manifest', [AdminDeliveryController::class, 'generateManifest'])->name('delivery.manifest');
+    Route::post('/delivery/shipments/{shipmentId}/invoice', [AdminDeliveryController::class, 'generateInvoice'])->name('delivery.invoice');
+    Route::post('/delivery/shipments/{shipmentId}/track', [AdminDeliveryController::class, 'syncTracking'])->name('delivery.track');
+    Route::post('/delivery/shipments/{shipmentId}/cancel', [AdminDeliveryController::class, 'cancelShipment'])->name('delivery.cancel');
+    Route::post('/delivery/orders/{orderId}/return', [AdminDeliveryController::class, 'createReturn'])->name('delivery.return');
+    Route::get('/delivery/ndr', [AdminDeliveryController::class, 'ndr'])->name('delivery.ndr');
+    Route::post('/delivery/ndr/action', [AdminDeliveryController::class, 'actionNdr'])->name('delivery.ndr.action');
 
     // Product Enquiries
     Route::get('/enquiries', [AdminEnquiryController::class, 'index'])->name('enquiries.index');

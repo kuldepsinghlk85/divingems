@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Order Confirmed — DIVINGEMS.com')
 
@@ -24,9 +24,15 @@
                     <strong style="color: #9C712C;">{{ $order->order_number }}</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #EFE8DC; padding-bottom: 8px; margin-bottom: 12px; font-size: 0.88rem;">
-                    <span style="color: #777;">Tracking Reference:</span>
-                    <strong>{{ $order->tracking_reference ?: 'DIVI-' . rand(100000, 999999) }}</strong>
+                    <span style="color: #777;">Tracking / AWB Reference:</span>
+                    <strong>{{ $order->awb_code ?: ($order->tracking_reference ?: 'Assigned upon dispatch') }}</strong>
                 </div>
+                @if($order->courier_name)
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #EFE8DC; padding-bottom: 8px; margin-bottom: 12px; font-size: 0.88rem;">
+                    <span style="color: #777;">Courier Partner:</span>
+                    <strong>{{ $order->courier_name }}</strong>
+                </div>
+                @endif
                 <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #EFE8DC; padding-bottom: 8px; margin-bottom: 12px; font-size: 0.88rem;">
                     <span style="color: #777;">Payment Method:</span>
                     <strong>{{ strtoupper($order->payment_method) }} ({{ ucfirst($order->payment_status) }})</strong>

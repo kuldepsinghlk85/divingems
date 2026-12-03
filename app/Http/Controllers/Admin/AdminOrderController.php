@@ -6,13 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\ActivityLog;
+use App\Models\StoreSetting;
+use App\Services\ShiprocketService;
 use Illuminate\Http\Request;
 
 class AdminOrderController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Order::with('items');
+        $query = Order::with(['items', 'latestShipment']);
 
         if ($request->filled('status')) {
             $query->where('order_status', $request->status);
@@ -23,7 +25,8 @@ class AdminOrderController extends Controller
             $query->where(function($q) use ($s) {
                 $q->where('order_number', 'like', "%{$s}%")
                   ->orWhere('customer_name', 'like', "%{$s}%")
-                  ->orWhere('customer_email', 'like', "%{$s}%");
+                  ->orWhere('customer_email', 'like', "%{$s}%")
+                  ->orWhere('awb_code', 'like', "%{$s}%");
             });
         }
 
@@ -32,10 +35,19 @@ class AdminOrderController extends Controller
         return view('admin.orders.index', compact('orders'));
     }
 
-    public function show(int $id)
+    public function show(int $id, ShiprocketService $shiprocket)
     {
-        $order = Order::with(['items.product', 'statusHistories', 'user'])->findOrFail($id);
-        return view('admin.orders.show', compact('order'));
+        $order = Order::with(['items.product', 'statusHistories', 'user', 'shipments'])->findOrFail($id);
+        $srDefaults = [
+            'mode' => $shiprocket->getMode(),
+            'pickup_location' => $shiprocket->getDefaultPickupLocation(),
+            'pickup_pincode' => $shiprocket->getDefaultPickupPincode(),
+            'weight' => StoreSetting::get('shiprocket_default_weight', '0.5'),
+            'length' => StoreSetting::get('shiprocket_default_length', '15'),
+            'breadth' => StoreSetting::get('shiprocket_default_breadth', '12'),
+            'height' => StoreSetting::get('shiprocket_default_height', '8'),
+        ];
+        return view('admin.orders.show', compact('order', 'srDefaults'));
     }
 
     public function updateStatus(Request $request, int $id)

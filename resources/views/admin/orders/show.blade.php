@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Order ' . $order->order_number . ' — DIVINGEMS Admin')
 @section('breadcrumb', 'Business / Order Details')
@@ -78,10 +78,217 @@
                     <div>
                         <div style="color: #78716C; margin-bottom: 4px;">Delivery Address:</div>
                         <div>{{ $order->shipping_address }}</div>
-                        <div>{{ $order->city }}, {{ $order->state }} - {{ $order->postal_code }}</div>
+                        <div>{{ $order->city }}, {{ $order->state }} - <strong>{{ $order->postal_code }}</strong></div>
                         <div>{{ $order->country }}</div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Shiprocket Fulfillment & Live Tracking Console -->
+            @php
+                $activeShipment = $order->shipments->where('type', 'forward')->whereNotIn('shipment_status', ['CANCELLED', 'CANCELED'])->first();
+                $allShipments = $order->shipments;
+            @endphp
+            <div class="admin-card" style="border: 1.5px solid #D4AF37;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #EAE0CE; padding-bottom: 12px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; margin: 0;">
+                            🚚 Shiprocket Delivery & Courier Fulfillment
+                        </h3>
+                        <span style="font-size: 0.78rem; color: #78716C;">
+                            Mode: <strong>{{ strtoupper($srDefaults['mode']) }}</strong> &bull; Pickup Warehouse: <strong>{{ $srDefaults['pickup_location'] }}</strong> ({{ $srDefaults['pickup_pincode'] }})
+                        </span>
+                    </div>
+                    <a href="{{ route('admin.delivery.index') }}" class="btn-admin-white" style="font-size: 12px; padding: 5px 10px;">Delivery Hub →</a>
+                </div>
+
+                @if(!$activeShipment)
+                    <!-- Step 1: Create Shiprocket Order / 1-Click Auto Ship -->
+                    <form action="{{ route('admin.delivery.push', $order->id) }}" method="POST" id="srPushForm">
+                        @csrf
+                        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px;">
+                            <div class="admin-form-group" style="margin: 0;">
+                                <label class="admin-label">Pickup</label>
+                                <input type="text" name="pickup_location" value="{{ $srDefaults['pickup_location'] }}" class="admin-input">
+                            </div>
+                            <div class="admin-form-group" style="margin: 0;">
+                                <label class="admin-label">Weight (kg)</label>
+                                <input type="number" step="0.05" name="weight" id="srWeight" value="{{ $srDefaults['weight'] }}" class="admin-input">
+                            </div>
+                            <div class="admin-form-group" style="margin: 0;">
+                                <label class="admin-label">Length (cm)</label>
+                                <input type="number" step="0.5" name="length" value="{{ $srDefaults['length'] }}" class="admin-input">
+                            </div>
+                            <div class="admin-form-group" style="margin: 0;">
+                                <label class="admin-label">Breadth (cm)</label>
+                                <input type="number" step="0.5" name="breadth" value="{{ $srDefaults['breadth'] }}" class="admin-input">
+                            </div>
+                            <div class="admin-form-group" style="margin: 0;">
+                                <label class="admin-label">Height (cm)</label>
+                                <input type="number" step="0.5" name="height" value="{{ $srDefaults['height'] }}" class="admin-input">
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 14px;">
+                            <button type="button" onclick="fetchOrderCouriers('{{ $srDefaults['pickup_pincode'] }}', '{{ $order->postal_code }}', {{ strtolower($order->payment_method) === 'cod' ? 'true' : 'false' }}, {{ (float) $order->total }})" class="btn-admin-white" style="font-size: 12px;">
+                                🔍 Check Available Couriers & Rates for PIN {{ $order->postal_code }}
+                            </button>
+                            <div id="orderCourierRates" style="margin-top: 10px;"></div>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="submit" class="btn-admin-white" style="padding: 9px 16px;">
+                                1. Create Shiprocket Order Only
+                            </button>
+                            <button type="submit" name="quick_ship" value="1" class="btn-admin-gold" style="padding: 9px 20px;">
+                                ⚡ 1-Click Auto-Ship (Create + AWB + Pickup + Label)
+                            </button>
+                        </div>
+                    </form>
+                @else
+                    <!-- Active Shipment Dashboard -->
+                    @php $badge = $activeShipment->status_badge_style; @endphp
+                    <div style="background: #FAF7F2; border: 1px solid #EAE0CE; border-radius: 6px; padding: 14px 16px; margin-bottom: 16px;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; font-size: 0.85rem;">
+                            <div>
+                                <div style="color: #78716C; font-size: 0.74rem;">STATUS</div>
+                                <span style="display: inline-block; margin-top: 2px; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 700; background: {{ $badge['bg'] }}; color: {{ $badge['color'] }};">
+                                    {{ strtoupper($activeShipment->shipment_status) }}
+                                </span>
+                            </div>
+                            <div>
+                                <div style="color: #78716C; font-size: 0.74rem;">SHIPROCKET IDS</div>
+                                <strong>Order: {{ $activeShipment->shiprocket_order_id }}</strong>
+                                <div style="font-size: 0.76rem; color: #57534E;">Ship: {{ $activeShipment->shiprocket_shipment_id }}</div>
+                            </div>
+                            <div>
+                                <div style="color: #78716C; font-size: 0.74rem;">COURIER & AWB</div>
+                                <strong>{{ $activeShipment->courier_name ?: 'Not Assigned Yet' }}</strong>
+                                <div style="font-family: monospace; font-weight: 700; color: #193A60;">{{ $activeShipment->awb_code ?: 'Pending AWB' }}</div>
+                            </div>
+                            <div>
+                                <div style="color: #78716C; font-size: 0.74rem;">PICKUP & ETD</div>
+                                <div>ETD: <strong>{{ $activeShipment->etd ?: 'TBD' }}</strong></div>
+                                @if($activeShipment->pickup_scheduled_date)
+                                    <div style="font-size: 0.74rem; color: #15803D;">Pickup: {{ $activeShipment->pickup_scheduled_date->format('d M, h:i A') }}</div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    @if(empty($activeShipment->awb_code))
+                        <!-- Courier Picker for AWB Assignment -->
+                        <div style="margin-bottom: 14px; padding: 12px; border: 1px dashed #C2A573; border-radius: 6px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                                <strong style="font-size: 0.9rem;">Step 2: Assign Courier & Generate AWB</strong>
+                                <button type="button" onclick="fetchShipmentCouriers('{{ $srDefaults['pickup_pincode'] }}', '{{ $order->postal_code }}', {{ (float) $activeShipment->weight }}, {{ strtolower($order->payment_method) === 'cod' ? 'true' : 'false' }}, '{{ $activeShipment->shiprocket_order_id }}')" class="btn-admin-white" style="font-size: 12px; padding: 4px 10px;">
+                                    🔍 Load Courier Rates
+                                </button>
+                            </div>
+                            <form action="{{ route('admin.delivery.assign_awb', $activeShipment->id) }}" method="POST">
+                                @csrf
+                                <div id="shipmentCourierList" style="margin-bottom: 10px; font-size: 0.83rem; color: #57534E;">
+                                    Click "Load Courier Rates" to select a specific courier, or click below to auto-assign Shiprocket's recommended courier.
+                                </div>
+                                <button type="submit" class="btn-admin-gold" style="padding: 8px 16px;">
+                                    Generate AWB & Assign Courier
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+
+                    <!-- Action Toolbar -->
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+                        @if($activeShipment->awb_code && !$activeShipment->pickup_scheduled_date)
+                            <form action="{{ route('admin.delivery.pickup', $activeShipment->id) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn-admin-gold" style="font-size: 12px; padding: 7px 14px;">📅 Schedule Pickup</button>
+                            </form>
+                        @endif
+
+                        @if($activeShipment->awb_code)
+                            <form action="{{ route('admin.delivery.label', $activeShipment->id) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn-admin-white" style="font-size: 12px; padding: 7px 12px;">🏷 {{ $activeShipment->label_url ? 'Refresh Label' : 'Generate Label' }}</button>
+                            </form>
+                            <form action="{{ route('admin.delivery.manifest', $activeShipment->id) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn-admin-white" style="font-size: 12px; padding: 7px 12px;">📋 {{ $activeShipment->manifest_url ? 'Refresh Manifest' : 'Generate Manifest' }}</button>
+                            </form>
+                        @endif
+
+                        <form action="{{ route('admin.delivery.invoice', $activeShipment->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="btn-admin-white" style="font-size: 12px; padding: 7px 12px;">🧾 SR Tax Invoice</button>
+                        </form>
+
+                        <form action="{{ route('admin.delivery.track', $activeShipment->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="btn-admin-white" style="font-size: 12px; padding: 7px 12px; color: #193A60; border-color: #193A60;">
+                                🔄 {{ $srDefaults['mode'] === 'simulation' ? 'Advance / Sync Tracking' : 'Sync Live Tracking' }}
+                            </button>
+                        </form>
+
+                        @if($activeShipment->isDelivered())
+                            <form action="{{ route('admin.delivery.return', $order->id) }}" method="POST" onsubmit="return confirm('Create a Reverse Pickup Return Order in Shiprocket?');">
+                                @csrf
+                                <button type="submit" class="btn-admin-white" style="font-size: 12px; padding: 7px 12px; color: #B45309;">↩ Create Return Pickup</button>
+                            </form>
+                        @elseif(!$activeShipment->isCancelled())
+                            <form action="{{ route('admin.delivery.cancel', $activeShipment->id) }}" method="POST" onsubmit="return confirm('Cancel this Shiprocket shipment?');">
+                                @csrf
+                                <button type="submit" class="btn-admin-white" style="font-size: 12px; padding: 7px 12px; color: #DC2626; border-color: #FECACA;">✕ Cancel Shipment</button>
+                            </form>
+                        @endif
+                    </div>
+
+                    <!-- Document Downloads -->
+                    @if($activeShipment->label_url || $activeShipment->manifest_url || $activeShipment->invoice_url || $activeShipment->track_url)
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px; margin-bottom: 16px; font-size: 0.84rem;">
+                            <strong>Ready Documents:</strong>
+                            @if($activeShipment->label_url)
+                                <a href="{{ $activeShipment->label_url }}" target="_blank" style="color: #15803D; font-weight: 700;">⬇ Shipping Label PDF</a>
+                            @endif
+                            @if($activeShipment->manifest_url)
+                                <a href="{{ $activeShipment->manifest_url }}" target="_blank" style="color: #15803D; font-weight: 700;">⬇ Pickup Manifest</a>
+                            @endif
+                            @if($activeShipment->invoice_url)
+                                <a href="{{ $activeShipment->invoice_url }}" target="_blank" style="color: #15803D; font-weight: 700;">⬇ Shiprocket Invoice</a>
+                            @endif
+                            @if($activeShipment->track_url)
+                                <a href="{{ $activeShipment->track_url }}" target="_blank" style="color: #193A60; font-weight: 700;">🔗 Public Tracking URL</a>
+                            @endif
+                        </div>
+                    @endif
+
+                    <!-- Live Courier Scan Timeline -->
+                    @if(!empty($activeShipment->tracking_scans))
+                        <div>
+                            <h4 style="font-size: 0.92rem; margin-bottom: 10px; color: #141414;">Live Courier Scan Timeline</h4>
+                            <div style="display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; padding-left: 8px;">
+                                @foreach($activeShipment->tracking_scans as $scan)
+                                    <div style="border-left: 2px solid #193A60; padding-left: 10px; font-size: 0.82rem;">
+                                        <div style="font-weight: 600; color: #141414;">{{ $scan['activity'] ?? ($scan['sr-status-label'] ?? 'Status Update') }}</div>
+                                        <div style="color: #78716C; font-size: 0.75rem;">
+                                            {{ $scan['location'] ?? '' }} &bull; {{ $scan['date'] ?? '' }}
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                @endif
+
+                @if($allShipments->count() > 1 || ($allShipments->first()?->type === 'return'))
+                    <div style="margin-top: 16px; border-top: 1px solid #EAE0CE; padding-top: 12px; font-size: 0.82rem;">
+                        <strong>Shipment History ({{ $allShipments->count() }}):</strong>
+                        @foreach($allShipments as $sh)
+                            <div style="padding: 4px 0; color: #57534E;">
+                                [{{ strtoupper($sh->type) }}] SR#{{ $sh->shiprocket_order_id }} &bull; AWB: {{ $sh->awb_code ?: '—' }} &bull; <strong>{{ $sh->shipment_status }}</strong>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -97,6 +304,7 @@
                         <select name="order_status" class="admin-select">
                             <option value="pending" {{ $order->order_status == 'pending' ? 'selected' : '' }}>Pending</option>
                             <option value="processing" {{ $order->order_status == 'processing' ? 'selected' : '' }}>Processing</option>
+                            <option value="packed" {{ $order->order_status == 'packed' ? 'selected' : '' }}>Packed</option>
                             <option value="enquiry" {{ $order->order_status == 'enquiry' ? 'selected' : '' }}>Enquiry</option>
                             <option value="shipped" {{ $order->order_status == 'shipped' ? 'selected' : '' }}>Shipped</option>
                             <option value="delivered" {{ $order->order_status == 'delivered' ? 'selected' : '' }}>Delivered</option>
@@ -135,5 +343,69 @@
             </div>
         </div>
     </div>
+
+    <script>
+        async function fetchOrderCouriers(pickup, delivery, cod, declaredValue) {
+            const box = document.getElementById('orderCourierRates');
+            const weight = document.getElementById('srWeight')?.value || 0.5;
+            box.innerHTML = '<span style="font-size:12px;color:#78716C;">Checking courier availability...</span>';
+            try {
+                const res = await fetch("{{ route('admin.delivery.check_rates') }}", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                    body: JSON.stringify({ pickup_postcode: pickup, delivery_postcode: delivery, weight, cod, declared_value: declaredValue })
+                });
+                const data = await res.json();
+                if (res.ok && data.success && data.couriers?.length) {
+                    let html = '<input type="hidden" name="courier_name" id="orderCourierNameInput" value="' + data.couriers[0].courier_name.replace(/"/g, '') + '">';
+                    html += '<div style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;">';
+                    data.couriers.slice(0, 6).forEach((c, idx) => {
+                        const rate = c.rate ?? c.freight_charge ?? 0;
+                        const safeName = (c.courier_name || '').replace(/'/g, '').replace(/"/g, '');
+                        html += `<label style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #EAE0CE;border-radius:4px;background:#FAF7F2;cursor:pointer;font-size:12px;">
+                            <span><input type="radio" name="courier_id" value="${c.courier_company_id}" ${idx === 0 ? 'checked' : ''} onchange="document.getElementById('orderCourierNameInput').value='${safeName}'"> <strong>${c.courier_name}</strong> &bull; ETD: ${c.etd || (c.estimated_delivery_days + ' days')}</span>
+                            <strong style="color:#7D561F;">₹${parseFloat(rate).toFixed(2)}</strong>
+                        </label>`;
+                    });
+                    html += '</div>';
+                    box.innerHTML = html;
+                } else {
+                    box.innerHTML = `<span style="font-size:12px;color:#B91C1C;">${data.message || 'No couriers returned.'}</span>`;
+                }
+            } catch (e) {
+                box.innerHTML = '<span style="font-size:12px;color:#B91C1C;">Error fetching courier rates.</span>';
+            }
+        }
+
+        async function fetchShipmentCouriers(pickup, delivery, weight, cod, srOrderId) {
+            const box = document.getElementById('shipmentCourierList');
+            box.innerHTML = '<span style="color:#78716C;">Loading Shiprocket courier partners...</span>';
+            try {
+                const res = await fetch("{{ route('admin.delivery.check_rates') }}", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                    body: JSON.stringify({ pickup_postcode: pickup, delivery_postcode: delivery, weight, cod, shiprocket_order_id: srOrderId })
+                });
+                const data = await res.json();
+                if (res.ok && data.success && data.couriers?.length) {
+                    let html = '<input type="hidden" name="courier_name" id="awbCourierNameInput" value="' + data.couriers[0].courier_name + '">';
+                    html += '<div style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;">';
+                    data.couriers.slice(0, 6).forEach((c, idx) => {
+                        const rate = c.rate ?? c.freight_charge ?? 0;
+                        html += `<label style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #EAE0CE;border-radius:4px;background:#FAF7F2;cursor:pointer;">
+                            <span><input type="radio" name="courier_company_id" value="${c.courier_company_id}" ${idx === 0 ? 'checked' : ''} onchange="document.getElementById('awbCourierNameInput').value='${c.courier_name.replace(/'/g, '')}'"> <strong>${c.courier_name}</strong> (ETD: ${c.etd || (c.estimated_delivery_days + ' days')}, ⭐ ${c.rating || '4.5'})</span>
+                            <strong style="color:#7D561F;">₹${parseFloat(rate).toFixed(2)}</strong>
+                        </label>`;
+                    });
+                    html += '</div>';
+                    box.innerHTML = html;
+                } else {
+                    box.innerHTML = `<span style="color:#B91C1C;">${data.message || 'No couriers serviceable.'}</span>`;
+                }
+            } catch (e) {
+                box.innerHTML = '<span style="color:#B91C1C;">Error loading couriers.</span>';
+            }
+        }
+    </script>
 
 @endsection

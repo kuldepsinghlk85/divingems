@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Checkout — DIVINGEMS.com')
 
@@ -62,7 +62,8 @@
 
                         <div class="form-group">
                             <label class="form-label">PIN / Postal Code *</label>
-                            <input type="text" name="postal_code" class="form-input" value="{{ old('postal_code') }}" placeholder="e.g. 302001" required>
+                            <input type="text" name="postal_code" id="checkoutPincode" maxlength="6" class="form-input" value="{{ old('postal_code') }}" placeholder="e.g. 302001" required onblur="checkCheckoutPincode()" oninput="if(this.value.length===6) checkCheckoutPincode()">
+                            <div id="checkoutPincodeNotice" style="display:none; font-size:0.78rem; margin-top:6px; padding:6px 10px; border-radius:4px;"></div>
                         </div>
 
                         <div class="form-group">
@@ -70,6 +71,40 @@
                             <input type="text" class="form-input" value="India" readonly style="background-color: #EFE7DA;">
                         </div>
                     </div>
+
+                    <script>
+                        async function checkCheckoutPincode() {
+                            const pin = (document.getElementById('checkoutPincode')?.value || '').trim();
+                            const box = document.getElementById('checkoutPincodeNotice');
+                            if (!/^[1-9][0-9]{5}$/.test(pin)) {
+                                box.style.display = 'none';
+                                return;
+                            }
+                            box.style.display = 'block';
+                            box.style.background = '#FEF3C7';
+                            box.style.color = '#92400E';
+                            box.innerText = 'Checking Shiprocket courier availability...';
+                            try {
+                                const r = await fetch("{{ route('delivery.check_pincode') }}", {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                                    body: JSON.stringify({ pincode: pin })
+                                });
+                                const data = await r.json();
+                                if (r.ok && data.serviceable) {
+                                    box.style.background = '#F0FDF4';
+                                    box.style.color = '#166534';
+                                    box.innerHTML = `✓ Express delivery available via <strong>${data.courier_name}</strong> (Est. ${data.etd})`;
+                                } else {
+                                    box.style.background = '#FEF2F2';
+                                    box.style.color = '#B91C1C';
+                                    box.innerText = '⚠ ' + (data.message || 'Courier delivery limited for this PIN.');
+                                }
+                            } catch (e) {
+                                box.style.display = 'none';
+                            }
+                        }
+                    </script>
 
                     <!-- Payment Method Section -->
                     <h3 style="font-family: var(--font-serif); font-size: 1.6rem; margin: 30px 0 16px; border-bottom: 1px solid #DFD5C4; padding-bottom: 10px;">

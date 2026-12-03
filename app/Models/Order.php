@@ -29,6 +29,12 @@ class Order extends Model
         'payment_status',
         'order_status',
         'tracking_reference',
+        'courier_name',
+        'awb_code',
+        'shiprocket_order_id',
+        'shiprocket_shipment_id',
+        'estimated_delivery',
+        'delivery_status',
         'notes',
     ];
 
@@ -52,6 +58,21 @@ class Order extends Model
     public function statusHistories()
     {
         return $this->hasMany(OrderStatusHistory::class)->orderBy('created_at', 'desc');
+    }
+
+    public function shipments()
+    {
+        return $this->hasMany(Shipment::class)->orderBy('id', 'desc');
+    }
+
+    public function latestShipment()
+    {
+        return $this->hasOne(Shipment::class)->latestOfMany();
+    }
+
+    public function forwardShipment()
+    {
+        return $this->hasOne(Shipment::class)->where('type', 'forward')->latestOfMany();
     }
 
     public function getFormattedTotalAttribute(): string
