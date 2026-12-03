@@ -9,7 +9,7 @@ on:
 
 env:
   REGISTRY: registry.gitlab.com
-  IMAGE_NAME: your-gitlab-group/your-project/divingems
+  IMAGE_NAME: registry.gitlab.com/easylauncher/elks/divingems
   STACK_NAME: divingems
   APP_DIR: /srv/apps/divingems
   APP_PORT: "8080"
@@ -21,7 +21,7 @@ jobs:
   # --------------------------------------------------
   validate:
     name: Validate Application
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, cl-ks-build]
 
     if: github.ref == 'refs/heads/qa'
 
@@ -60,7 +60,7 @@ jobs:
   # --------------------------------------------------
   build-and-push:
     name: Build and Push Image
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, cl-ks-build]
     needs: validate
 
     outputs:
@@ -102,7 +102,7 @@ jobs:
   # --------------------------------------------------
   prepare-server:
     name: Prepare Production Server
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, cl-ks-build]
     needs: build-and-push
 
     steps:
@@ -124,7 +124,7 @@ jobs:
   # --------------------------------------------------
   deploy:
     name: Deploy to Production
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, cl-ks-build]
     environment: qa
     needs:
       - build-and-push
