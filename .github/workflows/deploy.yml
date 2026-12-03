@@ -103,6 +103,7 @@ jobs:
   prepare-server:
     name: Prepare Production Server
     runs-on: [self-hosted, cl-ks-build]
+    environment: qa
     needs: build-and-push
 
     steps:
