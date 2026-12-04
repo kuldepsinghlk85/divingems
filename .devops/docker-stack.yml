@@ -5,7 +5,7 @@ services:
   divingems:
     image: ${APP_IMAGE}
     ports:
-      - 8081:8081
+      - 8082:8081
     env_file:
       - .env
     environment:
@@ -16,7 +16,7 @@ services:
     networks:
       - divingems_net
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/up"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8082/up"]
       interval: 30s
       timeout: 10s
       retries: 3
