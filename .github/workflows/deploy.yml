@@ -278,17 +278,13 @@ jobs:
 
             if [ "$HEALTH_SUCCESS" != "true" ]; then
               echo "Application health check failed."
-
               docker service ps "$SERVICE_NAME" --no-trunc || true
               docker service logs --tail 100 "$SERVICE_NAME" || true
-
-              echo "Attempting rollback..."
-
               docker service rollback "$SERVICE_NAME" || true
-
               exit 1
             fi
 
+            echo "Application health check passed."
             echo "DivingEMS production deployment completed successfully."
 
             docker service ls
