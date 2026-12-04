@@ -12,7 +12,7 @@ env:
   IMAGE_NAME: easylauncher/elks/divingems
   STACK_NAME: divingems
   APP_DIR: /srv/apps/divingems
-  APP_PORT: "8082"
+  APP_PORT: "8090"
 
 jobs:
 
