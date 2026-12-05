@@ -146,6 +146,12 @@ else
 fi
 
 # Run product catalog seeder automatically.
+log "Creating production catalog prerequisites..."
+php artisan db:seed \
+    --class=ProductionCatalogPrerequisitesSeeder \
+    --force \
+    --no-interaction
+
 log "Running Official30ProductCatalogSeeder..."
 
 php artisan db:seed \
