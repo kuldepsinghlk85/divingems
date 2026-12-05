@@ -145,6 +145,16 @@ else
     log "Seed images directory not found; skipping image restoration."
 fi
 
+# Run product catalog seeder automatically.
+log "Running Official30ProductCatalogSeeder..."
+
+php artisan db:seed \
+    --class=Official30ProductCatalogSeeder \
+    --force \
+    --no-interaction
+
+log "Official30ProductCatalogSeeder completed."
+
 # Laravel cache preparation.
 log "Clearing route cache..."
 php artisan route:clear --no-interaction
