@@ -13,6 +13,13 @@ class AdminHomepageDesignerController extends Controller
 {
     public function index()
     {
+        if (HomepageSection::count() <= 1) {
+            \Illuminate\Support\Facades\Artisan::call('db:seed', [
+                '--class' => 'Database\\Seeders\\HomepageDesignerSeeder',
+                '--force' => true,
+            ]);
+        }
+
         $sections = HomepageSection::with('category')
             ->orderBy('display_order')
             ->get();

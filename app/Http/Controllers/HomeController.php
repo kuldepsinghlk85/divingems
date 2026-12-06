@@ -28,6 +28,13 @@ class HomeController extends Controller
      */
     protected function loadHomepageData(): array
     {
+        if (HomepageSection::count() <= 1) {
+            \Illuminate\Support\Facades\Artisan::call('db:seed', [
+                '--class' => 'Database\\Seeders\\HomepageDesignerSeeder',
+                '--force' => true,
+            ]);
+        }
+
         // 1. Dynamic Homepage Sections ordered by display_order
         $sections = HomepageSection::with(['category.products' => function ($q) {
             $q->where('is_active', true)->orderBy('id', 'asc')->take(8);
