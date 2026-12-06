@@ -34,6 +34,7 @@ use App\Http\Controllers\PageController;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/mobile', [HomeController::class, 'mobile'])->name('mobile.home');
 
 // Collections & Catalog
 Route::get('/collections', [ProductController::class, 'index'])->name('collections');
