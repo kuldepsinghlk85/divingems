@@ -169,6 +169,14 @@ php artisan db:seed \
     --no-interaction
 log "DatabaseSeeder completed successfully."
 
+# Run HomepageDesignerSeeder so homepage sections (Hero, Categories, etc.) are populated.
+log "Running HomepageDesignerSeeder..."
+php artisan db:seed \
+    --class=HomepageDesignerSeeder \
+    --force \
+    --no-interaction
+log "HomepageDesignerSeeder completed successfully."
+
 # Laravel cache preparation.
 log "Clearing route cache..."
 php artisan route:clear --no-interaction
