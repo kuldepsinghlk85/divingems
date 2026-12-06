@@ -161,6 +161,14 @@ php artisan db:seed \
 
 log "Official30ProductCatalogSeeder completed."
 
+# Run DatabaseSeeder for client demo data.
+log "Running DatabaseSeeder for client demo data..."
+php artisan db:seed \
+    --class=DatabaseSeeder \
+    --force \
+    --no-interaction
+log "DatabaseSeeder completed successfully."
+
 # Laravel cache preparation.
 log "Clearing route cache..."
 php artisan route:clear --no-interaction
