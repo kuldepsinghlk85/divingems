@@ -15,6 +15,19 @@ class HomeController extends Controller
 {
     public function index()
     {
+        return view('home', $this->loadHomepageData());
+    }
+
+    public function mobile()
+    {
+        return view('mobile.home', $this->loadHomepageData());
+    }
+
+    /**
+     * Load shared storefront data for desktop and mobile homepages.
+     */
+    protected function loadHomepageData(): array
+    {
         // 1. Dynamic Homepage Sections ordered by display_order
         $sections = HomepageSection::with(['category.products' => function ($q) {
             $q->where('is_active', true)->orderBy('id', 'asc')->take(8);
@@ -81,7 +94,7 @@ class HomeController extends Controller
             }
         }
 
-        return view('home', compact(
+        return compact(
             'sections',
             'circleCategories',
             'slides',
@@ -90,6 +103,6 @@ class HomeController extends Controller
             'zodiacSigns',
             'journalArticles',
             'socialLinks'
-        ));
+        );
     }
 }
