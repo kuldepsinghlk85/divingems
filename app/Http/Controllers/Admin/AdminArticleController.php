@@ -27,9 +27,30 @@ class AdminArticleController extends Controller
 
     public function create()
     {
-        $categories = ArticleCategory::all();
+        $categories = $this->getArticleCategories();
         $products = Product::where('is_active', true)->orderBy('name')->get();
         return view('admin.articles.create', compact('categories', 'products'));
+    }
+
+    /**
+     * Load article categories, seeding default categories if the table is empty.
+     */
+    protected function getArticleCategories()
+    {
+        if (ArticleCategory::count() === 0) {
+            foreach ([
+                ['name' => 'Gemstone Wisdom', 'slug' => 'gemstone-wisdom'],
+                ['name' => 'Zodiac & Astrology', 'slug' => 'zodiac-astrology'],
+                ['name' => 'Sacred Rituals', 'slug' => 'sacred-rituals'],
+                ['name' => 'Crystal Care Guide', 'slug' => 'crystal-care-guide'],
+                ['name' => 'Rudraksha & Malas', 'slug' => 'rudraksha-malas'],
+                ['name' => 'Vastu & Energy', 'slug' => 'vastu-energy'],
+            ] as $cat) {
+                ArticleCategory::firstOrCreate(['slug' => $cat['slug']], $cat);
+            }
+        }
+
+        return ArticleCategory::orderBy('name')->get();
     }
 
     public function store(Request $request)
@@ -119,7 +140,7 @@ class AdminArticleController extends Controller
     public function edit(int $id)
     {
         $article = Article::findOrFail($id);
-        $categories = ArticleCategory::all();
+        $categories = $this->getArticleCategories();
         $products = Product::where('is_active', true)->orderBy('name')->get();
         return view('admin.articles.edit', compact('article', 'categories', 'products'));
     }
