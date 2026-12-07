@@ -115,8 +115,8 @@ RUN cp /usr/local/etc/php/php.ini-production /usr/local/etc/php/php.ini \
         echo "display_startup_errors = Off"; \
         echo "log_errors = On"; \
         echo "error_log = /proc/self/fd/2"; \
-        echo "upload_max_filesize = 20M"; \
-        echo "post_max_size = 25M"; \
+        echo "upload_max_filesize = 64M"; \
+        echo "post_max_size = 64M"; \
         echo "memory_limit = 256M"; \
         echo "max_execution_time = 60"; \
         echo "opcache.enable = 1"; \

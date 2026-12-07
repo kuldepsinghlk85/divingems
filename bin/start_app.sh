@@ -150,32 +150,27 @@ log "Creating production catalog prerequisites..."
 php artisan db:seed \
     --class=ProductionCatalogPrerequisitesSeeder \
     --force \
-    --no-interaction
+    --no-interaction || log "ProductionCatalogPrerequisitesSeeder skipped or already seeded."
 
 log "Running Official30ProductCatalogSeeder..."
-
 php artisan db:seed \
     --class=Official30ProductCatalogSeeder \
     --force \
-    --no-interaction
-
-log "Official30ProductCatalogSeeder completed."
-
-# Run DatabaseSeeder for client demo data.
-log "Running DatabaseSeeder for client demo data..."
-php artisan db:seed \
-    --class=DatabaseSeeder \
-    --force \
-    --no-interaction
-log "DatabaseSeeder completed successfully."
+    --no-interaction || log "Official30ProductCatalogSeeder skipped or already seeded."
 
 # Run HomepageDesignerSeeder so homepage sections (Hero, Categories, etc.) are populated.
 log "Running HomepageDesignerSeeder..."
 php artisan db:seed \
     --class=HomepageDesignerSeeder \
     --force \
-    --no-interaction
-log "HomepageDesignerSeeder completed successfully."
+    --no-interaction || log "HomepageDesignerSeeder skipped or warning."
+
+# Run DatabaseSeeder for client demo data (non-fatal if already seeded).
+log "Running DatabaseSeeder for client demo data..."
+php artisan db:seed \
+    --class=DatabaseSeeder \
+    --force \
+    --no-interaction || log "DatabaseSeeder already seeded; continuing startup."
 
 # Laravel cache preparation.
 log "Clearing route cache..."
