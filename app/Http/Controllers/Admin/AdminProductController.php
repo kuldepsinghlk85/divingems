@@ -93,23 +93,23 @@ class AdminProductController extends Controller
             $product->zodiacSigns()->sync($request->zodiac_signs);
         }
 
-        // 1. Primary Image from media picker or upload
+        // 1. Primary Image from uploaded file first, then media picker path
         $hasPrimary = false;
-        if ($request->filled('image_path')) {
-            ProductImage::create([
-                'product_id' => $product->id,
-                'image_path' => $request->image_path,
-                'is_primary' => true,
-                'display_order' => 1,
-            ]);
-            $hasPrimary = true;
-        } elseif ($request->hasFile('image')) {
+        if ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
             $file->move(public_path('images/uploads'), $filename);
             ProductImage::create([
                 'product_id' => $product->id,
                 'image_path' => 'images/uploads/' . $filename,
+                'is_primary' => true,
+                'display_order' => 1,
+            ]);
+            $hasPrimary = true;
+        } elseif ($request->filled('image_path')) {
+            ProductImage::create([
+                'product_id' => $product->id,
+                'image_path' => $request->image_path,
                 'is_primary' => true,
                 'display_order' => 1,
             ]);
@@ -245,12 +245,29 @@ class AdminProductController extends Controller
                 ->delete();
         }
 
+        // 1b. Update display_order of remaining images if reordered
+        if ($request->filled('image_order') && is_array($request->image_order)) {
+            foreach ($request->image_order as $orderIdx => $imgId) {
+                ProductImage::where('product_id', $product->id)
+                    ->where('id', (int) $imgId)
+                    ->update(['display_order' => $orderIdx + 1]);
+            }
+        }
+
         // 2. Set primary image from existing images if specified
         if ($request->filled('primary_image_id')) {
             ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
             ProductImage::where('product_id', $product->id)
                 ->where('id', $request->primary_image_id)
                 ->update(['is_primary' => true]);
+        }
+
+        // Ensure a primary image exists if any images remain
+        if (!ProductImage::where('product_id', $product->id)->where('is_primary', true)->exists()) {
+            $firstImg = ProductImage::where('product_id', $product->id)->orderBy('display_order')->orderBy('id')->first();
+            if ($firstImg) {
+                $firstImg->update(['is_primary' => true]);
+            }
         }
 
         // 3. New primary cover image (from single cover picker or upload)
@@ -309,6 +326,17 @@ class AdminProductController extends Controller
         ActivityLog::log('Updated product: ' . $product->name, 'Product', $product->id);
 
         return redirect()->route('admin.products.edit', $product->id)->with('success', 'Product updated successfully.');
+    }
+
+    public function toggleStatus(int $id)
+    {
+        $product = Product::findOrFail($id);
+        $product->is_active = !$product->is_active;
+        $product->save();
+
+        ActivityLog::log('Toggled product visibility: ' . $product->name . ' (' . ($product->is_active ? 'Active' : 'Hidden') . ')');
+
+        return back()->with('success', $product->name . ' is now ' . ($product->is_active ? 'Active (Visible)' : 'Hidden') . '.');
     }
 
     public function destroy(int $id)

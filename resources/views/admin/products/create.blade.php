@@ -201,7 +201,7 @@
                     <div style="text-align: center; margin-bottom: 12px;">
                         <img id="productCoverPreview" src="{{ asset('images/products/scorpio-bracelet.png') }}" style="width: 110px; height: 110px; object-fit: cover; border-radius: 6px; border: 1px solid #EAE0CE; margin: 0 auto; display: block;">
                     </div>
-                    <input type="hidden" name="image_path" id="productImagePathInput" value="images/products/scorpio-bracelet.png">
+                    <input type="hidden" name="image_path" id="productImagePathInput" value="">
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         <button type="button" class="btn-admin-gold" style="justify-content: center; font-size: 12px; padding: 7px 12px;" onclick="openMediaPicker('#productImagePathInput', '#productCoverPreview')">
                             🖼 Select from Media Library
@@ -213,7 +213,13 @@
 
                 <!-- Categories Selection -->
                 <div class="admin-card">
-                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 14px;">Collections</h3>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin: 0;">Collections</h3>
+                        <label style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: #8C6426; cursor: pointer;">
+                            <input type="checkbox" onchange="document.querySelectorAll('input[name=\'categories[]\']').forEach(cb => cb.checked = this.checked)">
+                            <span>Select All</span>
+                        </label>
+                    </div>
                     <div style="display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto;">
                         @foreach($categories as $cat)
                             <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer;">
@@ -226,7 +232,13 @@
 
                 <!-- Zodiac Signs Selection -->
                 <div class="admin-card">
-                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 14px;">Zodiac Signs</h3>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin: 0;">Zodiac Signs</h3>
+                        <label style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: #8C6426; cursor: pointer;">
+                            <input type="checkbox" onchange="document.querySelectorAll('input[name=\'zodiac_signs[]\']').forEach(cb => cb.checked = this.checked)">
+                            <span>Select All</span>
+                        </label>
+                    </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 200px; overflow-y: auto;">
                         @foreach($zodiacSigns as $z)
                             <label style="display: flex; align-items: center; gap: 6px; font-size: 0.84rem; cursor: pointer;">

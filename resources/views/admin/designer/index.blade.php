@@ -728,6 +728,20 @@
                 }
             });
         };
+
+        // Preserve scroll position when toggling or reordering homepage modules
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedY = sessionStorage.getItem('hd_scroll_y');
+            if (savedY !== null) {
+                window.scrollTo(0, parseInt(savedY, 10) || 0);
+                sessionStorage.removeItem('hd_scroll_y');
+            }
+            document.querySelectorAll('form').forEach(f => {
+                f.addEventListener('submit', () => {
+                    sessionStorage.setItem('hd_scroll_y', String(window.scrollY));
+                });
+            });
+        });
     </script>
 
 @endsection
