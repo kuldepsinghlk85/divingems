@@ -87,11 +87,12 @@
                             {{ $p->formatted_price }}
                         </td>
                         <td>
-                            @if($p->is_active)
-                                <span class="status-pill status-delivered">● Active</span>
-                            @else
-                                <span class="status-pill status-processing">○ Draft</span>
-                            @endif
+                            <form action="{{ route('admin.products.toggle', $p->id) }}" method="POST" style="display:inline;" onsubmit="sessionStorage.setItem('prod_scroll_y', String(window.scrollY));">
+                                @csrf
+                                <button type="submit" class="status-pill {{ $p->is_active ? 'status-delivered' : 'status-processing' }}" style="border:none; cursor:pointer;" title="Click to toggle Visible / Hidden">
+                                    {{ $p->is_active ? '● Active' : '○ Hidden' }}
+                                </button>
+                            </form>
                         </td>
                         <td style="text-align: right;">
                             <div style="display: inline-flex; gap: 6px; align-items: center;">
@@ -124,5 +125,15 @@
             {{ $products->links() }}
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const y = sessionStorage.getItem('prod_scroll_y');
+            if (y !== null) {
+                window.scrollTo(0, parseInt(y, 10) || 0);
+                sessionStorage.removeItem('prod_scroll_y');
+            }
+        });
+    </script>
 
 @endsection

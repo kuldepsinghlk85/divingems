@@ -306,7 +306,7 @@
             <!-- Right Sidebar Column -->
             <div>
                 <!-- Save Box -->
-                <div class="admin-card" style="margin-bottom: 24px; position: sticky; top: 80px;">
+                <div class="admin-card" style="margin-bottom: 24px;">
                     <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin-bottom: 14px; border-bottom: 1px solid #FAF7F2; padding-bottom: 8px;">
                         Publish Controls
                     </h3>
@@ -338,23 +338,29 @@
                     @if($product->images && $product->images->count() > 0)
                         <div style="margin-bottom: 14px;">
                             <label style="font-size: 11px; font-weight: 700; color: #78716C; text-transform: uppercase; margin-bottom: 6px; display: block;">
-                                Existing Photos (Select Primary / Delete)
+                                Existing Photos (Reorder / Cover / Delete)
                             </label>
-                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px;">
+                            <div id="deletedPhotosBucket"></div>
+                            <div id="existingPhotosGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px;">
                                 @foreach($product->images as $img)
-                                    <div style="border: 1px solid {{ $img->is_primary ? '#D4AF37' : '#EAE0CE' }}; border-radius: 6px; padding: 6px; background: #FFF; position: relative; text-align: center; box-shadow: {{ $img->is_primary ? '0 0 0 2px rgba(212, 175, 55, 0.3)' : 'none' }};">
+                                    <div class="existing-photo-card" style="border: 1px solid {{ $img->is_primary ? '#D4AF37' : '#EAE0CE' }}; border-radius: 6px; padding: 6px; background: #FFF; position: relative; text-align: center; box-shadow: {{ $img->is_primary ? '0 0 0 2px rgba(212, 175, 55, 0.3)' : 'none' }};">
+                                        <input type="hidden" name="image_order[]" value="{{ $img->id }}">
                                         <img src="{{ $img->url }}" alt="Product Photo" style="width: 100%; height: 75px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 6px;">
-                                        
+
+                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 4px;">
+                                            <button type="button" onclick="moveExistingPhoto(this, -1)" title="Move Left" style="flex:1; background:#FAF7F2; border:1px solid #EAE0CE; border-radius:4px; font-size:11px; padding:2px 0; cursor:pointer;">←</button>
+                                            <button type="button" onclick="moveExistingPhoto(this, 1)" title="Move Right" style="flex:1; background:#FAF7F2; border:1px solid #EAE0CE; border-radius:4px; font-size:11px; padding:2px 0; cursor:pointer;">→</button>
+                                        </div>
+
                                         <div style="display: flex; align-items: center; justify-content: space-between; font-size: 10px;">
                                             <label style="display: flex; align-items: center; gap: 3px; cursor: pointer;" title="Set as Primary Cover">
                                                 <input type="radio" name="primary_image_id" value="{{ $img->id }}" {{ $img->is_primary ? 'checked' : '' }}>
                                                 <span style="font-weight: 600; color: {{ $img->is_primary ? '#8C6426' : '#666' }};">Cover</span>
                                             </label>
 
-                                            <label style="display: flex; align-items: center; gap: 2px; cursor: pointer; color: #DC2626;" title="Mark to Delete">
-                                                <input type="checkbox" name="delete_image_ids[]" value="{{ $img->id }}">
-                                                <span>✕</span>
-                                            </label>
+                                            <button type="button" onclick="removeExistingPhoto(this, {{ $img->id }})" style="background:#FEE2E2; border:1px solid #FECACA; color:#DC2626; border-radius:4px; font-size:10px; font-weight:600; padding:1px 6px; cursor:pointer;" title="Delete Photo">
+                                                Delete
+                                            </button>
                                         </div>
                                     </div>
                                 @endforeach
@@ -366,7 +372,7 @@
                         </div>
                     @endif
 
-                    <input type="hidden" name="image_path" id="editProductImagePathInput" value="{{ $product->featured_image }}">
+                    <input type="hidden" name="image_path" id="editProductImagePathInput" value="">
 
                     <!-- Actions to Add More Photos -->
                     <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
@@ -414,7 +420,13 @@
 
                 <!-- Collections -->
                 <div class="admin-card" style="margin-bottom: 24px;">
-                    <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin-bottom: 14px;">Collections</h3>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin: 0;">Collections</h3>
+                        <label style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: #8C6426; cursor: pointer;">
+                            <input type="checkbox" onchange="document.querySelectorAll('input[name=\'categories[]\']').forEach(cb => cb.checked = this.checked)">
+                            <span>Select All</span>
+                        </label>
+                    </div>
                     <div style="display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto;">
                         @php $selectedCats = $product->categories->pluck('id')->toArray(); @endphp
                         @foreach($categories as $cat)
@@ -428,7 +440,13 @@
 
                 <!-- Zodiac Signs -->
                 <div class="admin-card">
-                    <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin-bottom: 14px;">Zodiac Associations</h3>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin: 0;">Zodiac Associations</h3>
+                        <label style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: #8C6426; cursor: pointer;">
+                            <input type="checkbox" onchange="document.querySelectorAll('input[name=\'zodiac_signs[]\']').forEach(cb => cb.checked = this.checked)">
+                            <span>Select All</span>
+                        </label>
+                    </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 200px; overflow-y: auto;">
                         @php $selectedZodiacs = $product->zodiacSigns->pluck('id')->toArray(); @endphp
                         @foreach($zodiacSigns as $z)
@@ -670,6 +688,34 @@
                 });
             }
         });
+
+        function moveExistingPhoto(btn, direction) {
+            const card = btn.closest('.existing-photo-card');
+            const grid = document.getElementById('existingPhotosGrid');
+            if (!card || !grid) return;
+            if (direction < 0 && card.previousElementSibling) {
+                grid.insertBefore(card, card.previousElementSibling);
+            } else if (direction > 0 && card.nextElementSibling) {
+                grid.insertBefore(card.nextElementSibling, card);
+            }
+        }
+
+        function removeExistingPhoto(btn, imgId) {
+            const card = btn.closest('.existing-photo-card');
+            const bucket = document.getElementById('deletedPhotosBucket');
+            if (!card || !bucket) return;
+            const wasPrimary = card.querySelector('input[name="primary_image_id"]')?.checked;
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'delete_image_ids[]';
+            input.value = imgId;
+            bucket.appendChild(input);
+            card.remove();
+            if (wasPrimary) {
+                const nextRadio = document.querySelector('#existingPhotosGrid input[name="primary_image_id"]');
+                if (nextRadio) nextRadio.checked = true;
+            }
+        }
     </script>
 
 
