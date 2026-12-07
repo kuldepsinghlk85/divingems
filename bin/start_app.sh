@@ -165,6 +165,13 @@ php artisan db:seed \
     --force \
     --no-interaction || log "HomepageDesignerSeeder skipped or warning."
 
+# Sync local journal articles and categories to production.
+log "Running LocalArticlesSyncSeeder..."
+php artisan db:seed \
+    --class=LocalArticlesSyncSeeder \
+    --force \
+    --no-interaction || log "LocalArticlesSyncSeeder skipped or warning."
+
 # Run DatabaseSeeder for client demo data (non-fatal if already seeded).
 log "Running DatabaseSeeder for client demo data..."
 php artisan db:seed \
