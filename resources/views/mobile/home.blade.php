@@ -273,10 +273,10 @@
     <!-- TAB 1: HOME -->
     <div id="tab-home" class="m-tab-panel active">
         <section class="m-hero">
-            <div class="m-hero-track">
+            <div class="m-hero-track" id="mHeroTrack">
                 @forelse($slides as $slide)
-                    @php $slideImg = $slide->image ?? $slide->image_path ?? 'images/hero/hero-1.jpg'; @endphp
-                    <div class="m-hero-slide" style="background-image: url('{{ asset($slideImg) }}');">
+                    @php $slideBg = !empty($slide->background_image) ? asset($slide->background_image) : asset('images/hero/scorpio-hero.png'); @endphp
+                    <div class="m-hero-slide" style="background-image: url('{{ $slideBg }}');">
                         <div class="m-hero-content">
                             <div class="m-hero-eyebrow">{{ $slide->subtitle ?? 'GEMS · JEWELS · DIVINE' }}</div>
                             <h1 class="m-hero-title">{{ $slide->title ?? 'Adorn your faith. Express your light.' }}</h1>
@@ -284,7 +284,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="m-hero-slide" style="background: linear-gradient(135deg, #1c1917, #44403c);">
+                    <div class="m-hero-slide" style="background-image: url('{{ asset('images/hero/scorpio-hero.png') }}');">
                         <div class="m-hero-content">
                             <div class="m-hero-eyebrow">GEMS · JEWELS · DIVINE</div>
                             <h1 class="m-hero-title">Adorn your faith. Express your light.</h1>
@@ -293,6 +293,13 @@
                     </div>
                 @endforelse
             </div>
+            @if($slides->count() > 1)
+                <div id="mHeroDots" style="position:absolute;bottom:10px;right:14px;z-index:5;display:flex;gap:6px;">
+                    @foreach($slides as $sIdx => $slide)
+                        <button type="button" onclick="goMobileSlide({{ $sIdx }})" class="m-hero-dot" style="width:{{ $sIdx === 0 ? '18px' : '7px' }};height:7px;border-radius:999px;border:none;background:{{ $sIdx === 0 ? 'var(--gold-light)' : 'rgba(255,255,255,0.45)' }};transition:all 0.25s;"></button>
+                    @endforeach
+                </div>
+            @endif
         </section>
 
         @if($circleCategories->isNotEmpty())
@@ -702,9 +709,28 @@
             }
         }
 
+        let mHeroIdx = 0;
+        function goMobileSlide(idx) {
+            const track = document.getElementById('mHeroTrack');
+            if (!track) return;
+            const total = track.querySelectorAll('.m-hero-slide').length;
+            if (total <= 1) return;
+            mHeroIdx = (idx + total) % total;
+            track.scrollTo({ left: mHeroIdx * track.clientWidth, behavior: 'smooth' });
+            document.querySelectorAll('.m-hero-dot').forEach((d, i) => {
+                d.style.width = i === mHeroIdx ? '18px' : '7px';
+                d.style.background = i === mHeroIdx ? 'var(--gold-light)' : 'rgba(255,255,255,0.45)';
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const tab = new URLSearchParams(window.location.search).get('tab');
             if (tab) switchMobileTab(tab);
+
+            const track = document.getElementById('mHeroTrack');
+            if (track && track.querySelectorAll('.m-hero-slide').length > 1) {
+                setInterval(() => goMobileSlide(mHeroIdx + 1), 4500);
+            }
         });
 
         function toggleMobileDrawer() {
