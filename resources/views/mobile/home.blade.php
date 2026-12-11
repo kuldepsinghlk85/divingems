@@ -328,12 +328,17 @@
                 <div class="m-prod-grid">
                     @foreach($featuredProducts->take(8) as $product)
                         <button type="button"
-                                onclick="openMobileProduct({{ $product->id }}, {{ json_encode($product->name) }}, {{ (float) $product->price }}, {{ json_encode($product->main_image_url) }}, {{ json_encode(Str::limit(strip_tags($product->short_description ?? $product->description ?? 'Certified natural crystal & sacred design.'), 140)) }})"
+                                onclick="openMobileProduct({{ $product->id }}, {{ json_encode($product->name) }}, {{ (float) ($product->effective_price ?? 0) }}, {{ json_encode($product->main_image_url) }}, {{ json_encode(Str::limit(strip_tags($product->short_description ?? $product->description ?? 'Certified natural crystal & sacred design.'), 140)) }})"
                                 class="m-prod-card">
                             <img src="{{ $product->main_image_url }}" alt="{{ $product->name }}" class="m-prod-img">
                             <div class="m-prod-body">
                                 <div class="m-prod-title">{{ $product->name }}</div>
-                                <div class="m-prod-price">₹{{ number_format((float) $product->price, 0) }}</div>
+                                <div class="m-prod-price">
+                                    {{ $product->formatted_price }}
+                                    @if($product->has_discount)
+                                        <span style="font-size: 0.72rem; color: #999; text-decoration: line-through; margin-left: 4px; font-weight: 400;">₹{{ number_format((float) $product->price, 0) }}</span>
+                                    @endif
+                                </div>
                             </div>
                         </button>
                     @endforeach
@@ -390,14 +395,19 @@
             <div class="m-prod-grid" id="mobileShopGrid">
                 @foreach($featuredProducts as $product)
                     <button type="button"
-                            onclick="openMobileProduct({{ $product->id }}, {{ json_encode($product->name) }}, {{ (float) $product->price }}, {{ json_encode($product->main_image_url) }}, {{ json_encode(Str::limit(strip_tags($product->short_description ?? $product->description ?? 'Certified natural crystal & sacred design.'), 140)) }})"
+                            onclick="openMobileProduct({{ $product->id }}, {{ json_encode($product->name) }}, {{ (float) ($product->effective_price ?? 0) }}, {{ json_encode($product->main_image_url) }}, {{ json_encode(Str::limit(strip_tags($product->short_description ?? $product->description ?? 'Certified natural crystal & sacred design.'), 140)) }})"
                             class="m-prod-card mobile-shop-item"
                             data-name="{{ strtolower($product->name) }}"
-                            data-cat="{{ $product->category->slug ?? '' }}">
+                            data-cat="{{ $product->categories->pluck('slug')->implode(' ') }}">
                         <img src="{{ $product->main_image_url }}" alt="{{ $product->name }}" class="m-prod-img">
                         <div class="m-prod-body">
                             <div class="m-prod-title">{{ $product->name }}</div>
-                            <div class="m-prod-price">₹{{ number_format((float) $product->price, 0) }}</div>
+                            <div class="m-prod-price">
+                                {{ $product->formatted_price }}
+                                @if($product->has_discount)
+                                    <span style="font-size: 0.72rem; color: #999; text-decoration: line-through; margin-left: 4px; font-weight: 400;">₹{{ number_format((float) $product->price, 0) }}</span>
+                                @endif
+                            </div>
                         </div>
                     </button>
                 @endforeach

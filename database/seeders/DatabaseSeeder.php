@@ -144,7 +144,7 @@ class DatabaseSeeder extends Seeder
             'is_featured' => true,
             'is_active' => true,
             'care_guide' => 'Your jewellery stays beautiful for longer with simple, mindful habits. Keep your pieces away from perfumes, lotions, and harsh cleaners, as the chemicals can dull their natural shine and affect the finish over time. Store each piece separately, ideally in a soft pouch or a lined jewellery box.',
-            'delivery_returns' => 'Each piece is inspected, energetically cleansed, and packed with care in a premium protective presentation box. We provide complimentary insured delivery across India within 3-5 business days. International shipping is calculated at checkout.',
+            'delivery_returns' => 'Each piece is inspected, energetically cleansed, and packed with care in secure tamper-evident packaging. We provide insured delivery across India within 5-7 business days. Returns: ₹100/- Delivery Charge + ₹50 Admin Cost applicable. Return conditions applied as per DIVINGEMS Policy.',
         ]);
         $scorpio->categories()->attach($categories['zodiac-bracelets']->id);
         $scorpio->zodiacSigns()->attach($zodiacMap['scorpio']->id);

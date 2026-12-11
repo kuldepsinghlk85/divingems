@@ -556,7 +556,7 @@
         function convertTextToHtml(text) {
             if (!text || !text.trim()) return '';
             const clean = text.trim();
-            if (clean.startsWith('<div') || clean.startsWith('<p>')) return clean;
+            if (/<(p|div|h[1-6]|ul|ol|li|table|section|article|blockquote|br|strong|em)\b/i.test(clean)) return clean;
             const paras = clean.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
             const body = paras.map(p => '  <p>' + p.replace(/\n/g, '<br>') + '</p>').join('\n');
             return '<div class="product-editorial-overview">\n' + body + '\n</div>';

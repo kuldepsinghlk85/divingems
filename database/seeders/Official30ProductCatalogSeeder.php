@@ -82,7 +82,7 @@ HTML;
                 'is_active' => true,
                 'is_combo' => false,
                 'care_guide' => $careGuide,
-                'delivery_returns' => "Delivered in DIVINGEMS signature sacred velvet presentation box with authenticity certificate. Fast 2-4 day dispatch across India with full transit insurance.",
+                'delivery_returns' => "Delivered with authenticity certificate in secure tamper-evident packaging. Insured delivery across India within 5-7 business days. Returns: ₹100/- Delivery Charge + ₹50 Admin Cost applicable. Return conditions applied as per DIVINGEMS Policy.",
                 'meta_title' => "{$item['name']} ({$item['name_hindi']}) | DIVINGEMS",
                 'meta_description' => "Shop 100% authentic {$item['name']} ({$item['name_hindi']}) with laboratory identification report. Certified spiritual gemstone jewellery at DIVINGEMS.",
             ]);

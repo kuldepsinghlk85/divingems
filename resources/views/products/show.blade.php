@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $product->name . ' — DIVINGEMS.com')
-@section('meta_description', $product->short_description)
+@section('meta_description', strip_tags($product->short_description))
 
 @section('content')
 
@@ -108,26 +108,44 @@
                 </div>
 
                 <!-- Price or Price on request -->
-                <div class="product-price-label">
-                    {{ $product->formatted_price }}
+                <div class="product-price-label" style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
+                    <span>{{ $product->formatted_price }}</span>
+                    @if($product->has_discount)
+                        <span style="font-size: 1.05rem; color: #8C867B; text-decoration: line-through; font-weight: 400;">
+                            ₹{{ number_format($product->price, 0) }}
+                        </span>
+                    @endif
                 </div>
 
                 <!-- Size / Variant Selector -->
+                @php
+                    $haystack = strtolower($product->name . ' ' . $product->slug . ' ' . $product->categories->pluck('name')->implode(' '));
+                    $hasBeadSpec = $product->specifications->contains(function ($s) {
+                        $k = strtolower($s->spec_key ?? '');
+                        $v = strtolower($s->spec_value ?? '');
+                        return str_contains($k, 'bead') || str_contains($v, '8.00 mm') || str_contains($v, '8 mm') || str_contains($v, '8mm');
+                    });
+                    $isNonBracelet = str_contains($haystack, 'mala') || str_contains($haystack, 'pyramid') || str_contains($haystack, 'bag') || str_contains($haystack, 'yantra') || str_contains($haystack, 'ring') || str_contains($haystack, 'pendant');
+                    $isBracelet = str_contains($haystack, 'bracelet') || ($hasBeadSpec && !$isNonBracelet);
+                    if ($isBracelet) {
+                        $sizes = collect([
+                            (object)['id' => $product->variants->first()->id ?? null, 'size' => '8 mm'],
+                        ]);
+                    } elseif ($product->variants->isNotEmpty()) {
+                        $sizes = $product->variants;
+                    } else {
+                        $sizes = collect([
+                            (object)['id' => null, 'size' => 'Standard'],
+                        ]);
+                    }
+                    $defaultSize = $sizes->first()->size ?? '8 mm';
+                @endphp
                 <div class="variant-selector-group">
                     <div class="variant-label">Size:</div>
                     <div class="variant-pills-row" id="sizeSelectorRow">
-                        @php
-                            $sizes = $product->variants->isNotEmpty() 
-                                ? $product->variants 
-                                : collect([
-                                    (object)['id' => null, 'size' => '16 cm'],
-                                    (object)['id' => null, 'size' => '18 cm'],
-                                    (object)['id' => null, 'size' => '20 cm'],
-                                ]);
-                        @endphp
                         @foreach($sizes as $idx => $v)
                             <button type="button" 
-                                    class="variant-pill-btn {{ ($v->size === '18 cm' || $idx === 1) ? 'active' : '' }}"
+                                    class="variant-pill-btn {{ $idx === 0 ? 'active' : '' }}"
                                     onclick="selectSize('{{ $v->size }}', '{{ $v->id }}', this)">
                                 {{ $v->size }}
                             </button>
@@ -156,8 +174,8 @@
                     <form action="{{ route('cart.add') }}" method="POST" id="addToCartForm" style="margin-bottom: 10px;">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <input type="hidden" name="variant_id" id="selectedVariantId" value="{{ $product->variants->first()->id ?? '' }}">
-                        <input type="hidden" name="size" id="selectedSizeInput" value="18 cm">
+                        <input type="hidden" name="variant_id" id="selectedVariantId" value="{{ $sizes->first()->id ?? '' }}">
+                        <input type="hidden" name="size" id="selectedSizeInput" value="{{ $defaultSize }}">
                         <input type="hidden" name="quantity" id="selectedQuantityInput" value="1">
                         <button type="submit" class="btn-enquire">
                             Add to Shopping Bag →
@@ -238,9 +256,9 @@
 
                 <!-- Description excerpt -->
                 @if($product->short_description)
-                    <p style="font-size: 0.95rem; color: #57534E; line-height: 1.6; margin-top: 16px;">
-                        {{ $product->short_description }}
-                    </p>
+                    <div style="font-size: 0.95rem; color: #57534E; line-height: 1.6; margin-top: 16px;">
+                        {!! $product->short_description !!}
+                    </div>
                 @endif
             </div>
         </div>
@@ -258,12 +276,15 @@
             <div class="product-description-grid">
                 <div class="product-description-text">
                     <h3>A piece with personal meaning.</h3>
-                    <p>
-                        {{ $product->description ?: 'Thoughtfully designed, this bracelet brings together striking natural beads and clear crystal accents, centred with a detailed zodiac symbol. It reflects the intensity, depth and self-assured spirit often associated with this sacred talisman.' }}
-                    </p>
-                    <p>
-                        With its bold yet refined look, it pairs effortlessly with everyday styles — from casual to formal — adding a distinctive and personal touch to your jewellery collection.
-                    </p>
+                    @php
+                        $rawDescription = $product->description ?: '';
+                        if ($rawDescription !== '' && (str_contains($rawDescription, '&lt;') || str_contains($rawDescription, '&gt;'))) {
+                            $rawDescription = html_entity_decode($rawDescription, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                        }
+                    @endphp
+                    <div class="product-description-html" style="font-size: 0.96rem; color: #3D3832; line-height: 1.75;">
+                        {!! $rawDescription !== '' ? $rawDescription : '<p>Thoughtfully designed, this bracelet brings together striking natural beads and clear crystal accents, centred with a detailed zodiac symbol. It reflects the intensity, depth and self-assured spirit often associated with this sacred talisman.</p><p>With its bold yet refined look, it pairs effortlessly with everyday styles — from casual to formal — adding a distinctive and personal touch to your jewellery collection.</p>' !!}
+                    </div>
 
                     <!-- Specifications Table in Description -->
                     <table class="specifications-table">
@@ -309,8 +330,6 @@
                                 </div>
                             @endforeach
                         </div>
-                    @elseif(file_exists(public_path('images/products/scorpio-macro-desc.png')))
-                        <img src="{{ asset('images/products/scorpio-macro-desc.png') }}" alt="{{ $product->name }} Macro Detail">
                     @endif
                 </div>
             </div>
@@ -340,20 +359,41 @@
         <div class="product-tab-content" id="tab-care">
             <div style="background-color: #F8F3EA; border: 1px solid #DFD5C4; padding: 24px; border-radius: 4px; max-width: 800px;">
                 <h4 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 14px;">Preserving Your Sacred Jewellery</h4>
-                <p style="font-size: 0.95rem; color: #4D4841; line-height: 1.7; margin-bottom: 14px;">
-                    {{ $product->care_guide ?: 'Your jewellery stays beautiful for longer with simple, mindful habits. Keep your pieces away from perfumes, lotions, and harsh cleaners, as the chemicals can dull their natural shine and affect the finish over time. Store each piece separately in a soft pouch or a lined jewellery box.' }}
-                </p>
+                <div style="font-size: 0.95rem; color: #4D4841; line-height: 1.7; margin-bottom: 14px;">
+                    {!! $product->care_guide ?: 'Your jewellery stays beautiful for longer with simple, mindful habits. Keep your pieces away from perfumes, lotions, and harsh cleaners, as the chemicals can dull their natural shine and affect the finish over time. Store each piece separately in a soft pouch or a lined jewellery box.' !!}
+                </div>
                 <a href="{{ route('journal.show', 'small-rituals-for-lasting-beauty') }}" style="color: #9C712C; font-weight: 600; font-size: 0.9rem;">Read our full Jewellery Care Guide →</a>
             </div>
         </div>
 
         <!-- Tab 4: Delivery & Returns -->
         <div class="product-tab-content" id="tab-delivery">
+            @php
+                $deliveryText = $product->delivery_returns ?: 'Each order is consecrated, energetically cleansed, and packed with reverence in secure tamper-evident packaging. All shipments are fully insured in transit.';
+                if (str_contains($deliveryText, '&lt;') || str_contains($deliveryText, '&gt;')) {
+                    $deliveryText = html_entity_decode($deliveryText, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                }
+                // Remove any Velvet Presentation Box / Presentation Box mention and normalize delivery window to 5-7 Days
+                $deliveryText = preg_replace('/[^.]*\bvelvet\s*(?:presentation\s*)?box\b[^.]*\.?/i', '', $deliveryText);
+                $deliveryText = preg_replace('/\b(?:a\s+premium\s+protective\s+)?presentation\s*box\b/i', 'secure tamper-evident packaging', $deliveryText);
+                $deliveryText = preg_replace('/\b(1[\s\-–]+2|2[\s\-–]+4|3[\s\-–]+5)\s*(business\s+)?days?\b/i', '5-7 business days', $deliveryText);
+                $deliveryText = trim($deliveryText);
+                if ($deliveryText === '') {
+                    $deliveryText = 'Each order is consecrated, energetically cleansed, and packed with reverence in secure tamper-evident packaging. All shipments are fully insured in transit.';
+                }
+            @endphp
             <div style="background-color: #F8F3EA; border: 1px solid #DFD5C4; padding: 24px; border-radius: 4px; max-width: 800px;">
-                <h4 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 14px;">Insured Delivery & Hassle-Free Returns</h4>
-                <p style="font-size: 0.95rem; color: #4D4841; line-height: 1.7;">
-                    {{ $product->delivery_returns ?: 'Each order is consecrated, energetically cleansed, and packed with reverence in tamper-evident packaging. All shipments are fully insured in transit.' }}
-                </p>
+                <h4 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 14px;">Insured Delivery &amp; Hassle-Free Returns</h4>
+                <div style="font-size: 0.95rem; color: #4D4841; line-height: 1.7; margin-bottom: 14px;">
+                    {!! $deliveryText !!}
+                </div>
+                <div style="background: #FFFDF9; border: 1px solid #EAE0CE; border-radius: 4px; padding: 14px 16px; font-size: 0.9rem; color: #2B2824; line-height: 1.65;">
+                    <div><strong>Estimated Delivery Time:</strong> 5–7 Days across India (Insured Transit).</div>
+                    <div style="margin-top: 6px;">
+                        <strong>Return Policy:</strong> ₹100/- Delivery Charge + ₹50 Admin Cost will be deducted on returns. Return conditions applied as per DIVINGEMS Policy.
+                        <a href="{{ route('returns') }}" style="color: #9C712C; font-weight: 600; margin-left: 6px;">Read Full Return Policy →</a>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -390,7 +430,12 @@
                         <h3 class="product-card-title">
                             <a href="{{ route('products.show', $rel->slug) }}">{{ $rel->name }}</a>
                         </h3>
-                        <div class="product-card-price">{{ $rel->formatted_price }}</div>
+                        <div class="product-card-price">
+                            {{ $rel->formatted_price }}
+                            @if($rel->has_discount)
+                                <span style="font-size: 0.85rem; color: #8C867B; text-decoration: line-through; margin-left: 6px; font-weight: 400;">₹{{ number_format($rel->price, 0) }}</span>
+                            @endif
+                        </div>
                         <div class="product-card-actions">
                             <a href="{{ route('products.show', $rel->slug) }}" class="btn-outline-card">
                                 View Details →
@@ -421,7 +466,12 @@
                         <img src="{{ $recent->main_image_url }}" alt="{{ $recent->name }}" class="recent-product-img">
                         <div class="recent-product-info">
                             <h4 class="recent-product-title">{{ $recent->name }}</h4>
-                            <div class="recent-product-price">{{ $recent->formatted_price }}</div>
+                            <div class="recent-product-price">
+                                {{ $recent->formatted_price }}
+                                @if($recent->has_discount)
+                                    <span style="font-size: 0.82rem; color: #8C867B; text-decoration: line-through; margin-left: 6px; font-weight: 400;">₹{{ number_format($recent->price, 0) }}</span>
+                                @endif
+                            </div>
                             <a href="{{ route('products.show', $recent->slug) }}" class="btn-outline-card" style="width: auto; display: inline-flex; padding: 6px 14px;">
                                 View Details →
                             </a>
@@ -462,8 +512,8 @@
 
 @push('scripts')
 <script>
-    let currentSelectedSize = '18 cm';
-    let currentVariantId = '';
+    let currentSelectedSize = '{{ $defaultSize }}';
+    let currentVariantId = '{{ $sizes->first()->id ?? '' }}';
     let currentQuantity = 1;
 
     const mediaSlides = [

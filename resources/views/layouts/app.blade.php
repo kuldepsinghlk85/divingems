@@ -273,8 +273,16 @@
             </div>
 
             <!-- Footer Bottom -->
-            <div class="footer-bottom">
+            <div class="footer-bottom" style="flex-wrap: wrap; gap: 12px;">
                 <div>© {{ date('Y') }} DIVINGEMS.com. All Rights Reserved. · Reg No: <strong>09AUDPK6610P2Z7</strong></div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span style="font-size: 0.72rem; color: #A8A29E; margin-right: 4px;">WE ACCEPT:</span>
+                    <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border: 1px solid #3F3A34; border-radius: 3px; color: #E7E5E4;">VISA</span>
+                    <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border: 1px solid #3F3A34; border-radius: 3px; color: #E7E5E4;">MASTERCARD</span>
+                    <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border: 1px solid #3F3A34; border-radius: 3px; color: #E7E5E4;">RuPay</span>
+                    <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border: 1px solid #3F3A34; border-radius: 3px; color: #E7E5E4;">UPI / QR</span>
+                    <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border: 1px solid #3F3A34; border-radius: 3px; color: #E7E5E4;">BANK TRANSFER</span>
+                </div>
                 <div class="footer-legal-links">
                     <a href="{{ route('privacy') }}">Privacy Policy</a>
                     <a href="{{ route('returns') }}">Returns & Refunds</a>

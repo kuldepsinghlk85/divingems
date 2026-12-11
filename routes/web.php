@@ -44,6 +44,7 @@ Route::get('/product/{slug}', [ProductController::class, 'show'])->name('product
 // The DIVINGEMS Journal
 Route::get('/journal', [JournalController::class, 'index'])->name('journal.index');
 Route::get('/journal/{slug}', [JournalController::class, 'show'])->name('journal.show');
+Route::get('/care-guide', fn() => app(JournalController::class)->show('small-rituals-for-lasting-beauty'))->name('care.guide');
 
 // Community
 Route::get('/community', function () {

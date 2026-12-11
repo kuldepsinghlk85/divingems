@@ -61,24 +61,14 @@
                         3. Delivery Timelines
                     </h2>
                     <p style="margin-bottom: 16px; color: #4A4641;">
-                        Once dispatched, estimated delivery transit times across India are:
+                        Once dispatched, estimated delivery time across India is <strong>5–7 Days</strong>:
                     </p>
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 16px;">
                         <div style="background: #FAF7F2; border: 1px solid #EAE0CE; border-radius: 6px; padding: 20px; text-align: center;">
-                            <div style="font-size: 11px; font-weight: 700; color: #8A6418; letter-spacing: 1px; text-transform: uppercase;">METRO CITIES</div>
-                            <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; font-weight: 700; color: #141414; margin: 6px 0;">2–4 Days</div>
-                            <div style="font-size: 0.85rem; color: #736B63;">Delhi NCR, Mumbai, Bengaluru, etc.</div>
-                        </div>
-                        <div style="background: #FAF7F2; border: 1px solid #EAE0CE; border-radius: 6px; padding: 20px; text-align: center;">
-                            <div style="font-size: 11px; font-weight: 700; color: #8A6418; letter-spacing: 1px; text-transform: uppercase;">OTHER URBAN AREAS</div>
-                            <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; font-weight: 700; color: #141414; margin: 6px 0;">3–6 Days</div>
-                            <div style="font-size: 0.85rem; color: #736B63;">State capitals & major tier 2/3 cities</div>
-                        </div>
-                        <div style="background: #FAF7F2; border: 1px solid #EAE0CE; border-radius: 6px; padding: 20px; text-align: center;">
-                            <div style="font-size: 11px; font-weight: 700; color: #8A6418; letter-spacing: 1px; text-transform: uppercase;">REGIONAL & REMOTE</div>
-                            <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; font-weight: 700; color: #141414; margin: 6px 0;">5–8 Days</div>
-                            <div style="font-size: 0.85rem; color: #736B63;">Interior districts & remote pin codes</div>
+                            <div style="font-size: 11px; font-weight: 700; color: #8A6418; letter-spacing: 1px; text-transform: uppercase;">STANDARD INDIA DELIVERY</div>
+                            <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; font-weight: 700; color: #141414; margin: 6px 0;">5–7 Days</div>
+                            <div style="font-size: 0.85rem; color: #736B63;">Metro, Urban &amp; Regional Pin Codes</div>
                         </div>
                     </div>
 

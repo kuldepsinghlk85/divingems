@@ -80,20 +80,20 @@ class HomeController extends Controller
         foreach ($sections as $section) {
             if (in_array($section->type, ['product_grid_4', 'product_grid_3', 'exclusive_gemstones', 'yantras_grid'])) {
                 if ($section->category_id && $section->category) {
-                    $sectionProducts = $section->category->products()
-                        ->where('is_active', true)
+                    $catIds = array_merge([$section->category->id], $section->category->subcategories()->pluck('id')->toArray());
+                    $sectionProducts = Product::where('is_active', true)
+                        ->whereHas('categories', function ($q) use ($catIds) {
+                            $q->whereIn('categories.id', $catIds);
+                        })
+                        ->with('images')
+                        ->orderBy('is_featured', 'desc')
+                        ->orderBy('id', 'asc')
                         ->take($section->columns ?: 4)
                         ->get();
-
-                    if ($sectionProducts->isEmpty()) {
-                        $sectionProducts = Product::where('is_active', true)
-                            ->inRandomOrder()
-                            ->take($section->columns ?: 4)
-                            ->get();
-                    }
                 } else {
                     $sectionProducts = Product::where('is_active', true)
                         ->where('is_featured', true)
+                        ->with('images')
                         ->take($section->columns ?: 4)
                         ->get();
                 }

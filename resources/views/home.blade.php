@@ -267,10 +267,12 @@
                                         @if($product->price_type === 'on_request' || is_null($product->price))
                                             <span class="modular-card-price-request">Price on request</span>
                                         @else
-                                            <span class="modular-card-price">₹{{ number_format($product->price, 0) }}</span>
-                                            <span style="font-size: 12px; color: #999; text-decoration: line-through;">
-                                                ₹{{ number_format($product->price * 1.25, 0) }}
-                                            </span>
+                                            <span class="modular-card-price">{{ $product->formatted_price }}</span>
+                                            @if($product->has_discount)
+                                                <span style="font-size: 12px; color: #999; text-decoration: line-through;">
+                                                    ₹{{ number_format($product->price, 0) }}
+                                                </span>
+                                            @endif
                                         @endif
                                     </div>
 
@@ -339,7 +341,12 @@
                                         @if($product->price_type === 'on_request' || is_null($product->price))
                                             <span class="modular-card-price-request">Price on request</span>
                                         @else
-                                            <span class="modular-card-price">₹{{ number_format($product->price, 0) }}</span>
+                                            <span class="modular-card-price">{{ $product->formatted_price }}</span>
+                                            @if($product->has_discount)
+                                                <span style="font-size: 12px; color: #999; text-decoration: line-through;">
+                                                    ₹{{ number_format($product->price, 0) }}
+                                                </span>
+                                            @endif
                                         @endif
                                     </div>
 
@@ -602,7 +609,12 @@
                                         <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
                                     </h3>
                                     <div class="modular-card-price-row">
-                                        <span class="modular-card-price">₹{{ number_format($product->price ?: 2950, 0) }}</span>
+                                        <span class="modular-card-price">{{ $product->price ? $product->formatted_price : '₹2,950' }}</span>
+                                        @if($product->has_discount)
+                                            <span style="font-size: 12px; color: #999; text-decoration: line-through;">
+                                                ₹{{ number_format($product->price, 0) }}
+                                            </span>
+                                        @endif
                                     </div>
                                     <a href="{{ route('products.show', $product->slug) }}" class="modular-card-cta">
                                         VIEW SACRED FRAME →
