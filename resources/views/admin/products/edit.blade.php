@@ -546,7 +546,7 @@
         function convertHtmlToCleanText(html) {
             if (!html) return '';
             let clean = html.replace(/<br\s*[\/]?>/gi, '\n');
-            clean = clean.replace(/<\/p>/gi, '\n\n');
+            clean = clean.replace(/<\/(p|h[1-6]|div|li|tr)>/gi, '\n\n');
             clean = clean.replace(/<[^>]+>/g, '');
             clean = clean.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
             const paras = clean.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
@@ -669,7 +669,7 @@
                     updateEditDescWordCount(origDesc.value);
                 }
 
-                ['input', 'paste', 'change', 'keyup'].forEach(evt => {
+                ['input', 'paste', 'change'].forEach(evt => {
                     origDesc.addEventListener(evt, () => setTimeout(syncEditDescOriginalToHtml, 15));
                 });
 

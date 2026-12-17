@@ -4,6 +4,15 @@
 @section('meta_description', strip_tags($product->short_description))
 
 @section('content')
+    <style>
+        .product-description-html p { margin-bottom: 12px; }
+        .product-description-html h2,
+        .product-description-html h3,
+        .product-description-html h4 { font-family: var(--font-serif); color: #141414; margin: 16px 0 8px; }
+        .product-description-html ul,
+        .product-description-html ol { padding-left: 20px; margin-bottom: 12px; }
+        .product-description-html li { margin-bottom: 6px; }
+    </style>
 
     <!-- Breadcrumbs -->
     <div class="container-wide">
@@ -278,12 +287,25 @@
                     <h3>A piece with personal meaning.</h3>
                     @php
                         $rawDescription = $product->description ?: '';
-                        if ($rawDescription !== '' && (str_contains($rawDescription, '&lt;') || str_contains($rawDescription, '&gt;'))) {
-                            $rawDescription = html_entity_decode($rawDescription, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                        for ($i = 0; $i < 3; $i++) {
+                            if ($rawDescription !== '' && (str_contains($rawDescription, '&lt;') || str_contains($rawDescription, '&gt;'))) {
+                                $rawDescription = html_entity_decode($rawDescription, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                            } else {
+                                break;
+                            }
                         }
+                        $hasHtmlTags = $rawDescription !== '' && preg_match('/<[a-z][\s\S]*>/i', $rawDescription);
                     @endphp
                     <div class="product-description-html" style="font-size: 0.96rem; color: #3D3832; line-height: 1.75;">
-                        {!! $rawDescription !== '' ? $rawDescription : '<p>Thoughtfully designed, this bracelet brings together striking natural beads and clear crystal accents, centred with a detailed zodiac symbol. It reflects the intensity, depth and self-assured spirit often associated with this sacred talisman.</p><p>With its bold yet refined look, it pairs effortlessly with everyday styles — from casual to formal — adding a distinctive and personal touch to your jewellery collection.</p>' !!}
+                        @if($rawDescription !== '')
+                            @if($hasHtmlTags)
+                                {!! $rawDescription !!}
+                            @else
+                                {!! nl2br(e($rawDescription)) !!}
+                            @endif
+                        @else
+                            <p>Thoughtfully designed, this bracelet brings together striking natural beads and clear crystal accents, centred with a detailed zodiac symbol. It reflects the intensity, depth and self-assured spirit often associated with this sacred talisman.</p><p>With its bold yet refined look, it pairs effortlessly with everyday styles — from casual to formal — adding a distinctive and personal touch to your jewellery collection.</p>
+                        @endif
                     </div>
 
                     <!-- Specifications Table in Description -->
