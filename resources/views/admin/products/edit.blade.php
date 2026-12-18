@@ -682,7 +682,9 @@
             const productForm = document.querySelector('form[action*="products"]');
             if (productForm) {
                 productForm.addEventListener('submit', function() {
-                    if (origDesc && origDesc.value.trim() && (!htmlDesc.value || !htmlDesc.value.trim())) {
+                    const origPane = document.getElementById('editDescOriginalPane');
+                    const isOrigVisible = origPane && origPane.style.display !== 'none';
+                    if (origDesc && htmlDesc && (isOrigVisible || !htmlDesc.value.trim())) {
                         htmlDesc.value = convertTextToHtml(origDesc.value);
                     }
                 });

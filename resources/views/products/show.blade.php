@@ -265,8 +265,19 @@
 
                 <!-- Description excerpt -->
                 @if($product->short_description)
+                    @php
+                        $shortDesc = $product->short_description;
+                        for ($i = 0; $i < 3; $i++) {
+                            if (str_contains($shortDesc, '&lt;') || str_contains($shortDesc, '&gt;')) {
+                                $shortDesc = html_entity_decode($shortDesc, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                            } else {
+                                break;
+                            }
+                        }
+                        $shortHasHtml = preg_match('/<[a-z][\s\S]*>/i', $shortDesc);
+                    @endphp
                     <div style="font-size: 0.95rem; color: #57534E; line-height: 1.6; margin-top: 16px;">
-                        {!! $product->short_description !!}
+                        {!! $shortHasHtml ? $shortDesc : nl2br(e($shortDesc)) !!}
                     </div>
                 @endif
             </div>
