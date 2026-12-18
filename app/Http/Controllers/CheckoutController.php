@@ -46,14 +46,30 @@ class CheckoutController extends Controller
 
         $savedAddresses = auth()->check() ? auth()->user()->addresses : collect();
 
-        // Payment options - only configured options shown
+        // Payment options - COD, Bank Transfer / QR Barcode, and Cards / UPI
         $payments = [
             'cod' => ['name' => 'Cash on Delivery (Verified Orders)', 'enabled' => true, 'desc' => 'Pay cash upon delivery of your insured package.'],
-            'bank_transfer' => ['name' => 'Direct Bank Transfer / NEFT / IMPS', 'enabled' => true, 'desc' => 'Transfer directly to DIVINGEMS official merchant account.'],
-            'razorpay' => ['name' => 'Online Payment (Cards / UPI / NetBanking)', 'enabled' => (bool) StoreSetting::get('payments_configured', 0), 'desc' => 'Instant secure sandbox/gateway payment.'],
+            'bank_transfer' => ['name' => 'Direct Bank Transfer / UPI QR & Barcode', 'enabled' => true, 'desc' => 'Transfer via NEFT / IMPS or scan our official QR / Barcode below.'],
+            'razorpay' => ['name' => 'Credit / Debit Cards, UPI & NetBanking', 'enabled' => true, 'desc' => 'Visa, Mastercard, RuPay, Maestro, Amex, UPI & NetBanking.'],
         ];
 
-        return view('checkout.index', compact('cart', 'subtotal', 'coupon', 'discount', 'shipping', 'total', 'payments', 'savedAddresses'));
+        $bankDetails = $this->getBankAndPaymentDetails();
+
+        return view('checkout.index', compact('cart', 'subtotal', 'coupon', 'discount', 'shipping', 'total', 'payments', 'savedAddresses', 'bankDetails'));
+    }
+
+    protected function getBankAndPaymentDetails(): array
+    {
+        return [
+            'account_name' => StoreSetting::get('bank_account_name', 'DIVINGEMS HAUTE JEWELS'),
+            'bank_name' => StoreSetting::get('bank_name', 'HDFC Bank'),
+            'account_number' => StoreSetting::get('bank_account_number', '50200012345678'),
+            'ifsc' => StoreSetting::get('bank_ifsc', 'HDFC0001234'),
+            'instructions' => StoreSetting::get('bank_wire_instructions', 'Indira Nagar Branch, Lucknow. Please share payment screenshot with your Order Number.'),
+            'upi_id' => StoreSetting::get('upi_id', 'divingems@hdfcbank'),
+            'qr_image' => StoreSetting::get('payment_qr_image', ''),
+            'accepted_cards' => StoreSetting::get('accepted_cards', 'Visa, Mastercard, RuPay, Maestro, Amex, UPI'),
+        ];
     }
 
     public function process(Request $request, ShiprocketService $shiprocket)
@@ -212,7 +228,8 @@ class CheckoutController extends Controller
     public function confirmation(string $orderNumber)
     {
         $order = Order::where('order_number', '#' . $orderNumber)->with(['items', 'latestShipment'])->firstOrFail();
-        return view('checkout.confirmation', compact('order'));
+        $bankDetails = $this->getBankAndPaymentDetails();
+        return view('checkout.confirmation', compact('order', 'bankDetails'));
     }
 
     /**

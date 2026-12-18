@@ -114,12 +114,33 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public function getFormattedPriceAttribute(): string
+    public function getEffectivePriceAttribute(): ?float
     {
         if ($this->price_type === 'on_request' || empty($this->price)) {
+            return null;
+        }
+        if (!empty($this->sale_price) && (float) $this->sale_price > 0 && (float) $this->sale_price < (float) $this->price) {
+            return (float) $this->sale_price;
+        }
+        return (float) $this->price;
+    }
+
+    public function getHasDiscountAttribute(): bool
+    {
+        return $this->price_type !== 'on_request'
+            && !empty($this->price)
+            && !empty($this->sale_price)
+            && (float) $this->sale_price > 0
+            && (float) $this->sale_price < (float) $this->price;
+    }
+
+    public function getFormattedPriceAttribute(): string
+    {
+        $effective = $this->effective_price;
+        if (is_null($effective)) {
             return 'Price on request';
         }
-        return '₹' . number_format($this->sale_price ?: $this->price, 0);
+        return '₹' . number_format($effective, 0);
     }
 
     public function getTitleAttribute(): string
@@ -148,43 +169,51 @@ class Product extends Model
     /**
      * Get related products according to the strict specification:
      * 1. Use manually selected related products first
-     * 2. If none or insufficient, suggest active products from the same collection/category/zodiac
-     * 3. Exclude current, unpublished, and duplicates
+     * 2. Suggest active products from the same categories first (relevant category-wise)
+     * 3. Then suggest active products from the same zodiac signs if still needed
+     * 4. Exclude current, unpublished, and duplicates
      */
     public function getRelatedProducts(int $limit = 4)
     {
         $manual = $this->manualRelatedProducts()
             ->where('is_active', true)
+            ->with('images')
             ->get();
 
         $collected = collect($manual);
 
         if ($collected->count() < $limit) {
             $catIds = $this->categories->pluck('id')->toArray();
-            $zodiacIds = $this->zodiacSigns->pluck('id')->toArray();
-
             $existingIds = $collected->pluck('id')->push($this->id)->toArray();
 
-            $fallbackQuery = Product::where('is_active', true)
-                ->whereNotIn('id', $existingIds);
-
-            if (!empty($catIds) || !empty($zodiacIds)) {
-                $fallbackQuery->where(function ($q) use ($catIds, $zodiacIds) {
-                    if (!empty($catIds)) {
-                        $q->whereHas('categories', function ($catQ) use ($catIds) {
-                            $catQ->whereIn('categories.id', $catIds);
-                        });
-                    }
-                    if (!empty($zodiacIds)) {
-                        $q->orWhereHas('zodiacSigns', function ($zQ) use ($zodiacIds) {
-                            $zQ->whereIn('zodiac_signs.id', $zodiacIds);
-                        });
-                    }
-                });
+            if (!empty($catIds)) {
+                $sameCategory = Product::where('is_active', true)
+                    ->whereNotIn('id', $existingIds)
+                    ->whereHas('categories', function ($catQ) use ($catIds) {
+                        $catQ->whereIn('categories.id', $catIds);
+                    })
+                    ->with('images')
+                    ->take($limit - $collected->count())
+                    ->get();
+                $collected = $collected->concat($sameCategory);
             }
+        }
 
-            $fallbacks = $fallbackQuery->take($limit - $collected->count())->get();
-            $collected = $collected->concat($fallbacks);
+        if ($collected->count() < $limit) {
+            $zodiacIds = $this->zodiacSigns->pluck('id')->toArray();
+            $existingIds = $collected->pluck('id')->push($this->id)->toArray();
+
+            if (!empty($zodiacIds)) {
+                $sameZodiac = Product::where('is_active', true)
+                    ->whereNotIn('id', $existingIds)
+                    ->whereHas('zodiacSigns', function ($zQ) use ($zodiacIds) {
+                        $zQ->whereIn('zodiac_signs.id', $zodiacIds);
+                    })
+                    ->with('images')
+                    ->take($limit - $collected->count())
+                    ->get();
+                $collected = $collected->concat($sameZodiac);
+            }
         }
 
         // If still insufficient, fill with other active products
@@ -192,6 +221,7 @@ class Product extends Model
             $existingIds = $collected->pluck('id')->push($this->id)->toArray();
             $more = Product::where('is_active', true)
                 ->whereNotIn('id', $existingIds)
+                ->with('images')
                 ->take($limit - $collected->count())
                 ->get();
             $collected = $collected->concat($more);

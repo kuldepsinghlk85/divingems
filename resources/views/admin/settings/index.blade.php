@@ -18,7 +18,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.settings.update') }}" method="POST">
+    <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
             <!-- General & Brand -->
@@ -79,17 +79,17 @@
 
                 <div class="admin-form-group">
                     <label class="admin-label">Estimated Dispatch Days</label>
-                    <input type="text" name="dispatch_time" value="{{ $settings['dispatch_time'] ?? '2-4 business days (Insured Transit)' }}" class="admin-input">
+                    <input type="text" name="dispatch_time" value="{{ $settings['dispatch_time'] ?? '5-7 business days (Insured Transit)' }}" class="admin-input">
                 </div>
             </div>
 
             <!-- Payment & Security -->
             <div class="admin-card" style="grid-column: span 2;">
-                <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 16px; border-bottom: 1px solid #E8E5DF; padding-bottom: 10px;">Payment Gateways & Security</h2>
+                <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 16px; border-bottom: 1px solid #E8E5DF; padding-bottom: 10px;">Payment Gateways, Bank Details, Barcode (QR) &amp; Cards</h2>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                     <div>
-                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; margin-bottom: 10px; color: #A67C37;">UPI / Razorpay / Netbanking</h4>
+                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; margin-bottom: 10px; color: #A67C37;">Cards / UPI / Razorpay / Netbanking</h4>
                         <div class="admin-form-group">
                             <label class="admin-label">Payment Gateway Mode</label>
                             <select name="payment_mode" class="admin-select">
@@ -98,16 +98,49 @@
                             </select>
                         </div>
                         <div class="admin-form-group">
-                            <label class="admin-label">Sandbox Key ID</label>
+                            <label class="admin-label">Sandbox / Live Key ID</label>
                             <input type="text" name="razorpay_key" value="{{ $settings['razorpay_key'] ?? 'rzp_test_divingems_demo_key' }}" class="admin-input">
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-label">Accepted Cards &amp; Methods</label>
+                            <input type="text" name="accepted_cards" value="{{ $settings['accepted_cards'] ?? 'Visa, Mastercard, RuPay, Maestro, Amex, UPI' }}" class="admin-input">
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-label">Official UPI ID (for QR / Barcode)</label>
+                            <input type="text" name="upi_id" value="{{ $settings['upi_id'] ?? 'divingems@hdfcbank' }}" class="admin-input" placeholder="e.g. divingems@okhdfcbank">
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-label">Upload Payment QR / Barcode Image</label>
+                            <input type="file" name="payment_qr_image" accept="image/*" class="admin-input">
+                            @if(!empty($settings['payment_qr_image']) && file_exists(public_path($settings['payment_qr_image'])))
+                                <div style="margin-top: 8px;">
+                                    <img src="{{ asset($settings['payment_qr_image']) }}" alt="Payment QR" style="max-width: 120px; border: 1px solid #E8E5DF; border-radius: 4px; padding: 4px;">
+                                </div>
+                            @endif
                         </div>
                     </div>
 
                     <div>
-                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; margin-bottom: 10px; color: #A67C37;">Cash on Delivery (COD) / Direct Atelier Wire</h4>
+                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; margin-bottom: 10px; color: #A67C37;">Bank Account Details (NEFT / IMPS / RTGS)</h4>
                         <div class="admin-form-group">
-                            <label class="admin-label">Bank Wire / Atelier Transfer Details</label>
-                            <textarea name="bank_wire_instructions" class="admin-textarea" rows="3">{{ $settings['bank_wire_instructions'] ?? 'HDFC Bank, Account: 50200012345678, IFSC: HDFC0001234, Beneficiary: DIVINGEMS HAUTE JEWELS' }}</textarea>
+                            <label class="admin-label">Account Holder / Beneficiary Name</label>
+                            <input type="text" name="bank_account_name" value="{{ $settings['bank_account_name'] ?? 'DIVINGEMS HAUTE JEWELS' }}" class="admin-input">
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-label">Bank Name</label>
+                            <input type="text" name="bank_name" value="{{ $settings['bank_name'] ?? 'HDFC Bank' }}" class="admin-input">
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-label">Account Number</label>
+                            <input type="text" name="bank_account_number" value="{{ $settings['bank_account_number'] ?? '50200012345678' }}" class="admin-input">
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-label">IFSC Code</label>
+                            <input type="text" name="bank_ifsc" value="{{ $settings['bank_ifsc'] ?? 'HDFC0001234' }}" class="admin-input">
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-label">Branch / Additional Bank Instructions</label>
+                            <textarea name="bank_wire_instructions" class="admin-textarea" rows="2">{{ $settings['bank_wire_instructions'] ?? 'Indira Nagar Branch, Lucknow. Please share payment screenshot with your Order Number on WhatsApp/Email.' }}</textarea>
                         </div>
                     </div>
                 </div>

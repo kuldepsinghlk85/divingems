@@ -167,12 +167,20 @@
                     <div style="display: flex; flex-direction: column; gap: 12px;">
                         @foreach($payments as $methodKey => $p)
                             <label style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid {{ $p['enabled'] ? 'var(--border-card)' : '#E0E0E0' }}; border-radius: var(--radius-sm); background-color: {{ $p['enabled'] ? '#FFFFFF' : '#F5F5F5' }}; cursor: {{ $p['enabled'] ? 'pointer' : 'not-allowed' }}; opacity: {{ $p['enabled'] ? '1' : '0.6' }};">
-                                <input type="radio" name="payment_method" value="{{ $methodKey }}" {{ ($methodKey === 'cod' && $p['enabled']) ? 'checked' : '' }} {{ !$p['enabled'] ? 'disabled' : '' }} style="margin-top: 4px;">
-                                <div>
-                                    <div style="font-weight: 600; color: #222;">
-                                        {{ $p['name'] }}
+                                <input type="radio" name="payment_method" value="{{ $methodKey }}" {{ ($methodKey === 'cod' && $p['enabled']) ? 'checked' : '' }} {{ !$p['enabled'] ? 'disabled' : '' }} onchange="togglePaymentDetails('{{ $methodKey }}')" style="margin-top: 4px;">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 600; color: #222; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                        <span>{{ $p['name'] }}</span>
+                                        @if($methodKey === 'razorpay')
+                                            <span style="display: inline-flex; gap: 4px; align-items: center;">
+                                                <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border: 1px solid #D1D5DB; border-radius: 3px; color: #1E3A8A; background: #EFF6FF;">VISA</span>
+                                                <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border: 1px solid #D1D5DB; border-radius: 3px; color: #B91C1C; background: #FEF2F2;">MASTERCARD</span>
+                                                <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border: 1px solid #D1D5DB; border-radius: 3px; color: #0F766E; background: #F0FDFA;">RuPay</span>
+                                                <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border: 1px solid #D1D5DB; border-radius: 3px; color: #4338CA; background: #EEF2FF;">UPI</span>
+                                            </span>
+                                        @endif
                                         @if(!$p['enabled'])
-                                            <span style="font-size: 0.72rem; color: #D97706; background-color: #FEF3C7; padding: 2px 6px; border-radius: 4px; margin-left: 8px;">Setup Pending</span>
+                                            <span style="font-size: 0.72rem; color: #D97706; background-color: #FEF3C7; padding: 2px 6px; border-radius: 4px;">Setup Pending</span>
                                         @endif
                                     </div>
                                     <div style="font-size: 0.82rem; color: #666; margin-top: 2px;">{{ $p['desc'] }}</div>
@@ -180,6 +188,47 @@
                             </label>
                         @endforeach
                     </div>
+
+                    <!-- Bank Details, QR / Barcode & Accepted Cards Box -->
+                    <div id="bankQrDetailsBox" style="margin-top: 16px; background: #FFFDF9; border: 1px solid #DFD5C4; border-left: 4px solid #A67C37; border-radius: 6px; padding: 18px;">
+                        <div style="font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; color: #1C1917; margin-bottom: 12px;">
+                            Official Bank Details &amp; Scan QR / Barcode
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center;">
+                            <div style="font-size: 0.85rem; color: #44403C; line-height: 1.75;">
+                                <div><strong>Beneficiary:</strong> {{ $bankDetails['account_name'] }}</div>
+                                <div><strong>Bank Name:</strong> {{ $bankDetails['bank_name'] }}</div>
+                                <div><strong>Account No.:</strong> <span style="font-family: monospace; font-weight: 700; color: #141414;">{{ $bankDetails['account_number'] }}</span></div>
+                                <div><strong>IFSC Code:</strong> <span style="font-family: monospace; font-weight: 700; color: #141414;">{{ $bankDetails['ifsc'] }}</span></div>
+                                <div><strong>UPI ID:</strong> <span style="font-family: monospace; font-weight: 700; color: #9C712C;">{{ $bankDetails['upi_id'] }}</span></div>
+                                @if(!empty($bankDetails['instructions']))
+                                    <div style="margin-top: 6px; font-size: 0.78rem; color: #78716C;">{{ $bankDetails['instructions'] }}</div>
+                                @endif
+                            </div>
+                            <div style="text-align: center; background: #FFFFFF; border: 1px solid #EAE0CE; padding: 10px; border-radius: 6px;">
+                                @if(!empty($bankDetails['qr_image']) && file_exists(public_path($bankDetails['qr_image'])))
+                                    <img src="{{ asset($bankDetails['qr_image']) }}" alt="DIVINGEMS Payment QR Barcode" style="width: 120px; height: 120px; object-fit: contain; display: block; margin: 0 auto;">
+                                @else
+                                    @php
+                                        $upiUri = 'upi://pay?pa=' . urlencode($bankDetails['upi_id']) . '&pn=' . urlencode($bankDetails['account_name']) . '&am=' . number_format($total, 2, '.', '') . '&cu=INR';
+                                    @endphp
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ urlencode($upiUri) }}" alt="Scan UPI QR Barcode" style="width: 120px; height: 120px; display: block; margin: 0 auto;">
+                                @endif
+                                <div style="font-size: 0.7rem; font-weight: 700; color: #7D561F; margin-top: 6px; letter-spacing: 0.5px;">SCAN QR / BARCODE</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #DFD5C4; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.76rem; color: #57534E;">
+                            <span><strong>Accepted Cards &amp; Methods:</strong> {{ $bankDetails['accepted_cards'] }}</span>
+                        </div>
+                    </div>
+
+                    <script>
+                        function togglePaymentDetails(method) {
+                            const box = document.getElementById('bankQrDetailsBox');
+                            if (!box) return;
+                            box.style.borderColor = method === 'bank_transfer' ? '#A67C37' : '#DFD5C4';
+                        }
+                    </script>
 
                     <div class="form-group" style="margin-top: 20px;">
                         <label class="form-label">Order Notes / Auspicious Occasion Details (Optional)</label>

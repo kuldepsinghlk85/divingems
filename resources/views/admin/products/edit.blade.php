@@ -546,7 +546,7 @@
         function convertHtmlToCleanText(html) {
             if (!html) return '';
             let clean = html.replace(/<br\s*[\/]?>/gi, '\n');
-            clean = clean.replace(/<\/p>/gi, '\n\n');
+            clean = clean.replace(/<\/(p|h[1-6]|div|li|tr)>/gi, '\n\n');
             clean = clean.replace(/<[^>]+>/g, '');
             clean = clean.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
             const paras = clean.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
@@ -556,7 +556,7 @@
         function convertTextToHtml(text) {
             if (!text || !text.trim()) return '';
             const clean = text.trim();
-            if (clean.startsWith('<div') || clean.startsWith('<p>')) return clean;
+            if (/<(p|div|h[1-6]|ul|ol|li|table|section|article|blockquote|br|strong|em)\b/i.test(clean)) return clean;
             const paras = clean.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
             const body = paras.map(p => '  <p>' + p.replace(/\n/g, '<br>') + '</p>').join('\n');
             return '<div class="product-editorial-overview">\n' + body + '\n</div>';
@@ -669,7 +669,7 @@
                     updateEditDescWordCount(origDesc.value);
                 }
 
-                ['input', 'paste', 'change', 'keyup'].forEach(evt => {
+                ['input', 'paste', 'change'].forEach(evt => {
                     origDesc.addEventListener(evt, () => setTimeout(syncEditDescOriginalToHtml, 15));
                 });
 
@@ -682,7 +682,9 @@
             const productForm = document.querySelector('form[action*="products"]');
             if (productForm) {
                 productForm.addEventListener('submit', function() {
-                    if (origDesc && origDesc.value.trim() && (!htmlDesc.value || !htmlDesc.value.trim())) {
+                    const origPane = document.getElementById('editDescOriginalPane');
+                    const isOrigVisible = origPane && origPane.style.display !== 'none';
+                    if (origDesc && htmlDesc && (isOrigVisible || !htmlDesc.value.trim())) {
                         htmlDesc.value = convertTextToHtml(origDesc.value);
                     }
                 });

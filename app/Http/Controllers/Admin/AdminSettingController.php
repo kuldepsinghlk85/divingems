@@ -20,10 +20,24 @@ class AdminSettingController extends Controller
 
     public function updateSettings(Request $request)
     {
-        $fields = $request->except(['_token']);
+        $fields = $request->except(['_token', 'payment_qr_image']);
 
         foreach ($fields as $key => $val) {
             StoreSetting::set($key, $val);
+        }
+
+        if ($request->hasFile('payment_qr_image')) {
+            $request->validate([
+                'payment_qr_image' => 'image|mimes:png,jpg,jpeg,webp|max:2048',
+            ]);
+            $file = $request->file('payment_qr_image');
+            $dir = public_path('images/payments');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $filename = 'payment-qr-' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            StoreSetting::set('payment_qr_image', 'images/payments/' . $filename);
         }
 
         ActivityLog::log('Updated store settings', 'StoreSetting');

@@ -37,12 +37,12 @@ class DeliveryController extends Controller
             return response()->json([
                 'success' => true,
                 'serviceable' => true,
-                'etd' => now()->addDays(4)->format('M d, Y'),
-                'estimated_days' => '3-5',
+                'etd' => now()->addDays(6)->format('M d, Y'),
+                'estimated_days' => '5-7',
                 'courier_name' => 'Insured Express Courier',
                 'cod_available' => true,
                 'mode' => 'standard',
-                'message' => 'Insured delivery available to PIN ' . $delivery . ' within 3-5 business days.',
+                'message' => 'Insured delivery available to PIN ' . $delivery . ' within 5-7 business days.',
             ]);
         }
 

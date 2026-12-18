@@ -10,7 +10,12 @@
             @if($product->subtitle)
                 <div class="product-card-subtitle">({{ $product->subtitle }})</div>
             @endif
-            <div class="product-card-price">{{ $product->formatted_price }}</div>
+            <div class="product-card-price">
+                {{ $product->formatted_price }}
+                @if($product->has_discount)
+                    <span style="font-size: 0.85rem; color: #8C867B; text-decoration: line-through; margin-left: 6px; font-weight: 400;">₹{{ number_format($product->price, 0) }}</span>
+                @endif
+            </div>
             <div class="product-card-actions">
                 <a href="{{ route('products.show', $product->slug) }}" class="btn-outline-card">
                     VIEW DETAILS →

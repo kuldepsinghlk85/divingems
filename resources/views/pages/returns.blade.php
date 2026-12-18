@@ -124,8 +124,12 @@
                         <li><strong>Inspection:</strong> Once your return is received, we will inspect the item and notify you by email regarding the approval or rejection of your refund.</li>
                         <li><strong>Approval:</strong> If approved, your refund will be processed to the original payment method within <strong>5–7 business days</strong>.</li>
                         <li><strong>Bank Processing Time:</strong> Depending on your card issuer or bank, the credit may take an additional <strong>2–5 business days</strong> to reflect on your account.</li>
+                        <li><strong>Return Charges &amp; Deductions:</strong> A deduction of <strong>₹100/- Delivery Charge + ₹50 Admin Cost</strong> applies to returns. Return conditions applied as per DIVINGEMS Policy.</li>
                         <li><strong>Shipping Charges:</strong> Original shipping fees (if any) are non-refundable, except where the return is due to our error or transit damage.</li>
                     </ul>
+                    <div style="margin-top: 16px; background: #FFFDF9; border: 1px solid #EAE0CE; border-left: 4px solid #A67C37; border-radius: 4px; padding: 14px 18px; font-size: 0.94rem; color: #2B2824;">
+                        <strong>Important Return Note:</strong> ₹100/- Delivery Charge + ₹50 Admin Cost will be deducted on eligible returns. Return conditions applied as per DIVINGEMS Policy.
+                    </div>
                 </div>
 
                 <!-- Section 7 -->

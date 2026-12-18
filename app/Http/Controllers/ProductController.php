@@ -34,8 +34,9 @@ class ProductController extends Controller
         } elseif ($request->filled('category')) {
             $cat = Category::where('slug', $request->input('category'))->first();
             if ($cat) {
-                $query->whereHas('categories', function ($q) use ($cat) {
-                    $q->where('categories.id', $cat->id);
+                $categoryIds = array_merge([$cat->id], $cat->subcategories->pluck('id')->toArray());
+                $query->whereHas('categories', function ($q) use ($categoryIds) {
+                    $q->whereIn('categories.id', $categoryIds);
                 });
             }
         }

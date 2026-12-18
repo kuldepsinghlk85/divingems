@@ -43,6 +43,34 @@
                 </div>
             </div>
 
+            @if($order->payment_method === 'bank_transfer' && isset($bankDetails))
+                <div style="background: #FFFDF9; border: 1px solid #DFD5C4; border-left: 4px solid #A67C37; border-radius: 4px; padding: 18px; text-align: left; margin-bottom: 24px;">
+                    <div style="font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; color: #1C1917; margin-bottom: 10px;">
+                        Complete Your Bank Transfer / UPI QR Payment
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+                        <div style="font-size: 0.85rem; color: #44403C; line-height: 1.7;">
+                            <div><strong>Beneficiary:</strong> {{ $bankDetails['account_name'] }}</div>
+                            <div><strong>Bank Name:</strong> {{ $bankDetails['bank_name'] }}</div>
+                            <div><strong>Account No.:</strong> <strong>{{ $bankDetails['account_number'] }}</strong></div>
+                            <div><strong>IFSC Code:</strong> <strong>{{ $bankDetails['ifsc'] }}</strong></div>
+                            <div><strong>UPI ID:</strong> <strong style="color: #9C712C;">{{ $bankDetails['upi_id'] }}</strong></div>
+                        </div>
+                        <div style="text-align: center;">
+                            @if(!empty($bankDetails['qr_image']) && file_exists(public_path($bankDetails['qr_image'])))
+                                <img src="{{ asset($bankDetails['qr_image']) }}" alt="Payment QR" style="width: 110px; height: 110px; object-fit: contain; border: 1px solid #EAE0CE; padding: 4px; background: #fff;">
+                            @else
+                                @php
+                                    $upiUri = 'upi://pay?pa=' . urlencode($bankDetails['upi_id']) . '&pn=' . urlencode($bankDetails['account_name']) . '&am=' . number_format($order->total, 2, '.', '') . '&cu=INR';
+                                @endphp
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode($upiUri) }}" alt="Scan QR" style="width: 110px; height: 110px; border: 1px solid #EAE0CE; padding: 4px; background: #fff;">
+                            @endif
+                            <div style="font-size: 0.68rem; font-weight: 700; color: #7D561F; margin-top: 4px;">SCAN TO PAY</div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             <div style="display: flex; gap: 14px; justify-content: center;">
                 <a href="{{ route('order.track', ['order_number' => $order->order_number]) }}" class="btn-outline-card" style="width: auto; padding: 10px 20px;">
                     Track Order Status →
