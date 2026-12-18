@@ -1,0 +1,293 @@
+
+name: Divingems Production Deployment
+
+on:
+  push:
+    branches:
+      - qa
+  workflow_dispatch:
+
+env:
+  REGISTRY: registry.gitlab.com
+  IMAGE_NAME: easylauncher/elks/divingems
+  STACK_NAME: divingems
+  APP_DIR: /srv/apps/divingems
+  APP_PORT: "8090"
+
+jobs:
+
+  validate:
+    name: Validate Application
+    runs-on: [self-hosted, cl-ks-build]
+    if: github.ref == 'refs/heads/qa'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: curl, mbstring, pdo_mysql, mysqli, gd, opcache
+          coverage: none
+
+      - run: composer validate --no-check-publish
+
+      - run: bash -n bin/start_app.sh
+
+      - run: |
+          test -f .devops/Dockerfile
+          test -f .devops/docker-stack.yml
+          test -f bin/start_app.sh
+          echo "All required deployment files are present."
+
+      - run: |
+          find app bootstrap config database routes -type f -name "*.php" \
+            -print0 | xargs -0 -n1 php -l
+
+  build-and-push:
+    name: Build and Push Image
+    runs-on: [self-hosted, cl-ks-build]
+    needs: validate
+
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set Image Name
+        id: image
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${GITHUB_SHA}"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "Building image: $IMAGE"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.DIVINGEMS_BUILD_USERNAME }}
+          password: ${{ secrets.DIVINGEMS_BUILD_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: .devops/Dockerfile
+          push: true
+          tags: ${{ steps.image.outputs.image }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  prepare-server:
+    name: Prepare Production Server
+    runs-on: [self-hosted, cl-ks-build]
+    environment: qa
+    needs: build-and-push
+
+    steps:
+      - name: Create Deployment Directory
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ vars.REMOTE_HOST }}
+          username: ${{ vars.REMOTE_USER }}
+          key: ${{ secrets.REMOTE_SERVER_SSH_KEY }}
+          script: |
+            set -e
+            mkdir -p /srv/apps/divingems
+            echo "Production deployment directory is ready."
+
+  deploy:
+    name: Deploy to Production
+    runs-on: [self-hosted, cl-ks-build]
+    environment: qa
+    needs: [build-and-push, prepare-server]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy Docker Stack File
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ vars.REMOTE_HOST }}
+          username: ${{ vars.REMOTE_USER }}
+          key: ${{ secrets.REMOTE_SERVER_SSH_KEY }}
+          source: ".devops/docker-stack.yml"
+          target: "/srv/apps/divingems/"
+          strip_components: 1
+
+      - name: Deploy Application on Production Server
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          IMAGE: ${{ needs.build-and-push.outputs.image }}
+          REGISTRY: ${{ env.REGISTRY }}
+          REGISTRY_USERNAME: ${{ secrets.DIVINGEMS_DEPLOY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.DIVINGEMS_DEPLOY_TOKEN }}
+          APP_PORT: ${{ env.APP_PORT }}
+          STACK_NAME: ${{ env.STACK_NAME }}
+          APP_DIR: ${{ env.APP_DIR }}
+
+        with:
+          host: ${{ vars.REMOTE_HOST }}
+          username: ${{ vars.REMOTE_USER }}
+          key: ${{ secrets.REMOTE_SERVER_SSH_KEY }}
+          envs: IMAGE,REGISTRY,REGISTRY_USERNAME,REGISTRY_PASSWORD,APP_PORT,STACK_NAME,APP_DIR
+
+          script: |
+            set -Eeuo pipefail
+
+            echo "Starting DivingEMS production deployment..."
+
+            cd "$APP_DIR"
+
+            # --------------------------------------------------
+            # Phase 1: Validate deployment configuration
+            # --------------------------------------------------
+
+            echo "Validating deployment configuration..."
+
+            test -f "$APP_DIR/.env"
+            test -f "$APP_DIR/docker-stack.yml"
+
+            test -n "$IMAGE"
+            test -n "$APP_PORT"
+            test -n "$STACK_NAME"
+
+            docker info --format '{{.Swarm.ControlAvailable}}' | grep -q true
+
+            echo "Deployment configuration validation passed."
+
+            # --------------------------------------------------
+            # Phase 2: Prepare persistent directories
+            # --------------------------------------------------
+
+            echo "Preparing persistent directories..."
+
+            mkdir -p /opt/divingems/storage
+            mkdir -p /opt/divingems/public/images
+
+            chmod -R 775 /opt/divingems/storage
+            chmod -R 775 /opt/divingems/public/images
+
+            # --------------------------------------------------
+            # Phase 3: Login and pull image
+            # --------------------------------------------------
+
+            echo "Logging in to GitLab Container Registry..."
+
+            echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" \
+              -u "$REGISTRY_USERNAME" \
+              --password-stdin
+
+            echo "Pulling image: $IMAGE"
+
+            docker pull "$IMAGE"
+
+            # --------------------------------------------------
+            # Phase 4: Run database migrations
+            # --------------------------------------------------
+
+            echo "Running database migrations..."
+
+            docker run --rm \
+              --env-file "$APP_DIR/.env" \
+              -e RUN_MIGRATIONS=true \
+              --entrypoint /var/www/html/bin/start_app.sh \
+              "$IMAGE" \
+              --migrate-only
+
+            echo "Database migrations completed."
+
+            # --------------------------------------------------
+            # Phase 5: Deploy Docker Stack
+            # --------------------------------------------------
+
+            echo "Deploying Docker Stack..."
+
+            export APP_IMAGE="$IMAGE"
+
+            echo "Validating resolved Docker Stack image..."
+
+            docker stack config \
+              --compose-file "$APP_DIR/docker-stack.yml" |
+              grep -F "$APP_IMAGE"
+
+            echo "Docker Stack image validation passed."
+
+            docker stack deploy \
+              --with-registry-auth \
+              --resolve-image always \
+              --compose-file "$APP_DIR/docker-stack.yml" \
+              "$STACK_NAME"
+
+            # --------------------------------------------------
+            # Phase 6: Wait for service to become healthy
+            # --------------------------------------------------
+
+            echo "Waiting for application service..."
+
+            SERVICE_NAME="${STACK_NAME}_divingems"
+            DEPLOYMENT_SUCCESS=false
+
+            for i in $(seq 1 60); do
+
+              REPLICAS=$(docker service ls \
+                --filter "name=$SERVICE_NAME" \
+                --format '{{.Replicas}}' | head -n1)
+
+              echo "Current replicas: ${REPLICAS:-not available}"
+
+              if [ "$REPLICAS" = "1/1" ]; then
+                DEPLOYMENT_SUCCESS=true
+                break
+              fi
+
+              sleep 10
+            done
+
+            if [ "$DEPLOYMENT_SUCCESS" != "true" ]; then
+              echo "Deployment failed. Checking service status..."
+
+              docker service ps "$SERVICE_NAME" --no-trunc || true
+              docker service logs --tail 100 "$SERVICE_NAME" || true
+
+              echo "Attempting rollback..."
+
+              docker service rollback "$SERVICE_NAME" || true
+
+              exit 1
+            fi
+
+            # --------------------------------------------------
+            # Phase 7: Verify application endpoint
+            # --------------------------------------------------
+
+            echo "Checking application health endpoint..."
+
+            HEALTH_SUCCESS=false
+
+            for i in $(seq 1 30); do
+
+              if curl -fsS "http://127.0.0.1:${APP_PORT}/up" >/dev/null; then
+                HEALTH_SUCCESS=true
+                break
+              fi
+
+              sleep 5
+            done
+
+            if [ "$HEALTH_SUCCESS" != "true" ]; then
+              echo "Application health check failed."
+              docker service ps "$SERVICE_NAME" --no-trunc || true
+              docker service logs --tail 100 "$SERVICE_NAME" || true
+              docker service rollback "$SERVICE_NAME" || true
+              exit 1
+            fi
+
+            echo "Application health check passed."
+            echo "DivingEMS production deployment completed successfully."
+
+            docker service ls
+            docker service ps "$SERVICE_NAME" --no-trunc
+
+            docker logout "$REGISTRY"

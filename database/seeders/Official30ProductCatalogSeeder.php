@@ -14,31 +14,141 @@ use App\Models\ZodiacSign;
 
 class Official30ProductCatalogSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-
-        // Clear existing product tables
-        DB::table('product_categories')->truncate();
-        DB::table('product_images')->truncate();
-        DB::table('product_specifications')->truncate();
-        DB::table('product_zodiac_signs')->truncate();
-        DB::table('product_variants')->truncate();
-        DB::table('related_products')->truncate();
-        DB::table('combo_items')->truncate();
-        DB::table('products')->truncate();
-
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
-        // Categories map
-        $categoriesByName = Category::pluck('id', 'name')->toArray();
-        $zodiacSignsByName = ZodiacSign::pluck('id', 'name')->toArray();
-
         $catalog = $this->getCatalogData();
 
+        /*
+         * Safety checks are intentionally performed before any database writes.
+         * This seeder is additive: it never truncates or deletes production data.
+         */
+        if (count($catalog) !== 30) {
+            throw new \RuntimeException(
+                'Expected exactly 30 catalog records; found '.count($catalog).'. No data was changed.'
+            );
+        }
+
+        $requiredCategoryNames = [];
+        $requiredZodiacNames = [];
+        $requiredImagePaths = [];
+        $seenSkus = [];
+        $seenSlugs = [];
+
         foreach ($catalog as $item) {
-            // Build rich bilingual HTML description
-            $descriptionHtml = <<<HTML
+            foreach (['name', 'name_hindi', 'slug', 'sku', 'price', 'sale_price', 'categories', 'specs'] as $requiredKey) {
+                if (!array_key_exists($requiredKey, $item)) {
+                    throw new \RuntimeException(
+                        "Catalog record is missing required key [{$requiredKey}]. No data was changed."
+                    );
+                }
+            }
+
+            if (isset($seenSkus[$item['sku']])) {
+                throw new \RuntimeException("Duplicate catalog SKU [{$item['sku']}]. No data was changed.");
+            }
+
+            if (isset($seenSlugs[$item['slug']])) {
+                throw new \RuntimeException("Duplicate catalog slug [{$item['slug']}]. No data was changed.");
+            }
+
+            $seenSkus[$item['sku']] = true;
+            $seenSlugs[$item['slug']] = true;
+
+            foreach ($item['categories'] as $categoryName) {
+                $requiredCategoryNames[$categoryName] = $categoryName;
+            }
+
+            if (!empty($item['zodiac_sign'])) {
+                $requiredZodiacNames[$item['zodiac_sign']] = $item['zodiac_sign'];
+            }
+
+            $requiredImagePaths[] = "images/products/{$item['slug']}-portfolio.jpg";
+            $requiredImagePaths[] = "images/products/{$item['slug']}-original.jpg";
+        }
+
+        $missingImages = [];
+        foreach ($requiredImagePaths as $relativePath) {
+            if (!is_file(public_path($relativePath))) {
+                $missingImages[] = $relativePath;
+            }
+        }
+
+        if ($missingImages !== []) {
+            throw new \RuntimeException(
+                "Seeder stopped: ".count($missingImages)." required product image(s) are missing from public/. ".
+                "No database data was changed. Missing files:\n- ".implode("\n- ", $missingImages)
+            );
+        }
+
+        $categoriesByName = Category::query()
+            ->whereIn('name', array_values($requiredCategoryNames))
+            ->get()
+            ->keyBy('name');
+
+        $missingCategories = array_values(array_diff(
+            array_values($requiredCategoryNames),
+            $categoriesByName->keys()->all()
+        ));
+
+        if ($missingCategories !== []) {
+            throw new \RuntimeException(
+                'Seeder stopped because these categories do not exist: '.
+                implode(', ', $missingCategories).
+                '. Create/verify the categories separately, then rerun. No database data was changed.'
+            );
+        }
+
+        $zodiacSignsByName = ZodiacSign::query()
+            ->whereIn('name', array_values($requiredZodiacNames))
+            ->get()
+            ->keyBy('name');
+
+        $missingZodiacSigns = array_values(array_diff(
+            array_values($requiredZodiacNames),
+            $zodiacSignsByName->keys()->all()
+        ));
+
+        if ($missingZodiacSigns !== []) {
+            throw new \RuntimeException(
+                'Seeder stopped because these zodiac signs do not exist: '.
+                implode(', ', $missingZodiacSigns).
+                '. Create/verify the zodiac signs separately, then rerun. No database data was changed.'
+            );
+        }
+
+        DB::transaction(function () use ($catalog, $categoriesByName, $zodiacSignsByName): void {
+            $createdProducts = 0;
+            $existingProducts = 0;
+            $createdImages = 0;
+            $createdSpecifications = 0;
+            $createdVariants = 0;
+
+            foreach ($catalog as $item) {
+                $productBySku = Product::query()->where('sku', $item['sku'])->first();
+                $productBySlug = Product::query()->where('slug', $item['slug'])->first();
+
+                if ($productBySku && $productBySlug && $productBySku->id !== $productBySlug->id) {
+                    throw new \RuntimeException(
+                        "SKU [{$item['sku']}] and slug [{$item['slug']}] belong to different products."
+                    );
+                }
+
+                if ($productBySku && $productBySku->slug !== $item['slug']) {
+                    throw new \RuntimeException(
+                        "SKU [{$item['sku']}] already exists with a different slug [{$productBySku->slug}]."
+                    );
+                }
+
+                if ($productBySlug && $productBySlug->sku !== $item['sku']) {
+                    throw new \RuntimeException(
+                        "Slug [{$item['slug']}] already exists with a different SKU."
+                    );
+                }
+
+                $product = $productBySku ?: $productBySlug;
+
+                if (!$product) {
+                    $descriptionHtml = <<<HTML
 <div class="product-editorial-content">
     <div class="editorial-lang-section" style="margin-bottom: 24px;">
         <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; color: #141414; margin-bottom: 8px;">Sacred Essence & Craftsmanship</h3>
@@ -46,14 +156,12 @@ class Official30ProductCatalogSeeder extends Seeder
             {$item['english_article']}
         </p>
     </div>
-
     <div class="editorial-lang-section" style="background: #FFFDF9; border-left: 3px solid #D4AF37; padding: 16px 20px; border-radius: 4px; margin-bottom: 24px;">
         <h4 style="font-size: 1.15rem; color: #8A6D1C; font-weight: 700; margin-bottom: 6px;">आध्यात्मिक महत्व एवं विवरण (Hindi Editorial)</h4>
         <p style="font-size: 0.95rem; line-height: 1.7; color: #292524; margin: 0;">
             {$item['hindi_article']}
         </p>
     </div>
-
     <div style="background: #FAF7F2; padding: 14px 18px; border-radius: 4px; border: 1px solid #EAE0CE;">
         <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #8A6D1C; font-weight: 700; margin-bottom: 4px;">KEY COMPONENTS / प्रमुख हिस्से</div>
         <div style="font-size: 0.92rem; color: #1C1917; font-weight: 600;">{$item['components']}</div>
@@ -115,95 +223,133 @@ HTML;
                         'spec_value' => $val,
                         'display_order' => $specOrder++,
                     ]);
+
+                    $createdProducts++;
+                } else {
+                    // Never overwrite a product that may already have been edited by the business.
+                    $existingProducts++;
+                }
+
+                // Add only missing images. Existing image records and primary-image choices are preserved.
+                $imageDefinitions = [
+                    [
+                        'path' => "images/products/{$item['slug']}-portfolio.jpg",
+                        'alt' => "{$item['name']} - Studio Visualisation & Portfolio Card",
+                        'primary' => true,
+                        'order' => 1,
+                    ],
+                    [
+                        'path' => "images/products/{$item['slug']}-original.jpg",
+                        'alt' => "{$item['name']} - Original Photograph with Cambay Gemmological Lab Tested Certificate",
+                        'primary' => false,
+                        'order' => 2,
+                    ],
+                ];
+
+                foreach ($imageDefinitions as $image) {
+                    $imageExists = ProductImage::query()
+                        ->where('product_id', $product->id)
+                        ->where('image_path', $image['path'])
+                        ->exists();
+
+                    if (!$imageExists) {
+                        ProductImage::query()->create([
+                            'product_id' => $product->id,
+                            'image_path' => $image['path'],
+                            'alt_text' => $image['alt'],
+                            'is_primary' => $image['primary'],
+                            'display_order' => $image['order'],
+                        ]);
+                        $createdImages++;
+                    }
+                }
+
+                // Add only missing specifications; do not replace manually edited values.
+                $specOrder = 1;
+                foreach ($item['specs'] as $key => $value) {
+                    if ($value !== null && $value !== '') {
+                        $specExists = ProductSpecification::query()
+                            ->where('product_id', $product->id)
+                            ->where('spec_key', $key)
+                            ->exists();
+
+                        if (!$specExists) {
+                            ProductSpecification::query()->create([
+                                'product_id' => $product->id,
+                                'spec_key' => $key,
+                                'spec_value' => $value,
+                                'display_order' => $specOrder,
+                            ]);
+                            $createdSpecifications++;
+                        }
+                    }
+
+                    $specOrder++;
+                }
+
+                // Attach missing category links without detaching existing category links.
+                $categoryIds = [];
+                foreach ($item['categories'] as $categoryName) {
+                    $categoryIds[] = $categoriesByName->get($categoryName)->id;
+                }
+
+                if ($categoryIds !== []) {
+                    $product->categories()->syncWithoutDetaching($categoryIds);
+                }
+
+                // Attach the zodiac only when the catalog record specifies one.
+                if (!empty($item['zodiac_sign'])) {
+                    $zodiacId = $zodiacSignsByName->get($item['zodiac_sign'])->id;
+                    $product->zodiacSigns()->syncWithoutDetaching([$zodiacId]);
+                }
+
+                // Create standard variants only when their SKU is not already present.
+                $isBracelet = str_contains(strtolower($item['name']), 'bracelet')
+                    || str_contains(strtolower($item['name']), 'watch');
+
+                $variantDefinitions = $isBracelet
+                    ? [
+                        ['name' => 'Standard Fit', 'size' => '7.0 - 7.5 in', 'suffix' => 'STD', 'stock' => 25, 'order' => 1],
+                        ['name' => 'Custom Snug Fit', 'size' => '6.5 in', 'suffix' => 'SNG', 'stock' => 15, 'order' => 2],
+                        ['name' => 'Relaxed Fit', 'size' => '8.0 in', 'suffix' => 'RLX', 'stock' => 10, 'order' => 3],
+                    ]
+                    : [
+                        ['name' => 'Authentic Standard Edition', 'size' => 'Standard', 'suffix' => 'STD', 'stock' => 50, 'order' => 1],
+                    ];
+
+                foreach ($variantDefinitions as $variant) {
+                    $variantSku = "{$item['sku']}-{$variant['suffix']}";
+                    $existingVariant = ProductVariant::query()->where('sku', $variantSku)->first();
+
+                    if ($existingVariant && (int) $existingVariant->product_id !== (int) $product->id) {
+                        throw new \RuntimeException(
+                            "Variant SKU [{$variantSku}] is already assigned to another product."
+                        );
+                    }
+
+                    if (!$existingVariant) {
+                        ProductVariant::query()->create([
+                            'product_id' => $product->id,
+                            'name' => $variant['name'],
+                            'size' => $variant['size'],
+                            'sku' => $variantSku,
+                            'price' => $item['sale_price'] ?: $item['price'],
+                            'stock' => $variant['stock'],
+                            'is_active' => true,
+                            'display_order' => $variant['order'],
+                        ]);
+                        $createdVariants++;
+                    }
                 }
             }
 
-            // 4. Attach Categories
-            $catIdsToAttach = [];
-            foreach ($item['categories'] as $catName) {
-                if (isset($categoriesByName[$catName])) {
-                    $catIdsToAttach[] = $categoriesByName[$catName];
-                }
-            }
-            if (!empty($catIdsToAttach)) {
-                $product->categories()->sync($catIdsToAttach);
-            }
-
-            // 5. Attach Zodiac Signs
-            if (!empty($item['zodiac_sign']) && isset($zodiacSignsByName[$item['zodiac_sign']])) {
-                $product->zodiacSigns()->sync([$zodiacSignsByName[$item['zodiac_sign']]]);
-            }
-
-            // 6. Create Standard Variants (Wrist size for bracelets, Standard for malas/pyramids)
-            if (str_contains(strtolower($item['name']), 'bracelet') || str_contains(strtolower($item['name']), 'watch')) {
-                ProductVariant::create([
-                    'product_id' => $product->id,
-                    'name' => 'Standard Fit',
-                    'size' => '7.0 - 7.5 in',
-                    'sku' => "{$item['sku']}-STD",
-                    'price' => $item['sale_price'] ?: $item['price'],
-                    'stock' => 25,
-                    'is_active' => true,
-                    'display_order' => 1,
-                ]);
-                ProductVariant::create([
-                    'product_id' => $product->id,
-                    'name' => 'Custom Snug Fit',
-                    'size' => '6.5 in',
-                    'sku' => "{$item['sku']}-SNG",
-                    'price' => $item['sale_price'] ?: $item['price'],
-                    'stock' => 15,
-                    'is_active' => true,
-                    'display_order' => 2,
-                ]);
-                ProductVariant::create([
-                    'product_id' => $product->id,
-                    'name' => 'Relaxed Fit',
-                    'size' => '8.0 in',
-                    'sku' => "{$item['sku']}-RLX",
-                    'price' => $item['sale_price'] ?: $item['price'],
-                    'stock' => 10,
-                    'is_active' => true,
-                    'display_order' => 3,
-                ]);
-            } else {
-                ProductVariant::create([
-                    'product_id' => $product->id,
-                    'name' => 'Authentic Standard Edition',
-                    'size' => 'Standard',
-                    'sku' => "{$item['sku']}-STD",
-                    'price' => $item['sale_price'] ?: $item['price'],
-                    'stock' => 50,
-                    'is_active' => true,
-                    'display_order' => 1,
-                ]);
-            }
-        }
-
-        // 7. Wire Up Related Products
-        $allProducts = Product::all();
-        foreach ($allProducts as $p) {
-            $related = $allProducts->where('id', '!=', $p->id)
-                ->filter(function($cand) use ($p) {
-                    // Match same category or similar keyword
-                    return $cand->categories->pluck('id')->intersect($p->categories->pluck('id'))->isNotEmpty();
-                })
-                ->take(4)
-                ->pluck('id')
-                ->toArray();
-            
-            if (empty($related)) {
-                $related = $allProducts->where('id', '!=', $p->id)->take(4)->pluck('id')->toArray();
-            }
-
-            $attachData = [];
-            foreach ($related as $rIdx => $rId) {
-                $attachData[$rId] = ['display_order' => $rIdx + 1];
-            }
-            $p->manualRelatedProducts()->sync($attachData);
-        }
-
-        $this->command->info("Successfully seeded all 30 official products with bilingual descriptions, specifications, and dual imagery!");
+            $this->command?->info(
+                'Official catalog seeder completed. '.
+                "New products: {$createdProducts}; existing products preserved: {$existingProducts}; ".
+                "new images: {$createdImages}; new specifications: {$createdSpecifications}; ".
+                "new variants: {$createdVariants}."
+            );
+        });
     }
 
     private function getCatalogData()
@@ -756,8 +902,7 @@ HTML;
                     'Detail Source / विवरण का आधार' => 'दिया गया Cambay पहचान कार्ड; स्वतंत्र सत्यापन नहीं / Supplied Cambay identification card; not independently verified.',
                 ],
             ],
-
-            // 18. Natural Red Jasper Bracelet
+// 18. Natural Red Jasper Bracelet
             [
                 'id' => 18,
                 'name' => 'Natural Red Jasper Bracelet',
