@@ -169,59 +169,28 @@ class Official30ProductCatalogSeeder extends Seeder
 </div>
 HTML;
 
-            // Care guide
-            $careGuide = $item['care_guide'] ?? "पहनने से पहले फिट जाँचें और उपयोग के बाद मुलायम कपड़े से साफ करके अलग रखें। Store separately in a soft pouch away from water and harsh chemicals.";
+                    $careGuide = $item['care_guide'] ?? "पहनने से पहले फिट जाँचें और उपयोग के बाद मुलायम कपड़े से साफ करके अलग रखें। Store separately in a soft pouch away from water and harsh chemicals.";
 
-            $product = Product::create([
-                'id' => $item['id'],
-                'name' => $item['name'],
-                'name_hindi' => $item['name_hindi'],
-                'slug' => $item['slug'],
-                'sku' => $item['sku'],
-                'subtitle' => $item['subtitle'],
-                'short_description' => $item['short_desc'],
-                'description' => $descriptionHtml,
-                'price_type' => 'fixed',
-                'price' => $item['price'],
-                'sale_price' => $item['sale_price'],
-                'stock' => 50,
-                'stock_status' => 'in_stock',
-                'is_featured' => $item['is_featured'] ?? false,
-                'is_active' => true,
-                'is_combo' => false,
-                'care_guide' => $careGuide,
-                'delivery_returns' => "Delivered with authenticity certificate in secure tamper-evident packaging. Insured delivery across India within 5-7 business days. Returns: ₹100/- Delivery Charge + ₹50 Admin Cost applicable. Return conditions applied as per DIVINGEMS Policy.",
-                'meta_title' => "{$item['name']} ({$item['name_hindi']}) | DIVINGEMS",
-                'meta_description' => "Shop 100% authentic {$item['name']} ({$item['name_hindi']}) with laboratory identification report. Certified spiritual gemstone jewellery at DIVINGEMS.",
-            ]);
-
-            // 1. Primary Portfolio Studio Visualisation Image
-            ProductImage::create([
-                'product_id' => $product->id,
-                'image_path' => "images/products/{$item['slug']}-portfolio.jpg",
-                'alt_text' => "{$item['name']} - Studio Visualisation & Portfolio Card",
-                'is_primary' => true,
-                'display_order' => 1,
-            ]);
-
-            // 2. Original Raw Photograph with Lab Test Card
-            ProductImage::create([
-                'product_id' => $product->id,
-                'image_path' => "images/products/{$item['slug']}-original.jpg",
-                'alt_text' => "{$item['name']} - Original Photograph with Cambay Gemmological Lab Tested Certificate",
-                'is_primary' => false,
-                'display_order' => 2,
-            ]);
-
-            // 3. Insert Product Specifications
-            $specOrder = 1;
-            foreach ($item['specs'] as $key => $val) {
-                if ($val !== null && $val !== '') {
-                    ProductSpecification::create([
-                        'product_id' => $product->id,
-                        'spec_key' => $key,
-                        'spec_value' => $val,
-                        'display_order' => $specOrder++,
+                    $product = Product::query()->create([
+                        'name' => $item['name'],
+                        'name_hindi' => $item['name_hindi'],
+                        'slug' => $item['slug'],
+                        'sku' => $item['sku'],
+                        'subtitle' => $item['subtitle'],
+                        'short_description' => $item['short_desc'],
+                        'description' => $descriptionHtml,
+                        'price_type' => 'fixed',
+                        'price' => $item['price'],
+                        'sale_price' => $item['sale_price'],
+                        'stock' => 50,
+                        'stock_status' => 'in_stock',
+                        'is_featured' => $item['is_featured'] ?? false,
+                        'is_active' => true,
+                        'is_combo' => false,
+                        'care_guide' => $careGuide,
+                        'delivery_returns' => "Delivered with authenticity certificate in secure tamper-evident packaging. Insured delivery across India within 5-7 business days. Returns: ₹100/- Delivery Charge + ₹50 Admin Cost applicable. Return conditions applied as per DIVINGEMS Policy.",
+                        'meta_title' => "{$item['name']} ({$item['name_hindi']}) | DIVINGEMS",
+                        'meta_description' => "Shop 100% authentic {$item['name']} ({$item['name_hindi']}) with laboratory identification report. Certified spiritual gemstone jewellery at DIVINGEMS.",
                     ]);
 
                     $createdProducts++;
