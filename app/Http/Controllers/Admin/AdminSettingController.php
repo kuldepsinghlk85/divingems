@@ -20,11 +20,26 @@ class AdminSettingController extends Controller
 
     public function updateSettings(Request $request)
     {
-        $fields = $request->except(['_token', 'payment_qr_image']);
+        $fields = $request->except(['_token', 'payment_qr_image', 'cashfree_enabled', 'cashfree_secret_key', 'cashfree_webhook_secret']);
 
         foreach ($fields as $key => $val) {
             StoreSetting::set($key, $val);
         }
+
+        // Cashfree toggles & secrets (preserve existing secret if left blank)
+        $cfEnabled = $request->boolean('cashfree_enabled');
+        StoreSetting::set('cashfree_enabled', $cfEnabled ? '1' : '0');
+
+        if ($request->filled('cashfree_secret_key')) {
+            StoreSetting::set('cashfree_secret_key', trim((string) $request->input('cashfree_secret_key')));
+        }
+        if ($request->filled('cashfree_webhook_secret')) {
+            StoreSetting::set('cashfree_webhook_secret', trim((string) $request->input('cashfree_webhook_secret')));
+        }
+
+        $appId = trim((string) StoreSetting::get('cashfree_app_id', ''));
+        $secretKey = trim((string) StoreSetting::get('cashfree_secret_key', ''));
+        StoreSetting::set('payments_configured', ($cfEnabled && $appId !== '' && $secretKey !== '') ? '1' : '0');
 
         if ($request->hasFile('payment_qr_image')) {
             $request->validate([
@@ -42,7 +57,13 @@ class AdminSettingController extends Controller
 
         ActivityLog::log('Updated store settings', 'StoreSetting');
 
-        return back()->with('success', 'Store settings updated successfully.');
+        return back()->with('success', 'Store settings & Cashfree Payment Gateway configuration saved.');
+    }
+
+    public function testCashfree(\App\Services\CashfreeService $cashfree)
+    {
+        $result = $cashfree->testConnection();
+        return response()->json($result, $result['success'] ? 200 : 422);
     }
 
     public function coupons()

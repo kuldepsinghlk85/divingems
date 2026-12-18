@@ -191,7 +191,14 @@
                 <div style="display: flex; gap: 16px; align-items: start;">
                     <!-- Circular Thumbnail -->
                     <div style="width: 68px; height: 68px; border-radius: 50%; overflow: hidden; border: 2px solid #D4AF37; flex-shrink: 0; background: #FAF7F2; display: flex; align-items: center; justify-content: center;">
-                        <img id="catThumb_{{ $cat->id }}" src="{{ asset($cat->image ?: 'images/categories/natural-gemstones.png') }}" 
+                        @php
+                            $catImgSrc = ($cat->image && file_exists(public_path($cat->image)))
+                                ? $cat->image
+                                : (($cat->gallery_images && !empty($cat->gallery_images[0]) && file_exists(public_path($cat->gallery_images[0])))
+                                    ? $cat->gallery_images[0]
+                                    : 'images/categories/natural-gemstones.png');
+                        @endphp
+                        <img id="catThumb_{{ $cat->id }}" src="{{ asset($catImgSrc) }}" 
                              alt="{{ $cat->name }}" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
 
@@ -310,6 +317,19 @@
                     </div>
 
                     <div class="admin-form-group">
+                        <label class="admin-label">Category Photo</label>
+                        <div style="display: flex; align-items: center; gap: 14px; background: #FAF7F2; border: 1px dashed #D8CFC4; padding: 10px 14px; border-radius: 6px;">
+                            <img id="editCatPreviewImg" src="{{ asset('images/categories/natural-gemstones.png') }}" alt="Category Preview" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #D4AF37;">
+                            <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+                                <input type="file" name="image" accept="image/*" class="admin-input" style="padding: 5px; font-size: 12px;" onchange="previewEditCategoryFile(this)">
+                                <button type="button" class="btn-admin-white" style="padding: 4px 10px; font-size: 11px; align-self: flex-start;" onclick="openMediaPicker('#editCatImageInput', '#editCatPreviewImg')">
+                                    🖼 Select from Gallery
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-form-group">
                         <label class="admin-label">Description</label>
                         <textarea name="description" id="editCatDescInput" class="admin-textarea" rows="3"></textarea>
                     </div>
@@ -344,6 +364,16 @@
             });
         }
 
+        function previewEditCategoryFile(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('editCatPreviewImg').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
         function openEditCategoryModal(id, name, nameHindi, slug, desc, image, videoUrl) {
             document.getElementById('editCategoryForm').action = '/admin/categories/' + id;
             document.getElementById('editCatNameInput').value = name;
@@ -351,6 +381,10 @@
             document.getElementById('editCatSlugInput').value = slug;
             document.getElementById('editCatDescInput').value = desc;
             document.getElementById('editCatImageInput').value = image;
+            const prevImg = document.getElementById('editCatPreviewImg');
+            if (prevImg) {
+                prevImg.src = image ? ('/' + image.replace(/^\/+/, '')) : '{{ asset('images/categories/natural-gemstones.png') }}';
+            }
             document.getElementById('editCatVideoInput').value = videoUrl || '';
             document.getElementById('editCategoryModal').style.display = 'flex';
         }

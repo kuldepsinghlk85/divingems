@@ -373,7 +373,7 @@
             </div>
             <div class="m-card" style="font-size: 0.8rem; line-height: 1.6; color: var(--muted);">
                 <strong style="color: var(--dark);">DIVINGEMS Concierge</strong><br>
-                Phone: <a href="tel:+919598069505" style="color: var(--gold); font-weight: 600;">+91 95980 69505</a><br>
+                Phone: <a href="tel:+919194269505" style="color: var(--gold); font-weight: 600;">+91 9194269505</a><br>
                 Address: 14/1138, Indira Nagar, Lucknow, Uttar Pradesh - 226016
             </div>
         </section>
@@ -509,7 +509,7 @@
                     <input type="email" name="customer_email" class="m-input" value="{{ auth()->user()->email ?? '' }}" required>
 
                     <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:4px;">Mobile Number *</label>
-                    <input type="tel" name="customer_phone" class="m-input" value="{{ auth()->user()->phone ?? '' }}" placeholder="+91 95980 69505" required>
+                    <input type="tel" name="customer_phone" class="m-input" value="{{ auth()->user()->phone ?? '' }}" placeholder="+91 9194269505" required>
 
                     <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:4px;">Street Address *</label>
                     <textarea name="shipping_address" class="m-input" rows="2" placeholder="House/Flat, Street, Landmark" required></textarea>

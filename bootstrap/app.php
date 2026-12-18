@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->validateCsrfTokens(except: [
             'webhooks/logistics/status',
+            'webhooks/cashfree',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

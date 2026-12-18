@@ -50,11 +50,11 @@ class AdminDashboardController extends Controller
                 'categories_count' => Category::whereHas('parent', fn($q) => $q->where('slug', 'natural-gemstones'))->count() ?: 4,
             ],
             [
-                'name' => 'Gold & Silver',
-                'slug' => 'gold-silver',
+                'name' => 'Raw Crystals',
+                'slug' => 'raw-crystals',
                 'image' => 'images/admin/thumb-gold.png',
-                'products_count' => Product::whereHas('categories', fn($q) => $q->where('slug', 'gold-silver'))->count(),
-                'categories_count' => Category::whereHas('parent', fn($q) => $q->where('slug', 'gold-silver'))->count() ?: 2,
+                'products_count' => Product::whereHas('categories', fn($q) => $q->where('slug', 'raw-crystals'))->count(),
+                'categories_count' => Category::whereHas('parent', fn($q) => $q->where('slug', 'raw-crystals'))->count() ?: 1,
             ],
             [
                 'name' => 'Sacred Essentials',

@@ -28,7 +28,7 @@ class AdminInvoiceDesignerController extends Controller
             'promo_code' => StoreSetting::get('invoice_promo_code', 'DIVI10'),
             'promo_image' => StoreSetting::get('invoice_promo_image', 'images/products/scorpio-bracelet.png'),
             'accent_color' => StoreSetting::get('invoice_accent_color', '#141414'),
-            'footer_terms' => StoreSetting::get('invoice_footer_terms', 'Thank you for shopping with DIVINGEMS. At your doorstep with divine authenticity and sacred purity. Support: +91 95980 69505 | divingems@gmail.com | www.divingems.com. This is a computer-generated invoice and does not require a physical signature.'),
+            'footer_terms' => StoreSetting::get('invoice_footer_terms', 'Thank you for shopping with DIVINGEMS. At your doorstep with divine authenticity and sacred purity. Support: +91 9194269505 | divingems@gmail.com | www.divingems.com. This is a computer-generated invoice and does not require a physical signature.'),
         ];
 
         $sampleOrder = Order::with('items')->first();
@@ -84,7 +84,7 @@ class AdminInvoiceDesignerController extends Controller
             'invoice_promo_code' => 'DIVI10',
             'invoice_promo_image' => 'images/products/scorpio-bracelet.png',
             'invoice_accent_color' => '#141414',
-            'invoice_footer_terms' => 'Thank you for shopping with DIVINGEMS. At your doorstep with divine authenticity and sacred purity. Support: +91 95980 69505 | divingems@gmail.com | www.divingems.com. This is a computer-generated invoice and does not require a physical signature.',
+            'invoice_footer_terms' => 'Thank you for shopping with DIVINGEMS. At your doorstep with divine authenticity and sacred purity. Support: +91 9194269505 | divingems@gmail.com | www.divingems.com. This is a computer-generated invoice and does not require a physical signature.',
         ];
 
         foreach ($defaults as $key => $val) {

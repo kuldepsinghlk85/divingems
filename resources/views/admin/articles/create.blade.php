@@ -314,7 +314,7 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
                         <div>
                             <label class="admin-label">WhatsApp Share / Enquiry Link</label>
-                            <input type="text" name="social_whatsapp" class="admin-input" value="https://wa.me/919569896239">
+                            <input type="text" name="social_whatsapp" class="admin-input" value="https://wa.me/919194269505">
                         </div>
                         <div>
                             <label class="admin-label">Instagram Link</label>

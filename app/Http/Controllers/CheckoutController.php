@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Log;
 
 class CheckoutController extends Controller
 {
-    public function index()
+    public function index(\App\Services\CashfreeService $cashfree)
     {
         $cart = session()->get('cart', []);
         if (empty($cart)) {
@@ -46,11 +46,19 @@ class CheckoutController extends Controller
 
         $savedAddresses = auth()->check() ? auth()->user()->addresses : collect();
 
-        // Payment options - COD, Bank Transfer / QR Barcode, and Cards / UPI
+        $cfConfigured = $cashfree->isConfigured();
+
+        // Payment options - COD, Bank Transfer / QR Barcode, and Cashfree Online Gateway
         $payments = [
+            'cashfree' => [
+                'name' => 'Cashfree Online Payment (Cards / UPI / NetBanking)',
+                'enabled' => $cfConfigured,
+                'desc' => $cfConfigured
+                    ? 'Instant secure payment via Visa, Mastercard, RuPay, UPI, NetBanking & Wallets (' . strtoupper($cashfree->getEnvironment()) . ').'
+                    : 'Configure Cashfree App ID & Secret Key in Admin Settings to enable online payments.',
+            ],
             'cod' => ['name' => 'Cash on Delivery (Verified Orders)', 'enabled' => true, 'desc' => 'Pay cash upon delivery of your insured package.'],
             'bank_transfer' => ['name' => 'Direct Bank Transfer / UPI QR & Barcode', 'enabled' => true, 'desc' => 'Transfer via NEFT / IMPS or scan our official QR / Barcode below.'],
-            'razorpay' => ['name' => 'Credit / Debit Cards, UPI & NetBanking', 'enabled' => true, 'desc' => 'Visa, Mastercard, RuPay, Maestro, Amex, UPI & NetBanking.'],
         ];
 
         $bankDetails = $this->getBankAndPaymentDetails();
@@ -72,7 +80,7 @@ class CheckoutController extends Controller
         ];
     }
 
-    public function process(Request $request, ShiprocketService $shiprocket)
+    public function process(Request $request, ShiprocketService $shiprocket, \App\Services\CashfreeService $cashfree)
     {
         $cart = session()->get('cart', []);
         if (empty($cart)) {
@@ -87,7 +95,7 @@ class CheckoutController extends Controller
             'city' => 'required|string|max:50',
             'state' => 'required|string|max:50',
             'postal_code' => 'required|string|max:10',
-            'payment_method' => 'required|in:cod,bank_transfer,razorpay',
+            'payment_method' => 'required|in:cod,bank_transfer,cashfree,razorpay',
             'notes' => 'nullable|string|max:500',
         ]);
 
@@ -209,6 +217,31 @@ class CheckoutController extends Controller
             return $order;
         });
 
+        if ($request->payment_method === 'cashfree') {
+            if (!$cashfree->isConfigured()) {
+                return back()->withInput()->with('error', 'Cashfree Payment Gateway is not configured yet.');
+            }
+
+            $cfRes = $cashfree->createOrder(
+                $order,
+                route('payment.cashfree.return'),
+                route('webhooks.cashfree')
+            );
+
+            if (!$cfRes['success']) {
+                return back()->withInput()->with('error', $cfRes['message'] ?? 'Unable to start Cashfree payment.');
+            }
+
+            $cleanNo = ltrim($order->order_number, '#');
+            session()->put("cashfree_session_{$cleanNo}", [
+                'payment_session_id' => $cfRes['payment_session_id'],
+                'cf_order_id' => $cfRes['cf_order_id'],
+                'environment' => $cfRes['environment'],
+            ]);
+
+            return redirect()->route('payment.cashfree.pay', ['orderNumber' => $cleanNo]);
+        }
+
         // Auto-push to Shiprocket if configured in Delivery Settings (non-blocking)
         if ($shiprocket->isEnabled() && (bool) StoreSetting::get('shiprocket_auto_push', 0)) {
             try {
@@ -223,6 +256,120 @@ class CheckoutController extends Controller
         }
 
         return redirect()->route('order.confirmation', ['orderNumber' => ltrim($order->order_number, '#')]);
+    }
+
+    public function cashfreePay(string $orderNumber, \App\Services\CashfreeService $cashfree)
+    {
+        $order = Order::where('order_number', '#' . $orderNumber)->firstOrFail();
+        $sessionData = session()->get("cashfree_session_{$orderNumber}");
+
+        if (empty($sessionData['payment_session_id'])) {
+            $cfRes = $cashfree->createOrder(
+                $order,
+                route('payment.cashfree.return'),
+                route('webhooks.cashfree')
+            );
+            if (!$cfRes['success']) {
+                return redirect()->route('order.confirmation', ['orderNumber' => $orderNumber])
+                    ->with('error', $cfRes['message'] ?? 'Unable to initialize Cashfree payment.');
+            }
+            $sessionData = [
+                'payment_session_id' => $cfRes['payment_session_id'],
+                'cf_order_id' => $cfRes['cf_order_id'],
+                'environment' => $cfRes['environment'],
+            ];
+            session()->put("cashfree_session_{$orderNumber}", $sessionData);
+        }
+
+        return view('checkout.cashfree', [
+            'order' => $order,
+            'paymentSessionId' => $sessionData['payment_session_id'],
+            'environment' => $sessionData['environment'] ?? $cashfree->getEnvironment(),
+        ]);
+    }
+
+    public function cashfreeReturn(Request $request, \App\Services\CashfreeService $cashfree, ShiprocketService $shiprocket)
+    {
+        $orderNumber = ltrim((string) $request->query('order_number', ''), '#');
+        $cfOrderId = (string) $request->query('cf_order_id', '');
+
+        $order = Order::where('order_number', '#' . $orderNumber)->firstOrFail();
+
+        if ($cfOrderId === '') {
+            $sessionData = session()->get("cashfree_session_{$orderNumber}");
+            $cfOrderId = (string) ($sessionData['cf_order_id'] ?? '');
+        }
+
+        if ($cfOrderId !== '') {
+            $statusRes = $cashfree->getOrder($cfOrderId);
+            if (!empty($statusRes['success']) && strtoupper((string) ($statusRes['order_status'] ?? '')) === 'PAID') {
+                if ($order->payment_status !== 'paid') {
+                    $order->update([
+                        'payment_status' => 'paid',
+                        'order_status' => 'processing',
+                    ]);
+                    OrderStatusHistory::create([
+                        'order_id' => $order->id,
+                        'status' => 'processing',
+                        'comment' => 'Cashfree payment verified (Order Ref: ' . $cfOrderId . ')',
+                        'created_by' => 'Cashfree PG',
+                    ]);
+
+                    if ($shiprocket->isEnabled() && (bool) StoreSetting::get('shiprocket_auto_push', 0)) {
+                        try {
+                            if ((bool) StoreSetting::get('shiprocket_auto_assign_awb', 0)) {
+                                $shiprocket->quickShip($order);
+                            } else {
+                                $shiprocket->createOrder($order);
+                            }
+                        } catch (\Throwable $e) {
+                            Log::warning('Shiprocket auto-push skipped after Cashfree return: ' . $e->getMessage());
+                        }
+                    }
+                }
+
+                session()->forget("cashfree_session_{$orderNumber}");
+                return redirect()->route('order.confirmation', ['orderNumber' => $orderNumber])
+                    ->with('success', 'Payment successful via Cashfree! Your order is confirmed.');
+            }
+        }
+
+        return redirect()->route('payment.cashfree.pay', ['orderNumber' => $orderNumber])
+            ->with('error', 'Payment was not completed or is pending verification. You can retry below.');
+    }
+
+    public function cashfreeWebhook(Request $request, \App\Services\CashfreeService $cashfree)
+    {
+        $rawBody = $request->getContent();
+        $timestamp = (string) $request->header('x-webhook-timestamp', '');
+        $signature = (string) $request->header('x-webhook-signature', '');
+
+        if ($signature !== '' && !$cashfree->verifyWebhookSignature($rawBody, $timestamp, $signature)) {
+            return response()->json(['status' => 'invalid_signature'], 401);
+        }
+
+        $payload = $request->all();
+        $type = (string) ($payload['type'] ?? '');
+        $cfOrderId = (string) ($payload['data']['order']['order_id'] ?? '');
+        $paymentStatus = strtoupper((string) ($payload['data']['payment']['payment_status'] ?? ''));
+
+        if (($type === 'PAYMENT_SUCCESS_WEBHOOK' || $paymentStatus === 'SUCCESS') && preg_match('/^DG_(\d+)_/', $cfOrderId, $m)) {
+            $order = Order::find((int) $m[1]);
+            if ($order && $order->payment_status !== 'paid') {
+                $order->update([
+                    'payment_status' => 'paid',
+                    'order_status' => 'processing',
+                ]);
+                OrderStatusHistory::create([
+                    'order_id' => $order->id,
+                    'status' => 'processing',
+                    'comment' => 'Cashfree webhook confirmed payment (' . $cfOrderId . ')',
+                    'created_by' => 'Cashfree Webhook',
+                ]);
+            }
+        }
+
+        return response()->json(['success' => true], 200);
     }
 
     public function confirmation(string $orderNumber)

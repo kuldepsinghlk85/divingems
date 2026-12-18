@@ -25,10 +25,10 @@
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;">
                 <div>
                     <h1 class="section-heading-title" style="margin-bottom: 6px;">
-                        {{ $currentCategory ? $currentCategory->name : 'Fine Jewellery & Sacred Gemstones' }}
+                        {{ $currentCategory ? $currentCategory->name : 'Sacred Gemstones' }}
                     </h1>
                     <p class="section-heading-subtitle" style="margin: 0; max-width: 800px;">
-                        {{ $currentCategory ? $currentCategory->description : 'Handcrafted natural crystals, astrological zodiac bracelets, gold & silver pieces, and sacred prayer essentials.' }}
+                        {{ $currentCategory ? $currentCategory->description : 'Handcrafted natural crystals, astrological zodiac bracelets, and sacred prayer essentials.' }}
                     </p>
                 </div>
 
@@ -58,7 +58,6 @@
                     'sacred-essentials' => 'images/themes/category-malas-banner.jpg',
                     'sacred-pyramids' => 'images/themes/category-pyramids-banner.jpg',
                     'hanging-pyramids-vastu' => 'images/themes/category-pyramids-banner.jpg',
-                    'gold-silver' => 'images/hero/hero-slide-dhan-silver.png',
                     'dhan-yog' => 'images/hero/hero-slide-dhan-yog.png',
                 ];
                 

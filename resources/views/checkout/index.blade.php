@@ -171,7 +171,7 @@
                                 <div style="flex: 1;">
                                     <div style="font-weight: 600; color: #222; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
                                         <span>{{ $p['name'] }}</span>
-                                        @if($methodKey === 'razorpay')
+                                        @if($methodKey === 'cashfree' || $methodKey === 'razorpay')
                                             <span style="display: inline-flex; gap: 4px; align-items: center;">
                                                 <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border: 1px solid #D1D5DB; border-radius: 3px; color: #1E3A8A; background: #EFF6FF;">VISA</span>
                                                 <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border: 1px solid #D1D5DB; border-radius: 3px; color: #B91C1C; background: #FEF2F2;">MASTERCARD</span>

@@ -319,7 +319,7 @@
 
                     <div class="admin-form-group">
                         <label class="admin-label">Status Note / Log Comment</label>
-                        <textarea name="comment" class="admin-textarea" rows="2" placeholder="e.g. Packed in presentation box and handed to courier."></textarea>
+                        <textarea name="comment" class="admin-textarea" rows="2" placeholder="e.g. Packed securely and handed to courier."></textarea>
                     </div>
 
                     <button type="submit" class="btn-admin-gold" style="width: 100%; justify-content: center; padding: 10px;">

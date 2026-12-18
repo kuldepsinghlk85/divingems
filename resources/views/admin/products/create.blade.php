@@ -214,13 +214,25 @@
                 <!-- Categories Selection -->
                 <div class="admin-card">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-                        <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin: 0;">Collections</h3>
+                        <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin: 0;">Category &amp; Collections</h3>
                         <label style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: #8C6426; cursor: pointer;">
                             <input type="checkbox" onchange="document.querySelectorAll('input[name=\'categories[]\']').forEach(cb => cb.checked = this.checked)">
                             <span>Select All</span>
                         </label>
                     </div>
-                    <div style="display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto;">
+
+                    <div class="admin-form-group" style="margin-bottom: 14px;">
+                        <label class="admin-label">Primary Category *</label>
+                        <select name="primary_category_id" id="createPrimaryCategorySelect" class="admin-select" onchange="if(this.value){ const cb = document.querySelector('input[name=\'categories[]\'][value=\'' + this.value + '\']'); if(cb) cb.checked = true; }">
+                            <option value="">— Select Category —</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->id }}">{{ $cat->name }}{{ $cat->name_hindi ? ' (' . $cat->name_hindi . ')' : '' }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div style="font-size: 0.75rem; font-weight: 700; color: #78716C; text-transform: uppercase; margin-bottom: 6px;">Also Show In Collections:</div>
+                    <div style="display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;">
                         @foreach($categories as $cat)
                             <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer;">
                                 <input type="checkbox" name="categories[]" value="{{ $cat->id }}">

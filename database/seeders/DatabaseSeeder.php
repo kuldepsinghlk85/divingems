@@ -216,7 +216,7 @@ class DatabaseSeeder extends Seeder
             'is_featured' => true,
             'is_active' => true,
             'care_guide' => 'Silver naturally develops a patina. Clean with a silver polishing cloth to restore brilliant shine.',
-            'delivery_returns' => 'Delivered in a velvet-lined DIVINGEMS presentation box with silver authenticity certificate.',
+            'delivery_returns' => 'Delivered in secure tamper-evident packaging with silver authenticity certificate within 5-7 business days.',
         ]);
         $omPendant->categories()->attach($categories['gold-silver']->id);
         ProductImage::create(['product_id' => $omPendant->id, 'image_path' => 'images/products/om-pendant-card.png', 'alt_text' => 'Om Pendant Sterling Silver', 'is_primary' => true, 'display_order' => 1]);

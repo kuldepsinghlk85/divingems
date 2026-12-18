@@ -37,14 +37,15 @@ class AdminProductController extends Controller
         }
 
         $products = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
-        $categories = Category::whereNull('parent_id')->with('subcategories')->get();
+        $categories = Category::whereNull('parent_id')->where('is_active', true)->with('subcategories')->orderBy('display_order')->get();
+        $allCategories = Category::where('is_active', true)->orderBy('display_order')->orderBy('name')->get();
 
-        return view('admin.products.index', compact('products', 'categories'));
+        return view('admin.products.index', compact('products', 'categories', 'allCategories'));
     }
 
     public function create()
     {
-        $categories = Category::all();
+        $categories = Category::where('is_active', true)->orderBy('display_order')->orderBy('name')->get();
         $zodiacSigns = ZodiacSign::all();
         return view('admin.products.create', compact('categories', 'zodiacSigns'));
     }
@@ -86,8 +87,13 @@ class AdminProductController extends Controller
 
         $product = Product::create($data);
 
-        if (!empty($request->categories)) {
-            $product->categories()->sync($request->categories);
+        $catIds = $request->input('categories', []);
+        if ($request->filled('primary_category_id')) {
+            array_unshift($catIds, (int) $request->input('primary_category_id'));
+        }
+        $catIds = array_values(array_unique(array_filter(array_map('intval', (array) $catIds))));
+        if (!empty($catIds)) {
+            $product->categories()->sync($catIds);
         }
         if (!empty($request->zodiac_signs)) {
             $product->zodiacSigns()->sync($request->zodiac_signs);
@@ -183,7 +189,7 @@ class AdminProductController extends Controller
     public function edit(int $id)
     {
         $product = Product::with(['categories', 'zodiacSigns', 'variants', 'specifications', 'images', 'manualRelatedProducts'])->findOrFail($id);
-        $categories = Category::all();
+        $categories = Category::where('is_active', true)->orderBy('display_order')->orderBy('name')->get();
         $zodiacSigns = ZodiacSign::all();
         $allProducts = Product::where('id', '!=', $id)->where('is_active', true)->get();
         $articles = Article::where('is_published', true)->orderBy('title')->get();
@@ -219,7 +225,12 @@ class AdminProductController extends Controller
 
         $product->update($data);
 
-        $product->categories()->sync($request->input('categories', []));
+        $catIds = $request->input('categories', []);
+        if ($request->filled('primary_category_id')) {
+            array_unshift($catIds, (int) $request->input('primary_category_id'));
+        }
+        $catIds = array_values(array_unique(array_filter(array_map('intval', (array) $catIds))));
+        $product->categories()->sync($catIds);
         $product->zodiacSigns()->sync($request->input('zodiac_signs', []));
 
         // Specifications update
@@ -337,6 +348,25 @@ class AdminProductController extends Controller
         ActivityLog::log('Toggled product visibility: ' . $product->name . ' (' . ($product->is_active ? 'Active' : 'Hidden') . ')');
 
         return back()->with('success', $product->name . ' is now ' . ($product->is_active ? 'Active (Visible)' : 'Hidden') . '.');
+    }
+
+    public function assignCategory(Request $request, int $id)
+    {
+        $request->validate([
+            'category_id' => 'nullable|exists:categories,id',
+        ]);
+
+        $product = Product::findOrFail($id);
+        if ($request->filled('category_id')) {
+            $catId = (int) $request->category_id;
+            $existing = $product->categories->pluck('id')->toArray();
+            $merged = array_values(array_unique(array_merge([$catId], $existing)));
+            $product->categories()->sync($merged);
+        }
+
+        ActivityLog::log("Updated category for product: {$product->name}", 'Product', $product->id);
+
+        return back()->with('success', "Category updated for {$product->name}.");
     }
 
     public function destroy(int $id)

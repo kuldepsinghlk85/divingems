@@ -134,6 +134,17 @@
                 Clients & Registrations
             </a>
 
+            @php $newEnquiryCount = \App\Models\Enquiry::where('status', 'new')->count(); @endphp
+            <a href="{{ route('admin.enquiries.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.enquiries.*') ? 'active' : '' }}" style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    <span>Product Enquiries</span>
+                </div>
+                @if($newEnquiryCount > 0)
+                    <span style="background: #D97706; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px;">{{ $newEnquiryCount }}</span>
+                @endif
+            </a>
+
             <a href="{{ route('admin.delivery.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.delivery.index') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
                 Delivery & Shiprocket
@@ -266,12 +277,12 @@
                         <strong>New Order {{ $latestAlertOrder->order_number }}</strong> — 
                         <span class="order-alert-price">₹{{ number_format($latestAlertOrder->total_amount, 2) }}</span>
                         <span class="order-alert-meta">
-                            {{ $latestAlertOrder->shipping_name ?: 'Customer' }} · {{ $latestAlertOrder->shipping_phone ?: '+91 95698 96239' }} · {{ $latestAlertOrder->items->count() ?: 1 }} Item(s) · {{ strtoupper($latestAlertOrder->payment_method ?: 'COD') }}
+                            {{ $latestAlertOrder->shipping_name ?: 'Customer' }} · {{ $latestAlertOrder->shipping_phone ?: '+91 9194269505' }} · {{ $latestAlertOrder->items->count() ?: 1 }} Item(s) · {{ strtoupper($latestAlertOrder->payment_method ?: 'COD') }}
                         </span>
                     </div>
                 </div>
                 <div class="admin-top-order-alert-actions">
-                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $latestAlertOrder->shipping_phone ?: '919569896239') }}?text={{ urlencode('Namaste ' . ($latestAlertOrder->shipping_name ?: 'Valued Patron') . ', your sacred DIVINGEMS order ' . $latestAlertOrder->order_number . ' (₹' . number_format($latestAlertOrder->total_amount, 2) . ') has been received and is under preparation with laboratory documentation.') }}" target="_blank" class="btn-alert-whatsapp" title="Send WhatsApp alert to customer / team">
+                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $latestAlertOrder->shipping_phone ?: '919194269505') }}?text={{ urlencode('Namaste ' . ($latestAlertOrder->shipping_name ?: 'Valued Patron') . ', your sacred DIVINGEMS order ' . $latestAlertOrder->order_number . ' (₹' . number_format($latestAlertOrder->total_amount, 2) . ') has been received and is under preparation with laboratory documentation.') }}" target="_blank" class="btn-alert-whatsapp" title="Send WhatsApp alert to customer / team">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/>
                         </svg>

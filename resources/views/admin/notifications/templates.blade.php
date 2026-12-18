@@ -131,7 +131,7 @@
                 '{{total}}': '2589.00',
                 '{{items}}': '7 Items (Rudraksha Mala, Sphatik Bracelet, Vastu Pyramid)',
                 '{{eta}}': '16/11/2026',
-                '{{phone}}': '+91 95698 96239',
+                '{{phone}}': '+91 9194269505',
                 '{{address}}': 'Sector 15, Rohini, New Delhi - 110085',
                 '{{payment}}': 'COD (Cash on Delivery)',
                 '{{trackUrl}}': 'https://divingems.com/track-order?ref=DG849102',

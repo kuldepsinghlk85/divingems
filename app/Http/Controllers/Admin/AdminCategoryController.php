@@ -143,13 +143,17 @@ class AdminCategoryController extends Controller
             $data['slug'] = Str::slug($request->slug);
         }
 
-        if ($request->filled('image_path')) {
-            $data['image'] = $request->image_path;
-        } elseif ($request->hasFile('image')) {
+        if (!is_dir(public_path('images/categories'))) {
+            mkdir(public_path('images/categories'), 0755, true);
+        }
+
+        if ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
             $file->move(public_path('images/categories'), $filename);
             $data['image'] = 'images/categories/' . $filename;
+        } elseif ($request->filled('image_path')) {
+            $data['image'] = $request->image_path;
         }
 
         // Handle category gallery images

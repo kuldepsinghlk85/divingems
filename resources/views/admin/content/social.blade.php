@@ -124,7 +124,7 @@
                                     <button type="button" onclick="this.closest('.social-paragraph-block').remove(); updateSocialPreview();" style="background: none; border: none; color: #DC2626; cursor: pointer; font-size: 13px; font-weight: bold; margin-left: 4px;" title="Delete this paragraph">✕</button>
                                 </div>
                             </div>
-                            <textarea class="admin-textarea social-para-textarea" rows="2" style="font-size: 13px; line-height: 1.5;" placeholder="तीसरा पैराग्राफ लिखें..." oninput="updateSocialPreview()">Crystals, gemstones and spiritual essentials, chosen with care. Delivered in a luxury sacred velvet box with laboratory report card.</textarea>
+                            <textarea class="admin-textarea social-para-textarea" rows="2" style="font-size: 13px; line-height: 1.5;" placeholder="तीसरा पैराग्राफ लिखें..." oninput="updateSocialPreview()">Crystals, gemstones and spiritual essentials, chosen with care. Delivered in secure tamper-evident packaging with laboratory report card.</textarea>
                         </div>
                     </div>
 

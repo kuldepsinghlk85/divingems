@@ -159,7 +159,7 @@ class AdminContentController extends Controller
             'facebook' => ['label' => 'Facebook', 'icon' => '📘', 'placeholder' => 'https://facebook.com/divingems', 'default' => $linksByPlatform['facebook']->url ?? 'https://facebook.com/divingems'],
             'youtube' => ['label' => 'YouTube', 'icon' => '▶', 'placeholder' => 'https://youtube.com/@divingems', 'default' => $linksByPlatform['youtube']->url ?? 'https://youtube.com/@divingems'],
             'twitter' => ['label' => 'X (Twitter)', 'icon' => '𝕏', 'placeholder' => 'https://x.com/divingems', 'default' => 'https://x.com/divingems'],
-            'whatsapp' => ['label' => 'WhatsApp Business', 'icon' => '💬', 'placeholder' => 'https://wa.me/919598069505', 'default' => 'https://wa.me/919598069505'],
+            'whatsapp' => ['label' => 'WhatsApp Business', 'icon' => '💬', 'placeholder' => 'https://wa.me/919194269505', 'default' => 'https://wa.me/919194269505'],
         ];
 
         $profiles = [];

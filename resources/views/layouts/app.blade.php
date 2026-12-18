@@ -32,6 +32,14 @@
 
             <!-- Navigation Links -->
             <nav>
+                @php
+                    $navCategories = \App\Models\Category::whereNull('parent_id')
+                        ->where('is_active', true)
+                        ->where('slug', '!=', 'gold-silver')
+                        ->orderBy('display_order')
+                        ->take(8)
+                        ->get();
+                @endphp
                 <ul class="nav-links">
                     <li class="nav-item">
                         <a href="{{ route('collections') }}" class="nav-link {{ request()->is('collections*') ? 'active' : '' }}">
@@ -39,10 +47,10 @@
                             <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
                         </a>
                         <div class="nav-dropdown">
-                            <a href="{{ route('collection.show', 'zodiac-bracelets') }}">Zodiac Bracelets</a>
-                            <a href="{{ route('collection.show', 'natural-gemstones') }}">Natural Gemstones</a>
-                            <a href="{{ route('collection.show', 'gold-silver') }}">Gold & Silver</a>
-                            <a href="{{ route('collection.show', 'sacred-essentials') }}">Sacred Essentials</a>
+                            <a href="{{ route('collections') }}">All Collections</a>
+                            @foreach($navCategories as $navCat)
+                                <a href="{{ route('collection.show', $navCat->slug) }}">{{ $navCat->name }}</a>
+                            @endforeach
                         </div>
                     </li>
                     <li class="nav-item">
@@ -56,16 +64,6 @@
                             <a href="{{ route('collections', ['zodiac' => 'leo']) }}">Leo</a>
                             <a href="{{ route('collections', ['zodiac' => 'pisces']) }}">Pisces</a>
                             <a href="{{ route('collection.show', 'zodiac-bracelets') }}">All 12 Zodiacs</a>
-                        </div>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('collection.show', 'gold-silver') }}" class="nav-link {{ request()->is('collection/gold-silver*') ? 'active' : '' }}">
-                            Gold & Silver
-                            <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
-                        </a>
-                        <div class="nav-dropdown">
-                            <a href="{{ route('collection.show', 'gold-silver') }}">Pendants & Amulets</a>
-                            <a href="{{ route('collection.show', 'gold-silver') }}">Bangles & Rings</a>
                         </div>
                     </li>
                     <li class="nav-item">
@@ -197,7 +195,7 @@
                     </p>
                     <div style="font-size: 0.82rem; color: #D4AF37; line-height: 1.7;">
                         Support: <a href="mailto:divingems@gmail.com" style="color: #D4AF37; text-decoration: underline;">divingems@gmail.com</a><br>
-                        Phone: <a href="tel:+919598069505" style="color: #D4AF37; text-decoration: underline;">+91 95980 69505</a><br>
+                        Phone: <a href="tel:+919194269505" style="color: #D4AF37; text-decoration: underline;">+91 9194269505</a><br>
                         <span style="color: #A39E93;">14/1138, Indira Nagar, Lucknow, Uttar Pradesh - 226016</span>
                     </div>
                 </div>
@@ -207,10 +205,9 @@
                     <h4 class="footer-col-title">Shop</h4>
                     <ul class="footer-links">
                         <li><a href="{{ route('collections') }}" class="footer-link">All Collections</a></li>
-                        <li><a href="{{ route('collection.show', 'zodiac-bracelets') }}" class="footer-link">Zodiac Bracelets</a></li>
-                        <li><a href="{{ route('collection.show', 'gold-silver') }}" class="footer-link">Gold & Silver</a></li>
-                        <li><a href="{{ route('collection.show', 'sacred-essentials') }}" class="footer-link">Sacred Essentials</a></li>
-                        <li><a href="{{ route('collection.show', 'natural-gemstones') }}" class="footer-link">Natural Gemstones</a></li>
+                        @foreach($navCategories->take(4) as $fCat)
+                            <li><a href="{{ route('collection.show', $fCat->slug) }}" class="footer-link">{{ $fCat->name }}</a></li>
+                        @endforeach
                     </ul>
                 </div>
 
@@ -327,7 +324,7 @@
         <div class="modal-window" style="max-width: 600px;">
             <button type="button" class="modal-close-btn" id="closeSearchBtn">&times;</button>
             <h3 class="modal-title">Search DIVINGEMS</h3>
-            <p style="font-size: 0.88rem; color: #666; margin-bottom: 20px;">Find natural gemstones, zodiac bracelets, gold & silver, and sacred essentials.</p>
+            <p style="font-size: 0.88rem; color: #666; margin-bottom: 20px;">Find natural gemstones, zodiac bracelets, crystals, and sacred essentials.</p>
             <form action="{{ route('collections') }}" method="GET">
                 <div class="form-group">
                     <input type="text" name="q" class="form-input" placeholder="e.g. Scorpio, Amethyst, Rudraksha..." autofocus required>

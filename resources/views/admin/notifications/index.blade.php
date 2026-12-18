@@ -74,7 +74,7 @@
             @foreach($notifications as $item)
                 @php
                     $isNew = !$item->is_read;
-                    $phone = $item->customer_phone ?: '+919569896239';
+                    $phone = $item->customer_phone ?: '+919194269505';
                     $orderNum = $item->order_number ?: 'DG849102';
                     $amount = $item->amount ? number_format($item->amount, 0) : '2,589';
                 @endphp

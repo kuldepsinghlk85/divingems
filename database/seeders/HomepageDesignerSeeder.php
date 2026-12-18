@@ -409,7 +409,7 @@ class HomepageDesignerSeeder extends Seeder
                     'is_featured' => true,
                     'is_active' => true,
                     'care_guide' => 'Wipe gently with soft dry microfiber. Avoid perfumes, harsh household chemicals, and salt water immersion.',
-                    'delivery_returns' => 'Delivered in velvet-lined DIVINGEMS luxury presentation box with authenticity certificate.',
+                    'delivery_returns' => 'Delivered in secure tamper-evident packaging with authenticity certificate within 5-7 business days.',
                 ]
             );
 
@@ -707,7 +707,7 @@ class HomepageDesignerSeeder extends Seeder
                             'link' => 'https://instagram.com/divingems',
                         ],
                         [
-                            'title' => 'Unboxing Velvet Gift Packaging',
+                            'title' => 'Unboxing Sacred Gift Packaging',
                             'views' => '104K views',
                             'image' => 'images/categories/zodiac-bracelets.png',
                             'link' => 'https://instagram.com/divingems',
@@ -772,7 +772,7 @@ class HomepageDesignerSeeder extends Seeder
                             'location' => 'Greater Kailash, New Delhi',
                             'rating' => 5,
                             'title' => 'Remarkable finish and profound spiritual grounding.',
-                            'quote' => 'My Scorpio crystal bracelet arrived packaged in the velvet presentation box with authentic lab report. The bead weight, smooth polish, and energetic warmth are unmistakable. DIVINGEMS is unmatched.',
+                            'quote' => 'My Scorpio crystal bracelet arrived in secure tamper-evident packaging with authentic lab report. The bead weight, smooth polish, and energetic warmth are unmistakable. DIVINGEMS is unmatched.',
                             'product' => 'Scorpio Crystal Zodiac Bracelet',
                             'image' => 'images/blog/home-guide-gemstones.png',
                         ],

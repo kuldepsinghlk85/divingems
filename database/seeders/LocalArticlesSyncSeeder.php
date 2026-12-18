@@ -145,7 +145,7 @@ class LocalArticlesSyncSeeder extends Seeder
       'video_url' => NULL,
       'social_links' => 
       array (
-        'whatsapp' => 'https://wa.me/919569896239',
+        'whatsapp' => 'https://wa.me/919194269505',
         'facebook' => NULL,
         'twitter' => NULL,
         'instagram' => 'https://instagram.com/divingems',
@@ -395,7 +395,7 @@ class LocalArticlesSyncSeeder extends Seeder
       'video_url' => NULL,
       'social_links' => 
       array (
-        'whatsapp' => 'https://wa.me/919569896239',
+        'whatsapp' => 'https://wa.me/919194269505',
         'facebook' => NULL,
         'twitter' => NULL,
         'instagram' => 'https://instagram.com/divingems',

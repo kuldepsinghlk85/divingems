@@ -75,7 +75,23 @@
                             </div>
                         </td>
                         <td><code style="font-size: 0.8rem; background-color: #F5EFE6; padding: 2px 6px; border-radius: 3px;">{{ $p->sku ?: '—' }}</code></td>
-                        <td>{{ $p->categories->pluck('name')->join(', ') ?: 'Uncategorised' }}</td>
+                        <td>
+                            @php $pCatId = $p->categories->first()->id ?? ''; @endphp
+                            <form action="{{ route('admin.products.assign_category', $p->id) }}" method="POST" onsubmit="sessionStorage.setItem('prod_scroll_y', String(window.scrollY));">
+                                @csrf
+                                <select name="category_id" class="admin-select" style="padding: 4px 8px; font-size: 0.78rem; min-width: 155px;" onchange="sessionStorage.setItem('prod_scroll_y', String(window.scrollY)); this.form.submit()">
+                                    <option value="">— Uncategorised —</option>
+                                    @foreach($allCategories as $catOpt)
+                                        <option value="{{ $catOpt->id }}" {{ (string)$pCatId === (string)$catOpt->id ? 'selected' : '' }}>
+                                            {{ $catOpt->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </form>
+                            @if($p->categories->count() > 1)
+                                <div style="font-size: 0.7rem; color: #78716C; margin-top: 3px;">+{{ $p->categories->count() - 1 }} more</div>
+                            @endif
+                        </td>
                         <td>
                             @if($p->price_type === 'on_request')
                                 <span class="badge-tag badge-tag-yellow">Price on request</span>

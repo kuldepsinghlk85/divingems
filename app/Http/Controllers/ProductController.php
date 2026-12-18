@@ -116,10 +116,15 @@ class ProductController extends Controller
         }
 
         $categories = Category::whereNull('parent_id')
-            ->with('subcategories')
+            ->where('is_active', true)
+            ->where('slug', '!=', 'gold-silver')
+            ->with(['subcategories' => function($q) {
+                $q->where('is_active', true)->orderBy('display_order');
+            }])
             ->withCount(['products' => function($q) {
                 $q->where('is_active', true);
             }])
+            ->orderBy('display_order')
             ->get();
         $zodiacSigns = ZodiacSign::where('is_active', true)->orderBy('display_order')->get();
 

@@ -25,12 +25,17 @@ class EnquiryController extends Controller
 
         $product = Product::findOrFail($request->product_id);
 
-        $enquiryNumber = 'ENQ-' . (100 + Enquiry::count() + 1);
+        $nextSeq = ((int) (Enquiry::max('id') ?? 0)) + 101;
+        $enquiryNumber = 'ENQ-' . $nextSeq;
+        while (Enquiry::where('enquiry_number', $enquiryNumber)->exists()) {
+            $nextSeq++;
+            $enquiryNumber = 'ENQ-' . $nextSeq;
+        }
 
         $enquiry = Enquiry::create([
             'enquiry_number' => $enquiryNumber,
             'product_id' => $product->id,
-            'variant_id' => $request->variant_id,
+            'variant_id' => $request->filled('variant_id') ? $request->variant_id : null,
             'product_name' => $product->name,
             'size' => $request->size ?: 'Standard',
             'quantity' => $request->quantity ?: 1,

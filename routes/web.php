@@ -62,6 +62,9 @@ Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
 Route::get('/order/confirmation/{orderNumber}', [CheckoutController::class, 'confirmation'])->name('order.confirmation');
+Route::get('/payment/cashfree/pay/{orderNumber}', [CheckoutController::class, 'cashfreePay'])->name('payment.cashfree.pay');
+Route::get('/payment/cashfree/return', [CheckoutController::class, 'cashfreeReturn'])->name('payment.cashfree.return');
+Route::post('/webhooks/cashfree', [CheckoutController::class, 'cashfreeWebhook'])->name('webhooks.cashfree');
 Route::get('/order/track', [CheckoutController::class, 'track'])->name('order.track');
 Route::post('/order/track/query', [CheckoutController::class, 'submitTrackQuery'])->name('order.track.query');
 
@@ -145,6 +148,7 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::get('/products/{id}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
     Route::put('/products/{id}', [AdminProductController::class, 'update'])->name('products.update');
     Route::post('/products/{id}/toggle-status', [AdminProductController::class, 'toggleStatus'])->name('products.toggle');
+    Route::post('/products/{id}/assign-category', [AdminProductController::class, 'assignCategory'])->name('products.assign_category');
     Route::delete('/products/{id}', [AdminProductController::class, 'destroy'])->name('products.destroy');
     
     // Dedicated Related Products Management
@@ -198,6 +202,8 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::get('/enquiries', [AdminEnquiryController::class, 'index'])->name('enquiries.index');
     Route::get('/enquiries/{id}', [AdminEnquiryController::class, 'show'])->name('enquiries.show');
     Route::put('/enquiries/{id}', [AdminEnquiryController::class, 'update'])->name('enquiries.update');
+    Route::post('/enquiries/{id}/convert-to-order', [AdminEnquiryController::class, 'convertToOrder'])->name('enquiries.convert');
+    Route::delete('/enquiries/{id}', [AdminEnquiryController::class, 'destroy'])->name('enquiries.destroy');
 
     // Content: Articles
     Route::get('/articles', [AdminArticleController::class, 'index'])->name('articles.index');
@@ -240,6 +246,7 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     // Business & Settings
     Route::get('/settings', [AdminSettingController::class, 'settings'])->name('settings');
     Route::post('/settings', [AdminSettingController::class, 'updateSettings'])->name('settings.update');
+    Route::post('/settings/cashfree/test', [AdminSettingController::class, 'testCashfree'])->name('settings.cashfree.test');
     Route::get('/coupons', [AdminSettingController::class, 'coupons'])->name('coupons');
     Route::post('/coupons', [AdminSettingController::class, 'storeCoupon'])->name('coupons.store');
     Route::post('/coupons/reset', [AdminSettingController::class, 'resetCoupons'])->name('coupons.reset');

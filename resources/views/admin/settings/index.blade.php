@@ -42,7 +42,7 @@
 
                 <div class="admin-form-group">
                     <label class="admin-label">Direct Concierge Phone / WhatsApp</label>
-                    <input type="text" name="contact_phone" value="{{ $settings['contact_phone'] ?? '+91 95980 69505' }}" class="admin-input">
+                    <input type="text" name="contact_phone" value="{{ $settings['contact_phone'] ?? '+91 9194269505' }}" class="admin-input">
                 </div>
 
                 <div class="admin-form-group">
@@ -89,18 +89,65 @@
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                     <div>
-                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; margin-bottom: 10px; color: #A67C37;">Cards / UPI / Razorpay / Netbanking</h4>
-                        <div class="admin-form-group">
-                            <label class="admin-label">Payment Gateway Mode</label>
-                            <select name="payment_mode" class="admin-select">
-                                <option value="sandbox" {{ ($settings['payment_mode'] ?? 'sandbox') === 'sandbox' ? 'selected' : '' }}>Test / Sandbox Mode (Verified Direct Checkout)</option>
-                                <option value="live" {{ ($settings['payment_mode'] ?? '') === 'live' ? 'selected' : '' }}>Live Production Gateway</option>
-                            </select>
+                        @php
+                            $cfEnabled = !empty($settings['cashfree_enabled']) && $settings['cashfree_enabled'] == '1';
+                            $cfConfigured = $cfEnabled && !empty($settings['cashfree_app_id']) && !empty($settings['cashfree_secret_key']);
+                        @endphp
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; margin: 0; color: #A67C37;">Cashfree Payment Gateway (Cards / UPI / NetBanking)</h4>
+                            <span style="font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 12px; background: {{ $cfConfigured ? '#DCFCE7' : '#FEF3C7' }}; color: {{ $cfConfigured ? '#166534' : '#92400E' }};">
+                                {{ $cfConfigured ? '✓ Cashfree Active' : '○ Setup Pending' }}
+                            </span>
                         </div>
-                        <div class="admin-form-group">
-                            <label class="admin-label">Sandbox / Live Key ID</label>
-                            <input type="text" name="razorpay_key" value="{{ $settings['razorpay_key'] ?? 'rzp_test_divingems_demo_key' }}" class="admin-input">
+
+                        <div style="background: #FFFDF9; border: 1px solid #EAE0CE; border-radius: 6px; padding: 14px; margin-bottom: 14px;">
+                            <label style="display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.9rem; color: #141414; cursor: pointer; margin-bottom: 12px;">
+                                <input type="checkbox" name="cashfree_enabled" value="1" {{ $cfEnabled ? 'checked' : '' }}>
+                                <span>Enable Cashfree Online Checkout</span>
+                            </label>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <div class="admin-form-group">
+                                    <label class="admin-label">Environment Mode</label>
+                                    <select name="cashfree_env" class="admin-select">
+                                        <option value="sandbox" {{ ($settings['cashfree_env'] ?? 'sandbox') === 'sandbox' ? 'selected' : '' }}>Sandbox (Test Mode)</option>
+                                        <option value="production" {{ ($settings['cashfree_env'] ?? '') === 'production' ? 'selected' : '' }}>Production (Live Mode)</option>
+                                    </select>
+                                </div>
+                                <div class="admin-form-group">
+                                    <label class="admin-label">API Version</label>
+                                    <input type="text" name="cashfree_api_version" value="{{ $settings['cashfree_api_version'] ?? '2023-08-01' }}" class="admin-input">
+                                </div>
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label class="admin-label">Cashfree App ID / Client ID *</label>
+                                <input type="text" name="cashfree_app_id" value="{{ $settings['cashfree_app_id'] ?? '' }}" placeholder="e.g. TEST1234567890abcdef" class="admin-input">
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label class="admin-label">Cashfree Secret Key *</label>
+                                <input type="password" name="cashfree_secret_key" value="" placeholder="{{ !empty($settings['cashfree_secret_key']) ? '•••••••••••••••• (Saved — leave blank to keep)' : 'Enter Cashfree Secret Key' }}" class="admin-input" autocomplete="new-password">
+                            </div>
+
+                            <div class="admin-form-group">
+                                <label class="admin-label">Webhook Secret (Optional)</label>
+                                <input type="password" name="cashfree_webhook_secret" value="" placeholder="{{ !empty($settings['cashfree_webhook_secret']) ? '•••••••••••••••• (Saved)' : 'Optional webhook signing secret' }}" class="admin-input" autocomplete="new-password">
+                            </div>
+
+                            <div style="font-size: 0.78rem; color: #57534E; background: #FAF7F2; border: 1px dashed #D4AF37; padding: 10px; border-radius: 4px; margin-bottom: 10px; line-height: 1.55;">
+                                <div><strong>Return URL:</strong> <code>{{ route('payment.cashfree.return') }}</code></div>
+                                <div><strong>Webhook URL:</strong> <code>{{ route('webhooks.cashfree') }}</code></div>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <button type="button" onclick="testCashfreeConnection()" class="btn-admin-white" style="font-size: 12px; padding: 7px 14px;">
+                                    ⚡ Test Cashfree Connection
+                                </button>
+                                <span id="cashfreeTestResult" style="font-size: 0.82rem; font-weight: 600;"></span>
+                            </div>
                         </div>
+
                         <div class="admin-form-group">
                             <label class="admin-label">Accepted Cards &amp; Methods</label>
                             <input type="text" name="accepted_cards" value="{{ $settings['accepted_cards'] ?? 'Visa, Mastercard, RuPay, Maestro, Amex, UPI' }}" class="admin-input">
@@ -119,6 +166,29 @@
                             @endif
                         </div>
                     </div>
+
+                    <script>
+                        async function testCashfreeConnection() {
+                            const out = document.getElementById('cashfreeTestResult');
+                            out.style.color = '#92400E';
+                            out.textContent = 'Testing Cashfree API...';
+                            try {
+                                const r = await fetch("{{ route('admin.settings.cashfree.test') }}", {
+                                    method: 'POST',
+                                    headers: {
+                                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                        'Accept': 'application/json'
+                                    }
+                                });
+                                const data = await r.json();
+                                out.style.color = (r.ok && data.success) ? '#166534' : '#B91C1C';
+                                out.textContent = (r.ok && data.success ? '✓ ' : '✕ ') + (data.message || 'Check credentials.');
+                            } catch (e) {
+                                out.style.color = '#B91C1C';
+                                out.textContent = '✕ Request failed.';
+                            }
+                        }
+                    </script>
 
                     <div>
                         <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; margin-bottom: 10px; color: #A67C37;">Bank Account Details (NEFT / IMPS / RTGS)</h4>

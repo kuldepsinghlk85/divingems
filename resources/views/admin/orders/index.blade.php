@@ -73,7 +73,7 @@
                     }
 
                     $adminAlertPhone = \App\Models\StoreSetting::get('admin_whatsapp_mobile', '+919991841515');
-                    $customerPhone = $o->customer_phone ?: '+919569896239';
+                    $customerPhone = $o->customer_phone ?: '+919194269505';
                     $trackingStatusLabel = strtoupper($o->delivery_status ?: ($o->latestShipment?->shipment_status ?? 'NOT PUSHED'));
                     $openQueryCount = $o->queries->whereIn('status', ['open', 'in_progress'])->count();
                 @endphp
