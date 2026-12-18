@@ -172,7 +172,7 @@
         .m-section-link { font-size: 0.75rem; color: var(--gold); font-weight: 600; background: none; border: none; }
 
         /* Horizontal Categories */
-        .m-cat-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+        .m-cat-row { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
         .m-cat-row::-webkit-scrollbar { display: none; }
         .m-cat-item { flex: 0 0 74px; text-align: center; background: none; border: none; }
         .m-cat-img {
@@ -311,7 +311,9 @@
                 <div class="m-cat-row">
                     @foreach($circleCategories as $cat)
                         <button onclick="filterMobileCategory('{{ $cat->slug }}')" class="m-cat-item">
-                            <img src="{{ asset($cat->image ?: 'images/logo.png') }}" alt="{{ $cat->name }}" class="m-cat-img">
+                            <img src="{{ $cat->mobile_image_url }}"
+                                 onerror="this.onerror=null;this.src='{{ asset('images/categories/natural-gemstones.png') }}';"
+                                 alt="{{ $cat->name }}" class="m-cat-img">
                             <div class="m-cat-name">{{ $cat->name }}</div>
                         </button>
                     @endforeach

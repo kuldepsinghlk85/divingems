@@ -64,4 +64,42 @@ class Category extends Model
     {
         return $this->belongsToMany(Product::class, 'product_categories');
     }
+
+    public function getDisplayImageUrlAttribute(): string
+    {
+        if (!empty($this->image) && file_exists(public_path($this->image))) {
+            return asset($this->image);
+        }
+
+        if (!empty($this->gallery_images) && is_array($this->gallery_images)) {
+            foreach ($this->gallery_images as $gImg) {
+                if (!empty($gImg) && file_exists(public_path($gImg))) {
+                    return asset($gImg);
+                }
+            }
+        }
+
+        $firstProduct = $this->products()->where('is_active', true)->with('images')->first();
+        if ($firstProduct) {
+            return $firstProduct->main_image_url;
+        }
+
+        return asset('images/categories/natural-gemstones.png');
+    }
+
+    public function getMobileImagePathAttribute(): ?string
+    {
+        $path = trim((string) StoreSetting::get("category_mobile_image_{$this->id}", ''));
+        return $path !== '' ? $path : null;
+    }
+
+    public function getMobileImageUrlAttribute(): string
+    {
+        $mobPath = $this->mobile_image_path;
+        if ($mobPath && file_exists(public_path($mobPath))) {
+            return asset($mobPath);
+        }
+
+        return $this->display_image_url;
+    }
 }

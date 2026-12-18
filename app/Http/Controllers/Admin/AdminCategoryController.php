@@ -178,6 +178,15 @@ class AdminCategoryController extends Controller
         }
         $data['gallery_images'] = !empty($gallery) ? array_values(array_unique($gallery)) : null;
 
+        if ($request->hasFile('mobile_image')) {
+            $mFile = $request->file('mobile_image');
+            $mFilename = 'mob_' . time() . '_' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $mFile->getClientOriginalName());
+            $mFile->move(public_path('images/categories'), $mFilename);
+            \App\Models\StoreSetting::set("category_mobile_image_{$category->id}", 'images/categories/' . $mFilename);
+        } elseif ($request->filled('mobile_image_path')) {
+            \App\Models\StoreSetting::set("category_mobile_image_{$category->id}", trim((string) $request->input('mobile_image_path')));
+        }
+
         $category->update($data);
 
         ActivityLog::log("Updated category: {$category->name}", 'Category', $category->id);

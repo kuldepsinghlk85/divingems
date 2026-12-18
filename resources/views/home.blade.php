@@ -144,11 +144,9 @@
                         @foreach($circleCategories as $cat)
                             <a href="{{ route('collection.show', $cat->slug) }}" class="circle-category-item">
                                 <div class="circle-category-img-wrap">
-                                    @if($cat->image && file_exists(public_path($cat->image)))
-                                        <img src="{{ asset($cat->image) }}" alt="{{ $cat->name }}">
-                                    @else
-                                        <span class="circle-category-icon">{{ $cat->icon ?: '💎' }}</span>
-                                    @endif
+                                    <img src="{{ $cat->display_image_url }}"
+                                         onerror="this.onerror=null;this.src='{{ asset('images/categories/natural-gemstones.png') }}';"
+                                         alt="{{ $cat->name }}">
                                 </div>
                                 <span class="circle-category-title">{{ $cat->name }}</span>
                             </a>

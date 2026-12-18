@@ -254,8 +254,8 @@
                             </form>
 
                             <button type="button" class="btn-admin-white" style="padding: 4px 10px; font-size: 11px;" 
-                                    onclick="openEditCategoryModal({{ $cat->id }}, '{{ addslashes($cat->name) }}', '{{ addslashes($cat->name_hindi ?? '') }}', '{{ $cat->slug }}', '{{ addslashes($cat->description ?? '') }}', '{{ $cat->image }}', '{{ addslashes($cat->video_url ?? '') }}')">
-                                ✏ Edit
+                                    onclick="openEditCategoryModal({{ $cat->id }}, '{{ addslashes($cat->name) }}', '{{ addslashes($cat->name_hindi ?? '') }}', '{{ $cat->slug }}', '{{ addslashes($cat->description ?? '') }}', '{{ $cat->image }}', '{{ addslashes($cat->video_url ?? '') }}', '{{ addslashes($cat->mobile_image_path ?? '') }}')">
+                                ✏ Edit / Mobile Img
                             </button>
 
                             <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete category {{ $cat->name }}?');" style="margin-left: auto;">
@@ -330,6 +330,20 @@
                     </div>
 
                     <div class="admin-form-group">
+                        <label class="admin-label">Mobile Version Image (Optional — for /mobile Explore Categories)</label>
+                        <div style="display: flex; align-items: center; gap: 14px; background: #FFFDF9; border: 1px dashed #D4AF37; padding: 10px 14px; border-radius: 6px;">
+                            <img id="editCatMobilePreviewImg" src="{{ asset('images/categories/natural-gemstones.png') }}" alt="Mobile Preview" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #D4AF37;">
+                            <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+                                <input type="file" name="mobile_image" accept="image/*" class="admin-input" style="padding: 5px; font-size: 12px;" onchange="previewEditMobileCategoryFile(this)">
+                                <button type="button" class="btn-admin-white" style="padding: 4px 10px; font-size: 11px; align-self: flex-start;" onclick="openMediaPicker('#editCatMobileImageInput', '#editCatMobilePreviewImg')">
+                                    📱 Select Mobile Image from Gallery
+                                </button>
+                            </div>
+                        </div>
+                        <input type="hidden" name="mobile_image_path" id="editCatMobileImageInput">
+                    </div>
+
+                    <div class="admin-form-group">
                         <label class="admin-label">Description</label>
                         <textarea name="description" id="editCatDescInput" class="admin-textarea" rows="3"></textarea>
                     </div>
@@ -374,7 +388,17 @@
             }
         }
 
-        function openEditCategoryModal(id, name, nameHindi, slug, desc, image, videoUrl) {
+        function previewEditMobileCategoryFile(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('editCatMobilePreviewImg').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function openEditCategoryModal(id, name, nameHindi, slug, desc, image, videoUrl, mobileImage) {
             document.getElementById('editCategoryForm').action = '/admin/categories/' + id;
             document.getElementById('editCatNameInput').value = name;
             document.getElementById('editCatHindiInput').value = nameHindi;
@@ -384,6 +408,13 @@
             const prevImg = document.getElementById('editCatPreviewImg');
             if (prevImg) {
                 prevImg.src = image ? ('/' + image.replace(/^\/+/, '')) : '{{ asset('images/categories/natural-gemstones.png') }}';
+            }
+            const mobInput = document.getElementById('editCatMobileImageInput');
+            if (mobInput) mobInput.value = mobileImage || '';
+            const mobPrevImg = document.getElementById('editCatMobilePreviewImg');
+            if (mobPrevImg) {
+                const resolvedMob = mobileImage || image;
+                mobPrevImg.src = resolvedMob ? ('/' + resolvedMob.replace(/^\/+/, '')) : '{{ asset('images/categories/natural-gemstones.png') }}';
             }
             document.getElementById('editCatVideoInput').value = videoUrl || '';
             document.getElementById('editCategoryModal').style.display = 'flex';
