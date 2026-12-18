@@ -235,7 +235,7 @@
                             <p class="dark-social-card-desc">
                                 Discover new looks, meaningful pairings, and ideas for everyday wear.
                             </p>
-                            <a href="https://instagram.com/divingems" target="_blank" class="btn-social-gold">
+                            <a href="{{ \App\Models\StoreSetting::get('social_profile_instagram_url', 'https://instagram.com/divingems') }}" target="_blank" class="btn-social-gold">
                                 CONNECT ON INSTAGRAM →
                             </a>
                         </div>
@@ -249,7 +249,7 @@
                             <p class="dark-social-card-desc">
                                 Watch closer looks, styling ideas, and the stories behind our pieces.
                             </p>
-                            <a href="https://youtube.com/@divingems" target="_blank" class="btn-social-gold">
+                            <a href="{{ \App\Models\StoreSetting::get('social_profile_youtube_url', 'https://youtube.com/@divingems') }}" target="_blank" class="btn-social-gold">
                                 CONNECT ON YOUTUBE →
                             </a>
                         </div>
@@ -263,7 +263,7 @@
                             <p class="dark-social-card-desc">
                                 Be part of a like-minded community that values jewellery with purpose.
                             </p>
-                            <a href="https://facebook.com/divingems" target="_blank" class="btn-social-gold">
+                            <a href="{{ \App\Models\StoreSetting::get('social_profile_facebook_url', 'https://facebook.com/divingems') }}" target="_blank" class="btn-social-gold">
                                 CONNECT ON FACEBOOK →
                             </a>
                         </div>

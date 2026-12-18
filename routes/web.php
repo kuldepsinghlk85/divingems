@@ -221,6 +221,8 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::post('/header-themes', [AdminContentController::class, 'updateHeaderThemes'])->name('header_themes.update');
     Route::get('/social', [AdminContentController::class, 'social'])->name('social');
     Route::post('/social', [AdminContentController::class, 'updateSocial'])->name('social.update');
+    Route::post('/social/profiles', [AdminContentController::class, 'updateSocialProfiles'])->name('social.profiles.update');
+    Route::post('/social/log-post', [AdminContentController::class, 'logSocialPost'])->name('social.log_post');
     Route::get('/media', [AdminContentController::class, 'media'])->name('media');
     Route::get('/media/json', [AdminContentController::class, 'mediaJson'])->name('media.json');
     Route::post('/media/upload', [AdminContentController::class, 'uploadMedia'])->name('media.upload');

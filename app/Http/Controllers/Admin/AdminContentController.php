@@ -152,7 +152,109 @@ class AdminContentController extends Controller
     public function social()
     {
         $links = SocialLink::orderBy('display_order')->get();
-        return view('admin.content.social', compact('links'));
+        $linksByPlatform = $links->keyBy(fn($item) => strtolower($item->platform));
+
+        $platformsMeta = [
+            'instagram' => ['label' => 'Instagram', 'icon' => '📸', 'placeholder' => 'https://instagram.com/divingems', 'default' => $linksByPlatform['instagram']->url ?? 'https://instagram.com/divingems'],
+            'facebook' => ['label' => 'Facebook', 'icon' => '📘', 'placeholder' => 'https://facebook.com/divingems', 'default' => $linksByPlatform['facebook']->url ?? 'https://facebook.com/divingems'],
+            'youtube' => ['label' => 'YouTube', 'icon' => '▶', 'placeholder' => 'https://youtube.com/@divingems', 'default' => $linksByPlatform['youtube']->url ?? 'https://youtube.com/@divingems'],
+            'twitter' => ['label' => 'X (Twitter)', 'icon' => '𝕏', 'placeholder' => 'https://x.com/divingems', 'default' => 'https://x.com/divingems'],
+            'whatsapp' => ['label' => 'WhatsApp Business', 'icon' => '💬', 'placeholder' => 'https://wa.me/919598069505', 'default' => 'https://wa.me/919598069505'],
+        ];
+
+        $profiles = [];
+        foreach ($platformsMeta as $key => $meta) {
+            $url = (string) \App\Models\StoreSetting::get("social_profile_{$key}_url", $meta['default']);
+            $hasLink = trim($url) !== '';
+            $profiles[$key] = [
+                'key' => $key,
+                'label' => $meta['label'],
+                'icon' => $meta['icon'],
+                'placeholder' => $meta['placeholder'],
+                'url' => $url,
+                'connected' => $hasLink,
+                'allow_post' => (bool) \App\Models\StoreSetting::get("social_profile_{$key}_allow_post", $hasLink ? 1 : 0),
+                'show_storefront' => (bool) \App\Models\StoreSetting::get("social_profile_{$key}_active", 1),
+            ];
+        }
+
+        $rawHistory = \App\Models\StoreSetting::get('social_post_history', '[]');
+        $postHistory = json_decode((string) $rawHistory, true);
+        if (!is_array($postHistory)) {
+            $postHistory = [];
+        }
+
+        return view('admin.content.social', compact('links', 'profiles', 'postHistory'));
+    }
+
+    public function updateSocialProfiles(Request $request)
+    {
+        $allowedKeys = ['instagram', 'facebook', 'youtube', 'twitter', 'whatsapp'];
+        $input = $request->input('profiles', []);
+
+        foreach ($allowedKeys as $key) {
+            $row = $input[$key] ?? [];
+            $rawUrl = trim((string) ($row['url'] ?? ''));
+
+            if ($key === 'whatsapp' && $rawUrl !== '' && !str_starts_with($rawUrl, 'http')) {
+                $digits = preg_replace('/[^0-9]/', '', $rawUrl);
+                if ($digits !== '') {
+                    $rawUrl = 'https://wa.me/' . $digits;
+                }
+            } elseif ($rawUrl !== '' && !preg_match('/^https?:\/\//i', $rawUrl)) {
+                $rawUrl = 'https://' . $rawUrl;
+            }
+
+            $isConnected = $rawUrl !== '';
+            $allowPost = $isConnected && !empty($row['allow_post']);
+            $showStorefront = !empty($row['show_storefront']);
+
+            \App\Models\StoreSetting::set("social_profile_{$key}_url", $rawUrl);
+            \App\Models\StoreSetting::set("social_profile_{$key}_allow_post", $allowPost ? '1' : '0');
+            \App\Models\StoreSetting::set("social_profile_{$key}_active", $showStorefront ? '1' : '0');
+
+            // Keep matching SocialLink card in sync for Instagram, YouTube, Facebook
+            $socialLink = SocialLink::whereRaw('LOWER(platform) = ?', [$key])->first();
+            if ($socialLink) {
+                $socialLink->update([
+                    'url' => $rawUrl !== '' ? $rawUrl : null,
+                    'is_active' => $showStorefront,
+                ]);
+            }
+        }
+
+        ActivityLog::log('Updated social media profile links & 1-click post permissions', 'StoreSetting');
+
+        return back()->with('success', 'Social media links & 1-click post permissions updated successfully!')->with('active_social_tab', 'profile_links');
+    }
+
+    public function logSocialPost(Request $request)
+    {
+        $data = $request->validate([
+            'platform' => 'required|string|max:40',
+            'title' => 'required|string|max:200',
+            'target_url' => 'nullable|string|max:500',
+        ]);
+
+        $rawHistory = \App\Models\StoreSetting::get('social_post_history', '[]');
+        $history = json_decode((string) $rawHistory, true);
+        if (!is_array($history)) {
+            $history = [];
+        }
+
+        array_unshift($history, [
+            'platform' => $data['platform'],
+            'title' => $data['title'],
+            'target_url' => $data['target_url'] ?? '',
+            'dispatched_at' => now()->format('d M Y, h:i A'),
+        ]);
+
+        $history = array_slice($history, 0, 20);
+        \App\Models\StoreSetting::set('social_post_history', json_encode($history));
+
+        ActivityLog::log('1-Click Social Post dispatched to ' . $data['platform'], 'SocialLink');
+
+        return response()->json(['success' => true, 'count' => count($history)]);
     }
 
     public function updateSocial(Request $request)

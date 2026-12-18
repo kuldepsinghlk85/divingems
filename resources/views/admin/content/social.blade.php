@@ -41,7 +41,7 @@
             📦 Homepage Connect Boxes
         </button>
         <button type="button" class="btn-admin-white" id="tabHistoryBtn" onclick="switchSocialTab('post_history')" style="font-size: 13px; padding: 8px 18px;">
-            📜 Post History (5)
+            📜 Post History ({{ count($postHistory ?? []) }})
         </button>
     </div>
 
@@ -348,14 +348,88 @@
         </div>
     </div>
 
-    <!-- Tab 2: Profile Links & Homepage Connect Boxes -->
+    <!-- Tab 2: Social Media Profile Links & 1-Click Post Permissions -->
     <div id="sectionProfileLinks" style="display: none;">
+        <form action="{{ route('admin.social.profiles.update') }}" method="POST">
+            @csrf
+            <div class="admin-card" style="border: 1.5px solid #EAE0CE;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #E8E5DF; padding-bottom: 15px; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: #141414; margin: 0;">
+                            Social Media Profile Links &amp; 1-Click Post Permissions
+                        </h2>
+                        <p style="font-size: 0.84rem; color: #78716C; margin: 4px 0 0;">
+                            Add or update your official social media links below. Once linked, enable <strong>1-Click Post Permission</strong> to publish directly from the Post Generator.
+                        </p>
+                    </div>
+                    <button type="submit" class="btn-admin-gold" style="padding: 10px 22px;">Save Links &amp; Permissions</button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;">
+                    @foreach(($profiles ?? []) as $pKey => $prof)
+                        <div style="border: 1.5px solid {{ $prof['connected'] ? '#D4AF37' : '#E8E5DF' }}; border-radius: 6px; padding: 18px; background: {{ $prof['connected'] ? '#FFFDF9' : '#FFFFFF' }}; display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1rem; color: #141414;">
+                                    <span>{{ $prof['icon'] }}</span>
+                                    <span>{{ $prof['label'] }}</span>
+                                </div>
+                                <span id="statusBadge_{{ $pKey }}" style="font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 12px; background: {{ $prof['connected'] ? '#DCFCE7' : '#FEF3C7' }}; color: {{ $prof['connected'] ? '#166534' : '#92400E' }};">
+                                    {{ $prof['connected'] ? '✓ Linked' : '○ Not Linked' }}
+                                </span>
+                            </div>
+
+                            <div class="admin-form-group" style="margin-bottom: 0;">
+                                <label class="admin-label">Official Profile / Channel URL</label>
+                                <input type="text"
+                                       name="profiles[{{ $pKey }}][url]"
+                                       id="profileUrl_{{ $pKey }}"
+                                       value="{{ $prof['url'] }}"
+                                       placeholder="{{ $prof['placeholder'] }}"
+                                       class="admin-input"
+                                       oninput="onProfileUrlInput('{{ $pKey }}', this.value)">
+                            </div>
+
+                            <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 6px; border-top: 1px dashed #EAE0CE;">
+                                <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: #141414; cursor: pointer;">
+                                    <input type="checkbox"
+                                           name="profiles[{{ $pKey }}][allow_post]"
+                                           id="allowPost_{{ $pKey }}"
+                                           value="1"
+                                           {{ $prof['allow_post'] ? 'checked' : '' }}
+                                           {{ !$prof['connected'] ? 'disabled' : '' }}>
+                                    <span>Allow 1-Click Post Permission</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #57534E; cursor: pointer;">
+                                    <input type="checkbox"
+                                           name="profiles[{{ $pKey }}][show_storefront]"
+                                           value="1"
+                                           {{ $prof['show_storefront'] ? 'checked' : '' }}>
+                                    <span>Show Link on Website Storefront &amp; Footer</span>
+                                </label>
+                            </div>
+
+                            @if($prof['connected'])
+                                <div style="font-size: 0.78rem;">
+                                    <a href="{{ $prof['url'] }}" target="_blank" style="color: #9C712C; font-weight: 600; text-decoration: underline;">
+                                        Open {{ $prof['label'] }} Profile ↗
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tab 3: Homepage Connect Boxes -->
+    <div id="sectionConnectBoxes" style="display: none;">
         <form action="{{ route('admin.social.update') }}" method="POST">
             @csrf
             <div class="admin-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #E8E5DF; padding-bottom: 15px;">
                     <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: #141414; margin: 0;">Homepage Community Cards</h2>
-                    <button type="submit" class="btn-admin-gold">Save Social Settings</button>
+                    <button type="submit" class="btn-admin-gold">Save Community Cards</button>
                 </div>
 
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
@@ -403,9 +477,44 @@
         </form>
     </div>
 
+    <!-- Tab 4: Post History -->
+    <div id="sectionPostHistory" style="display: none;">
+        <div class="admin-card">
+            <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: #141414; margin: 0 0 16px;">
+                1-Click Social Post Dispatch History
+            </h2>
+            @if(empty($postHistory))
+                <div style="padding: 24px; text-align: center; color: #78716C; background: #FAF9F6; border: 1px dashed #EAE0CE; border-radius: 6px;">
+                    No 1-Click social posts dispatched yet. Use the <strong>1-Click Post Generator</strong> tab to publish.
+                </div>
+            @else
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Platform</th>
+                            <th>Post Title / Topic</th>
+                            <th>Target URL</th>
+                            <th>Dispatched At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($postHistory as $item)
+                            <tr>
+                                <td><span class="status-badge" style="background: #FAF7F2; color: #8A6D1C; border: 1px solid #D4AF37;">{{ $item['platform'] ?? '' }}</span></td>
+                                <td><strong>{{ $item['title'] ?? '' }}</strong></td>
+                                <td style="font-size: 0.82rem; color: #57534E;">{{ $item['target_url'] ?? '' }}</td>
+                                <td style="font-size: 0.82rem; color: #78716C;">{{ $item['dispatched_at'] ?? '' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </div>
+    </div>
+
     <!-- 1-Click Share Modal -->
     <div id="socialShareModal" class="admin-modal-backdrop" style="display: none;">
-        <div class="admin-modal-box" style="max-width: 500px; padding: 24px;">
+        <div class="admin-modal-box" style="max-width: 520px; padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #EAE0CE; padding-bottom: 10px;">
                 <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: #141414; margin: 0;">
                     1-Click Social Media Publisher
@@ -413,21 +522,46 @@
                 <button type="button" class="btn-admin-white" style="font-size: 11px; padding: 4px 8px;" onclick="closeShareModal()">✕</button>
             </div>
 
-            <p style="font-size: 0.86rem; color: #57534E; margin-bottom: 18px;">Click any network below to dispatch your drafted content directly:</p>
+            <p style="font-size: 0.86rem; color: #57534E; margin-bottom: 16px;">Only linked channels with <strong>1-Click Post Permission</strong> enabled can publish directly:</p>
 
             <div style="display: flex; flex-direction: column; gap: 10px;">
-                <button type="button" class="btn-alert-whatsapp" style="justify-content: center; padding: 12px;" onclick="dispatchWhatsApp()">
-                    🟢 Dispatch on WhatsApp Broadcast
+                @php
+                    $waAllowed = !empty($profiles['whatsapp']['connected']) && !empty($profiles['whatsapp']['allow_post']);
+                    $fbAllowed = !empty($profiles['facebook']['connected']) && !empty($profiles['facebook']['allow_post']);
+                    $twAllowed = !empty($profiles['twitter']['connected']) && !empty($profiles['twitter']['allow_post']);
+                    $igAllowed = !empty($profiles['instagram']['connected']) && !empty($profiles['instagram']['allow_post']);
+                    $ytAllowed = !empty($profiles['youtube']['connected']) && !empty($profiles['youtube']['allow_post']);
+                @endphp
+
+                <button type="button" class="btn-alert-whatsapp" style="justify-content: center; padding: 12px; opacity: {{ $waAllowed ? '1' : '0.45' }};" {{ !$waAllowed ? 'disabled' : '' }} onclick="dispatchWhatsApp()">
+                    🟢 Dispatch on WhatsApp Broadcast {{ !$waAllowed ? '(Permission Off / Not Linked)' : '' }}
                 </button>
-                <button type="button" class="btn-admin-white" style="justify-content: center; padding: 12px; background: #1877F2; color: #fff; border-color: #1877F2;" onclick="dispatchFacebook()">
-                    Share on Facebook
+
+                <button type="button" class="btn-admin-white" style="justify-content: center; padding: 12px; background: #1877F2; color: #fff; border-color: #1877F2; opacity: {{ $fbAllowed ? '1' : '0.45' }};" {{ !$fbAllowed ? 'disabled' : '' }} onclick="dispatchFacebook()">
+                    Share on Facebook {{ !$fbAllowed ? '(Permission Off / Not Linked)' : '' }}
                 </button>
-                <button type="button" class="btn-admin-white" style="justify-content: center; padding: 12px; background: #000; color: #fff; border-color: #000;" onclick="dispatchTwitter()">
-                    Post on X (Twitter)
+
+                <button type="button" class="btn-admin-white" style="justify-content: center; padding: 12px; background: #000; color: #fff; border-color: #000; opacity: {{ $twAllowed ? '1' : '0.45' }};" {{ !$twAllowed ? 'disabled' : '' }} onclick="dispatchTwitter()">
+                    Post on X (Twitter) {{ !$twAllowed ? '(Permission Off / Not Linked)' : '' }}
                 </button>
+
+                <button type="button" class="btn-admin-white" style="justify-content: center; padding: 12px; background: #E1306C; color: #fff; border-color: #E1306C; opacity: {{ $igAllowed ? '1' : '0.45' }};" {{ !$igAllowed ? 'disabled' : '' }} onclick="dispatchProfileWithCopy('Instagram', '{{ $profiles['instagram']['url'] ?? 'https://instagram.com/divingems' }}')">
+                    📸 Copy Caption &amp; Open Instagram {{ !$igAllowed ? '(Permission Off / Not Linked)' : '' }}
+                </button>
+
+                <button type="button" class="btn-admin-white" style="justify-content: center; padding: 12px; background: #FF0000; color: #fff; border-color: #FF0000; opacity: {{ $ytAllowed ? '1' : '0.45' }};" {{ !$ytAllowed ? 'disabled' : '' }} onclick="dispatchProfileWithCopy('YouTube', '{{ $profiles['youtube']['url'] ?? 'https://youtube.com/@divingems' }}')">
+                    ▶ Copy Caption &amp; Open YouTube {{ !$ytAllowed ? '(Permission Off / Not Linked)' : '' }}
+                </button>
+
                 <button type="button" class="btn-admin-white" style="justify-content: center; padding: 12px;" onclick="copyDraftToClipboard()">
-                    📋 Copy Text & Link to Clipboard
+                    📋 Copy Text &amp; Link to Clipboard
                 </button>
+
+                <div style="text-align: center; margin-top: 6px;">
+                    <button type="button" onclick="closeShareModal(); switchSocialTab('profile_links');" style="background: none; border: none; color: #9C712C; font-size: 0.82rem; font-weight: 600; text-decoration: underline; cursor: pointer;">
+                        🔗 Manage Profile Links &amp; 1-Click Permissions →
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -760,16 +894,69 @@
             document.getElementById('previewPostHashtags').textContent = activeTags.join(' ');
         }
 
-        function switchSocialTab(tab) {
-            const gen = document.getElementById('sectionPostGenerator');
-            const prof = document.getElementById('sectionProfileLinks');
-            if (tab === 'post_generator') {
-                gen.style.display = 'grid';
-                prof.style.display = 'none';
-            } else {
-                gen.style.display = 'none';
-                prof.style.display = 'block';
+        function onProfileUrlInput(key, val) {
+            const hasVal = val.trim().length > 0;
+            const badge = document.getElementById('statusBadge_' + key);
+            const allowBox = document.getElementById('allowPost_' + key);
+            if (badge) {
+                badge.textContent = hasVal ? '✓ Linked' : '○ Not Linked';
+                badge.style.background = hasVal ? '#DCFCE7' : '#FEF3C7';
+                badge.style.color = hasVal ? '#166534' : '#92400E';
             }
+            if (allowBox) {
+                allowBox.disabled = !hasVal;
+                if (hasVal && !allowBox.checked) {
+                    allowBox.checked = true;
+                } else if (!hasVal) {
+                    allowBox.checked = false;
+                }
+            }
+        }
+
+        function switchSocialTab(tab) {
+            const sections = {
+                post_generator: document.getElementById('sectionPostGenerator'),
+                profile_links: document.getElementById('sectionProfileLinks'),
+                connect_boxes: document.getElementById('sectionConnectBoxes'),
+                post_history: document.getElementById('sectionPostHistory')
+            };
+            const buttons = {
+                post_generator: document.getElementById('tabPostGenBtn'),
+                profile_links: document.getElementById('tabProfileLinksBtn'),
+                connect_boxes: document.getElementById('tabConnectBoxesBtn'),
+                post_history: document.getElementById('tabHistoryBtn')
+            };
+
+            Object.keys(sections).forEach(k => {
+                if (sections[k]) {
+                    sections[k].style.display = (k === tab) ? (k === 'post_generator' ? 'grid' : 'block') : 'none';
+                }
+                if (buttons[k]) {
+                    if (k === tab) {
+                        buttons[k].style.background = '#141414';
+                        buttons[k].style.color = '#D4AF37';
+                        buttons[k].style.borderColor = '#141414';
+                    } else {
+                        buttons[k].style.background = '#FFFFFF';
+                        buttons[k].style.color = '#141414';
+                        buttons[k].style.borderColor = '#D8CFC4';
+                    }
+                }
+            });
+        }
+
+        function recordSocialDispatch(platform) {
+            const title = (document.getElementById('postTitleInput')?.value || 'Social Post').trim();
+            const targetUrl = (document.getElementById('postTargetUrl')?.value || '').trim();
+            fetch("{{ route('admin.social.log_post') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ platform, title, target_url: targetUrl })
+            }).catch(() => {});
         }
 
         function openShareModal() {
@@ -794,18 +981,28 @@
         }
 
         function dispatchWhatsApp() {
+            recordSocialDispatch('WhatsApp');
             const text = encodeURIComponent(getFullShareText());
             window.open(`https://wa.me/?text=${text}`, '_blank');
         }
 
         function dispatchFacebook() {
+            recordSocialDispatch('Facebook');
             const url = encodeURIComponent(document.getElementById('postTargetUrl').value);
             window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
         }
 
         function dispatchTwitter() {
+            recordSocialDispatch('X (Twitter)');
             const text = encodeURIComponent(getFullShareText());
             window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+        }
+
+        function dispatchProfileWithCopy(platform, profileUrl) {
+            recordSocialDispatch(platform);
+            navigator.clipboard.writeText(getFullShareText()).finally(() => {
+                window.open(profileUrl, '_blank');
+            });
         }
 
         function copyDraftToClipboard() {
@@ -815,12 +1012,15 @@
         }
 
         function syncChannels() {
-            alert('Official social channels synced successfully.');
+            switchSocialTab('profile_links');
         }
 
         document.addEventListener('DOMContentLoaded', function() {
             updateSocialPreview();
             refreshHashtagsPreview();
+            @if(session('active_social_tab'))
+                switchSocialTab('{{ session('active_social_tab') }}');
+            @endif
         });
     </script>
 
