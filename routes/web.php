@@ -113,6 +113,7 @@ Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 Route::get('/returns', [PageController::class, 'returns'])->name('returns');
 Route::get('/shipping', [PageController::class, 'shipping'])->name('shipping');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
+Route::get('/disclaimer', [PageController::class, 'disclaimer'])->name('disclaimer');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::post('/contact', [PageController::class, 'contactSubmit'])->name('contact.submit');
 

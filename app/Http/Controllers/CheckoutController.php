@@ -108,11 +108,15 @@ class CheckoutController extends Controller
                 $product = Product::findOrFail($item['product_id']);
                 
                 // Never treat missing prices as zero
-                if ($product->price_type === 'on_request' || empty($product->price)) {
+                if (!$product->is_per_ratti && ($product->price_type === 'on_request' || empty($product->price))) {
                     throw new \Exception("Product {$product->name} is price on request and cannot be ordered online.");
                 }
 
-                $price = (float) ($product->sale_price ?: $product->price);
+                if ($product->is_per_ratti && !empty($item['ratti_weight'])) {
+                    $price = round(((float) $product->price_per_ratti) * (float) $item['ratti_weight'], 2);
+                } else {
+                    $price = (float) ($product->sale_price ?: $product->price);
+                }
                 $lineTotal = $price * $item['quantity'];
                 $subtotal += $lineTotal;
 

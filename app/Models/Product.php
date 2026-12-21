@@ -114,8 +114,45 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function getRattiConfigAttribute(): array
+    {
+        $raw = StoreSetting::get("product_ratti_{$this->id}", '');
+        if (!$raw) {
+            return ['enabled' => false, 'price_per_ratti' => null, 'options' => []];
+        }
+        $decoded = json_decode((string) $raw, true);
+        if (!is_array($decoded)) {
+            return ['enabled' => false, 'price_per_ratti' => null, 'options' => []];
+        }
+        return [
+            'enabled' => !empty($decoded['enabled']),
+            'price_per_ratti' => isset($decoded['price_per_ratti']) && (float) $decoded['price_per_ratti'] > 0 ? (float) $decoded['price_per_ratti'] : null,
+            'options' => is_array($decoded['options'] ?? null) ? array_values($decoded['options']) : [],
+        ];
+    }
+
+    public function getIsPerRattiAttribute(): bool
+    {
+        $cfg = $this->ratti_config;
+        return !empty($cfg['enabled']) && !empty($cfg['price_per_ratti']) && $cfg['price_per_ratti'] > 0;
+    }
+
+    public function getPricePerRattiAttribute(): ?float
+    {
+        return $this->ratti_config['price_per_ratti'] ?? null;
+    }
+
+    public function getRattiOptionsAttribute(): array
+    {
+        $opts = $this->ratti_config['options'] ?? [];
+        return !empty($opts) ? $opts : [3, 4, 5, 5.25, 6, 6.25, 7, 7.25, 8, 9, 10, 11, 12];
+    }
+
     public function getEffectivePriceAttribute(): ?float
     {
+        if ($this->is_per_ratti && $this->price_per_ratti) {
+            return $this->price_per_ratti;
+        }
         if ($this->price_type === 'on_request' || empty($this->price)) {
             return null;
         }
@@ -127,6 +164,9 @@ class Product extends Model
 
     public function getHasDiscountAttribute(): bool
     {
+        if ($this->is_per_ratti) {
+            return false;
+        }
         return $this->price_type !== 'on_request'
             && !empty($this->price)
             && !empty($this->sale_price)
@@ -136,6 +176,9 @@ class Product extends Model
 
     public function getFormattedPriceAttribute(): string
     {
+        if ($this->is_per_ratti && $this->price_per_ratti) {
+            return '₹' . number_format($this->price_per_ratti, 0) . ' / Ratti';
+        }
         $effective = $this->effective_price;
         if (is_null($effective)) {
             return 'Price on request';

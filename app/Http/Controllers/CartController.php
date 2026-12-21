@@ -48,12 +48,13 @@ class CartController extends Controller
             'quantity' => 'nullable|integer|min:1|max:10',
             'variant_id' => 'nullable|exists:product_variants,id',
             'size' => 'nullable|string|max:50',
+            'ratti_weight' => 'nullable|numeric|min:0.25|max:100',
         ]);
 
         $product = Product::findOrFail($request->product_id);
 
         // Strict rule: "Price on request" products MUST use enquiries; never add to cart!
-        if ($product->price_type === 'on_request' || empty($product->price)) {
+        if (!$product->is_per_ratti && ($product->price_type === 'on_request' || empty($product->price))) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
@@ -67,17 +68,26 @@ class CartController extends Controller
         $quantity = (int) ($request->quantity ?: 1);
         $variant = null;
         $size = $request->size;
+        $rattiWeight = null;
 
-        if ($request->filled('variant_id')) {
-            $variant = ProductVariant::find($request->variant_id);
-            if ($variant) {
-                $size = $variant->size ?: $variant->name;
+        if ($product->is_per_ratti) {
+            $rattiWeight = $request->filled('ratti_weight')
+                ? (float) $request->ratti_weight
+                : (float) ($product->ratti_options[0] ?? 5);
+            $price = round(((float) $product->price_per_ratti) * $rattiWeight, 2);
+            $size = $rattiWeight . ' Ratti';
+        } else {
+            if ($request->filled('variant_id')) {
+                $variant = ProductVariant::find($request->variant_id);
+                if ($variant) {
+                    $size = $variant->size ?: $variant->name;
+                }
             }
-        }
 
-        $price = $product->sale_price ?: $product->price;
-        if ($variant && $variant->price) {
-            $price = $variant->price;
+            $price = $product->sale_price ?: $product->price;
+            if ($variant && $variant->price) {
+                $price = $variant->price;
+            }
         }
 
         $cart = session()->get('cart', []);
@@ -93,6 +103,7 @@ class CartController extends Controller
                 'price' => (float) $price,
                 'quantity' => $quantity,
                 'size' => $size ?: 'Standard',
+                'ratti_weight' => $rattiWeight,
                 'image' => $product->main_image_url,
             ];
         }

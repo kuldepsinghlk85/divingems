@@ -297,6 +297,12 @@
                 </div>
             </div>
 
+            <!-- Footer Disclaimer Notice -->
+            <div style="border-top: 1px solid #292524; padding: 14px 0; font-size: 0.76rem; color: #A8A29E; line-height: 1.65;">
+                <strong style="color: #D4AF37;">Disclaimer:</strong> All products and information on DIVINGEMS.com are for general informational, spiritual, and personal wellness purposes only. Natural crystals, gemstones, yantras, malas, and puja essentials are sold as spiritual and holistic tools—not a substitute for professional medical, legal, or financial advice, with no guaranteed outcomes.
+                <a href="{{ route('disclaimer') }}" style="color: #D4AF37; text-decoration: underline; margin-left: 4px;">Read Full Disclaimer →</a>
+            </div>
+
             <!-- Footer Bottom -->
             <div class="footer-bottom" style="flex-wrap: wrap; gap: 12px;">
                 <div>© {{ date('Y') }} DIVINGEMS.com. All Rights Reserved. · Reg No: <strong>09AUDPK6610P2Z7</strong></div>
@@ -310,6 +316,7 @@
                 </div>
                 <div class="footer-legal-links">
                     <a href="{{ route('privacy') }}">Privacy Policy</a>
+                    <a href="{{ route('disclaimer') }}">Disclaimer</a>
                     <a href="{{ route('returns') }}">Returns & Refunds</a>
                     <a href="{{ route('shipping') }}">Shipping Policy</a>
                     <a href="{{ route('faq') }}">FAQs</a>

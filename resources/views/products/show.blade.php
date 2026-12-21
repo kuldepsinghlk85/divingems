@@ -117,16 +117,29 @@
                 </div>
 
                 <!-- Price or Price on request -->
+                @php
+                    $isPerRatti = $product->is_per_ratti;
+                    $pricePerRatti = $isPerRatti ? (float) $product->price_per_ratti : 0;
+                    $rattiOptions = $isPerRatti ? $product->ratti_options : [];
+                    $defaultRatti = $isPerRatti ? (float) ($rattiOptions[0] ?? 5) : 0;
+                @endphp
                 <div class="product-price-label" style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
-                    <span>{{ $product->formatted_price }}</span>
-                    @if($product->has_discount)
-                        <span style="font-size: 1.05rem; color: #8C867B; text-decoration: line-through; font-weight: 400;">
-                            ₹{{ number_format($product->price, 0) }}
+                    @if($isPerRatti)
+                        <span id="displayTotalPrice">₹{{ number_format($pricePerRatti * $defaultRatti, 0) }}</span>
+                        <span style="font-size: 0.92rem; color: #8A6418; font-weight: 600;">
+                            (₹{{ number_format($pricePerRatti, 0) }} / Ratti &times; <span id="displaySelectedRatti">{{ $defaultRatti }}</span> Ratti)
                         </span>
+                    @else
+                        <span>{{ $product->formatted_price }}</span>
+                        @if($product->has_discount)
+                            <span style="font-size: 1.05rem; color: #8C867B; text-decoration: line-through; font-weight: 400;">
+                                ₹{{ number_format($product->price, 0) }}
+                            </span>
+                        @endif
                     @endif
                 </div>
 
-                <!-- Size / Variant Selector -->
+                <!-- Size / Variant / Ratti Weight Selector -->
                 @php
                     $haystack = strtolower($product->name . ' ' . $product->slug . ' ' . $product->categories->pluck('name')->implode(' '));
                     $hasBeadSpec = $product->specifications->contains(function ($s) {
@@ -136,7 +149,9 @@
                     });
                     $isNonBracelet = str_contains($haystack, 'mala') || str_contains($haystack, 'pyramid') || str_contains($haystack, 'bag') || str_contains($haystack, 'yantra') || str_contains($haystack, 'ring') || str_contains($haystack, 'pendant');
                     $isBracelet = str_contains($haystack, 'bracelet') || ($hasBeadSpec && !$isNonBracelet);
-                    if ($isBracelet) {
+                    if ($isPerRatti) {
+                        $sizes = collect(array_map(fn($r) => (object)['id' => null, 'size' => $r . ' Ratti', 'ratti' => $r], $rattiOptions));
+                    } elseif ($isBracelet) {
                         $sizes = collect([
                             (object)['id' => $product->variants->first()->id ?? null, 'size' => '8 mm'],
                         ]);
@@ -150,16 +165,43 @@
                     $defaultSize = $sizes->first()->size ?? '8 mm';
                 @endphp
                 <div class="variant-selector-group">
-                    <div class="variant-label">Size:</div>
-                    <div class="variant-pills-row" id="sizeSelectorRow">
-                        @foreach($sizes as $idx => $v)
-                            <button type="button" 
-                                    class="variant-pill-btn {{ $idx === 0 ? 'active' : '' }}"
-                                    onclick="selectSize('{{ $v->size }}', '{{ $v->id }}', this)">
-                                {{ $v->size }}
-                            </button>
-                        @endforeach
-                    </div>
+                    <div class="variant-label">{{ $isPerRatti ? 'Select Weight (रत्ती / Ratti):' : 'Size:' }}</div>
+                    @if($isPerRatti)
+                        <div style="margin-bottom: 10px;">
+                            <select id="rattiWeightDropdown" class="form-input" style="max-width: 240px; padding: 8px 12px; font-weight: 600;" onchange="selectRattiWeight(parseFloat(this.value))">
+                                @foreach($rattiOptions as $rVal)
+                                    <option value="{{ $rVal }}" {{ (float)$rVal === $defaultRatti ? 'selected' : '' }}>
+                                        {{ $rVal }} Ratti — ₹{{ number_format($pricePerRatti * (float)$rVal, 0) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <script>
+                            const __pricePerRatti = {{ $pricePerRatti }};
+                            function selectRattiWeight(ratti) {
+                                if (!ratti || ratti <= 0) return;
+                                const total = Math.round(ratti * __pricePerRatti);
+                                const dispPrice = document.getElementById('displayTotalPrice');
+                                const dispRatti = document.getElementById('displaySelectedRatti');
+                                const rattiInp = document.getElementById('selectedRattiInput');
+                                const sizeInp = document.getElementById('selectedSizeInput');
+                                if (dispPrice) dispPrice.textContent = '₹' + total.toLocaleString('en-IN');
+                                if (dispRatti) dispRatti.textContent = ratti;
+                                if (rattiInp) rattiInp.value = ratti;
+                                if (sizeInp) sizeInp.value = ratti + ' Ratti';
+                            }
+                        </script>
+                    @else
+                        <div class="variant-pills-row" id="sizeSelectorRow">
+                            @foreach($sizes as $idx => $v)
+                                <button type="button" 
+                                        class="variant-pill-btn {{ $idx === 0 ? 'active' : '' }}"
+                                        onclick="selectSize('{{ $v->size }}', '{{ $v->id }}', this)">
+                                    {{ $v->size }}
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Quantity Selector -->
@@ -173,7 +215,7 @@
                 </div>
 
                 <!-- Action Button (Enquire vs Add to Bag) -->
-                @if($product->price_type === 'on_request' || empty($product->price))
+                @if(!$isPerRatti && ($product->price_type === 'on_request' || empty($product->price)))
                     <!-- Strictly Price on request -> Enquiry modal -->
                     <button type="button" class="btn-enquire" onclick="handleEnquireClick()">
                         Enquire About This Piece →
@@ -185,6 +227,9 @@
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
                         <input type="hidden" name="variant_id" id="selectedVariantId" value="{{ $sizes->first()->id ?? '' }}">
                         <input type="hidden" name="size" id="selectedSizeInput" value="{{ $defaultSize }}">
+                        @if($isPerRatti)
+                            <input type="hidden" name="ratti_weight" id="selectedRattiInput" value="{{ $defaultRatti }}">
+                        @endif
                         <input type="hidden" name="quantity" id="selectedQuantityInput" value="1">
                         <button type="submit" class="btn-enquire">
                             Add to Shopping Bag →

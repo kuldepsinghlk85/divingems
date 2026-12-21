@@ -85,7 +85,16 @@ class AdminProductController extends Controller
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active', true);
 
+        if ($request->boolean('ratti_enabled') && (float) $request->input('price_per_ratti', 0) > 0) {
+            $data['price_type'] = 'fixed';
+            if (empty($data['price'])) {
+                $data['price'] = (float) $request->input('price_per_ratti');
+            }
+        }
+
         $product = Product::create($data);
+
+        $this->saveRattiConfig($product->id, $request);
 
         $catIds = $request->input('categories', []);
         if ($request->filled('primary_category_id')) {
@@ -223,7 +232,16 @@ class AdminProductController extends Controller
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
 
+        if ($request->boolean('ratti_enabled') && (float) $request->input('price_per_ratti', 0) > 0) {
+            $data['price_type'] = 'fixed';
+            if (empty($data['price'])) {
+                $data['price'] = (float) $request->input('price_per_ratti');
+            }
+        }
+
         $product->update($data);
+
+        $this->saveRattiConfig($product->id, $request);
 
         $catIds = $request->input('categories', []);
         if ($request->filled('primary_category_id')) {
@@ -367,6 +385,29 @@ class AdminProductController extends Controller
         ActivityLog::log("Updated category for product: {$product->name}", 'Product', $product->id);
 
         return back()->with('success', "Category updated for {$product->name}.");
+    }
+
+    protected function saveRattiConfig(int $productId, Request $request): void
+    {
+        $enabled = $request->boolean('ratti_enabled');
+        $pricePerRatti = (float) $request->input('price_per_ratti', 0);
+        $rawOpts = (string) $request->input('ratti_options', '3, 4, 5, 5.25, 6, 6.25, 7, 7.25, 8, 9, 10, 11, 12');
+
+        $options = [];
+        foreach (explode(',', $rawOpts) as $part) {
+            $val = trim($part);
+            if ($val !== '' && is_numeric($val) && (float) $val > 0) {
+                $options[] = (float) $val;
+            }
+        }
+        $options = array_values(array_unique($options));
+        sort($options);
+
+        \App\Models\StoreSetting::set("product_ratti_{$productId}", json_encode([
+            'enabled' => $enabled && $pricePerRatti > 0,
+            'price_per_ratti' => $pricePerRatti > 0 ? $pricePerRatti : null,
+            'options' => !empty($options) ? $options : [3, 4, 5, 5.25, 6, 6.25, 7, 7.25, 8, 9, 10, 11, 12],
+        ]));
     }
 
     public function destroy(int $id)

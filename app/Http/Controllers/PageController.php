@@ -34,6 +34,11 @@ class PageController extends Controller
         return view('pages.privacy');
     }
 
+    public function disclaimer()
+    {
+        return view('pages.disclaimer');
+    }
+
     public function contact()
     {
         return view('pages.contact');

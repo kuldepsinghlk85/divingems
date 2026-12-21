@@ -151,6 +151,24 @@
                             <input type="number" name="stock" value="10" class="admin-input">
                         </div>
                     </div>
+
+                    <!-- Per-Ratti Gemstone Pricing -->
+                    <div style="margin-top: 16px; background: #FFFDF9; border: 1.5px solid #D4AF37; border-radius: 6px; padding: 14px 16px;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; color: #141414; cursor: pointer; margin-bottom: 10px;">
+                            <input type="checkbox" name="ratti_enabled" value="1" onchange="document.getElementById('createRattiFields').style.display = this.checked ? 'grid' : 'none';">
+                            <span>💎 Sell by Weight / Ratti (रत्ती के हिसाब से कीमत)</span>
+                        </label>
+                        <div id="createRattiFields" style="display: none; grid-template-columns: 1fr 1.5fr; gap: 14px;">
+                            <div class="admin-form-group" style="margin-bottom: 0;">
+                                <label class="admin-label">Price per Ratti (₹ / रत्ती)</label>
+                                <input type="number" step="0.01" name="price_per_ratti" class="admin-input" placeholder="e.g. 1500">
+                            </div>
+                            <div class="admin-form-group" style="margin-bottom: 0;">
+                                <label class="admin-label">Available Ratti Weights (comma-separated)</label>
+                                <input type="text" name="ratti_options" value="3, 4, 5, 5.25, 6, 6.25, 7, 7.25, 8, 9, 10, 11, 12" class="admin-input">
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Specifications Table Builder -->
