@@ -265,12 +265,12 @@
                                         @if($product->price_type === 'on_request' || is_null($product->price))
                                             <span class="modular-card-price-request">Price on request</span>
                                         @else
-                                            <span class="modular-card-price">{{ $product->formatted_price }}</span>
+                                            <span class="modular-card-price" style="font-size: 1.45rem; font-weight: 700; color: #141414;">{{ $product->formatted_price }}</span>
                                             @if($product->has_discount)
-                                                <span style="font-size: 12px; color: #999; text-decoration: line-through;">
+                                                <span style="font-size: 1rem; color: #8A8175; text-decoration: line-through; font-weight: 500; margin-left: 4px;">
                                                     ₹{{ number_format($product->price, 0) }}
                                                 </span>
-                                                <span style="font-size: 10px; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; white-space: nowrap;">
+                                                <span style="font-size: 0.85rem; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg, #B91C1C 0%, #DC2626 100%); padding: 4px 10px; border-radius: 5px; letter-spacing: 0.04em; box-shadow: 0 2px 6px rgba(185, 28, 28, 0.28); white-space: nowrap; display: inline-block; margin-left: 4px;">
                                                     {{ $product->discount_percent }}% OFF
                                                 </span>
                                             @endif
@@ -342,12 +342,12 @@
                                         @if($product->price_type === 'on_request' || is_null($product->price))
                                             <span class="modular-card-price-request">Price on request</span>
                                         @else
-                                            <span class="modular-card-price">{{ $product->formatted_price }}</span>
+                                            <span class="modular-card-price" style="font-size: 1.45rem; font-weight: 700; color: #141414;">{{ $product->formatted_price }}</span>
                                             @if($product->has_discount)
-                                                <span style="font-size: 12px; color: #999; text-decoration: line-through;">
+                                                <span style="font-size: 1rem; color: #8A8175; text-decoration: line-through; font-weight: 500; margin-left: 4px;">
                                                     ₹{{ number_format($product->price, 0) }}
                                                 </span>
-                                                <span style="font-size: 10px; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; white-space: nowrap;">
+                                                <span style="font-size: 0.85rem; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg, #B91C1C 0%, #DC2626 100%); padding: 4px 10px; border-radius: 5px; letter-spacing: 0.04em; box-shadow: 0 2px 6px rgba(185, 28, 28, 0.28); white-space: nowrap; display: inline-block; margin-left: 4px;">
                                                     {{ $product->discount_percent }}% OFF
                                                 </span>
                                             @endif
@@ -613,12 +613,12 @@
                                         <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
                                     </h3>
                                     <div class="modular-card-price-row">
-                                        <span class="modular-card-price">{{ $product->price ? $product->formatted_price : '₹2,950' }}</span>
+                                        <span class="modular-card-price" style="font-size: 1.45rem; font-weight: 700; color: #141414;">{{ $product->price ? $product->formatted_price : '₹2,950' }}</span>
                                         @if($product->has_discount)
-                                            <span style="font-size: 12px; color: #999; text-decoration: line-through;">
+                                            <span style="font-size: 1rem; color: #8A8175; text-decoration: line-through; font-weight: 500; margin-left: 4px;">
                                                 ₹{{ number_format($product->price, 0) }}
                                             </span>
-                                            <span style="font-size: 10px; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; white-space: nowrap;">
+                                            <span style="font-size: 0.85rem; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg, #B91C1C 0%, #DC2626 100%); padding: 4px 10px; border-radius: 5px; letter-spacing: 0.04em; box-shadow: 0 2px 6px rgba(185, 28, 28, 0.28); white-space: nowrap; display: inline-block; margin-left: 4px;">
                                                 {{ $product->discount_percent }}% OFF
                                             </span>
                                         @endif

@@ -205,10 +205,10 @@
                             </h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #FAF7F2;">
                                 <div style="font-size: 1.1rem; font-weight: 700; color: #141414; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                    <span>{{ $p->formatted_price }}</span>
+                                    <span style="font-size: 1.28rem; font-weight: 700; color: #141414;">{{ $p->formatted_price }}</span>
                                     @if($p->has_discount)
-                                        <span style="font-size: 0.8rem; color: #8C867B; text-decoration: line-through; font-weight: 400;">₹{{ number_format($p->price, 0) }}</span>
-                                        <span style="font-size: 0.66rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px;">{{ $p->discount_percent }}% OFF</span>
+                                        <span style="font-size: 0.92rem; color: #8A8175; text-decoration: line-through; font-weight: 500;">₹{{ number_format($p->price, 0) }}</span>
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg, #B91C1C 0%, #DC2626 100%); padding: 3px 9px; border-radius: 5px; letter-spacing: 0.04em; box-shadow: 0 2px 5px rgba(185, 28, 28, 0.26); white-space: nowrap; display: inline-block;">{{ $p->discount_percent }}% OFF</span>
                                     @endif
                                 </div>
                                 <a href="{{ route('products.show', $p->slug) }}" class="btn-gold" style="font-size: 10px; padding: 7px 14px; text-transform: uppercase; letter-spacing: 1px;">

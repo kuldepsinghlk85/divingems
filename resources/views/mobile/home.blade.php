@@ -336,10 +336,10 @@
                             <div class="m-prod-body">
                                 <div class="m-prod-title">{{ $product->name }}</div>
                                 <div class="m-prod-price">
-                                    {{ $product->formatted_price }}
+                                    <span style="font-size: 1.05rem; font-weight: 700; color: #141414;">{{ $product->formatted_price }}</span>
                                     @if($product->has_discount)
-                                        <span style="font-size: 0.72rem; color: #999; text-decoration: line-through; margin-left: 4px; font-weight: 400;">₹{{ number_format((float) $product->price, 0) }}</span>
-                                        <span style="font-size: 0.62rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 1px 4px; border-radius: 3px; margin-left: 3px;">{{ $product->discount_percent }}% OFF</span>
+                                        <span style="font-size: 0.82rem; color: #8A8175; text-decoration: line-through; margin-left: 4px; font-weight: 500;">₹{{ number_format((float) $product->price, 0) }}</span>
+                                        <span style="font-size: 0.7rem; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg, #B91C1C 0%, #DC2626 100%); padding: 2px 7px; border-radius: 4px; margin-left: 4px; letter-spacing: 0.03em; display: inline-block;">{{ $product->discount_percent }}% OFF</span>
                                     @endif
                                 </div>
                             </div>
@@ -406,10 +406,10 @@
                         <div class="m-prod-body">
                             <div class="m-prod-title">{{ $product->name }}</div>
                             <div class="m-prod-price">
-                                {{ $product->formatted_price }}
+                                <span style="font-size: 1.05rem; font-weight: 700; color: #141414;">{{ $product->formatted_price }}</span>
                                 @if($product->has_discount)
-                                    <span style="font-size: 0.72rem; color: #999; text-decoration: line-through; margin-left: 4px; font-weight: 400;">₹{{ number_format((float) $product->price, 0) }}</span>
-                                    <span style="font-size: 0.62rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 1px 4px; border-radius: 3px; margin-left: 3px;">{{ $product->discount_percent }}% OFF</span>
+                                    <span style="font-size: 0.82rem; color: #8A8175; text-decoration: line-through; margin-left: 4px; font-weight: 500;">₹{{ number_format((float) $product->price, 0) }}</span>
+                                    <span style="font-size: 0.7rem; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg, #B91C1C 0%, #DC2626 100%); padding: 2px 7px; border-radius: 4px; margin-left: 4px; letter-spacing: 0.03em; display: inline-block;">{{ $product->discount_percent }}% OFF</span>
                                 @endif
                             </div>
                         </div>

@@ -136,12 +136,12 @@
                             for <span id="displaySelectedRatti">{{ $fmtDefaultRatti }}</span> Ratti
                         </span>
                     @else
-                        <span>{{ $product->formatted_price }}</span>
+                        <span style="font-size: 2.15rem; font-weight: 700; color: #141414;">{{ $product->formatted_price }}</span>
                         @if($product->has_discount)
-                            <span style="font-size: 1.05rem; color: #8C867B; text-decoration: line-through; font-weight: 400;">
+                            <span style="font-size: 1.25rem; color: #8A8175; text-decoration: line-through; font-weight: 500;">
                                 ₹{{ number_format($product->price, 0) }}
                             </span>
-                            <span style="font-size: 0.78rem; font-weight: 700; color: #166534; background: #DCFCE7; border: 1px solid #BBF7D0; padding: 3px 9px; border-radius: 4px; letter-spacing: 0.03em;">
+                            <span style="font-size: 1rem; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg, #B91C1C 0%, #DC2626 100%); padding: 5px 14px; border-radius: 6px; letter-spacing: 0.04em; box-shadow: 0 3px 8px rgba(185, 28, 28, 0.28); white-space: nowrap; display: inline-block;">
                                 {{ $product->discount_percent }}% OFF
                             </span>
                         @endif
@@ -571,11 +571,11 @@
                         <h3 class="product-card-title">
                             <a href="{{ route('products.show', $rel->slug) }}">{{ $rel->name }}</a>
                         </h3>
-                        <div class="product-card-price">
-                            {{ $rel->formatted_price }}
+                        <div class="product-card-price" style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
+                            <span style="font-size: 1.4rem; font-weight: 700; color: #141414;">{{ $rel->formatted_price }}</span>
                             @if($rel->has_discount)
-                                <span style="font-size: 0.85rem; color: #8C867B; text-decoration: line-through; margin-left: 6px; font-weight: 400;">₹{{ number_format($rel->price, 0) }}</span>
-                                <span style="font-size: 0.68rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle;">{{ $rel->discount_percent }}% OFF</span>
+                                <span style="font-size: 0.98rem; color: #8A8175; text-decoration: line-through; font-weight: 500;">₹{{ number_format($rel->price, 0) }}</span>
+                                <span style="font-size: 0.82rem; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg, #B91C1C 0%, #DC2626 100%); padding: 3px 10px; border-radius: 5px; letter-spacing: 0.04em; box-shadow: 0 2px 6px rgba(185, 28, 28, 0.26); white-space: nowrap; display: inline-block;">{{ $rel->discount_percent }}% OFF</span>
                             @endif
                         </div>
                         <div class="product-card-actions">
@@ -608,11 +608,11 @@
                         <img src="{{ $recent->main_image_url }}" alt="{{ $recent->name }}" class="recent-product-img">
                         <div class="recent-product-info">
                             <h4 class="recent-product-title">{{ $recent->name }}</h4>
-                            <div class="recent-product-price">
-                                {{ $recent->formatted_price }}
+                            <div class="recent-product-price" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                                <span style="font-size: 1.38rem; font-weight: 700; color: #141414;">{{ $recent->formatted_price }}</span>
                                 @if($recent->has_discount)
-                                    <span style="font-size: 0.82rem; color: #8C867B; text-decoration: line-through; margin-left: 6px; font-weight: 400;">₹{{ number_format($recent->price, 0) }}</span>
-                                    <span style="font-size: 0.68rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle;">{{ $recent->discount_percent }}% OFF</span>
+                                    <span style="font-size: 0.95rem; color: #8A8175; text-decoration: line-through; font-weight: 500;">₹{{ number_format($recent->price, 0) }}</span>
+                                    <span style="font-size: 0.82rem; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg, #B91C1C 0%, #DC2626 100%); padding: 3px 10px; border-radius: 5px; letter-spacing: 0.04em; box-shadow: 0 2px 6px rgba(185, 28, 28, 0.26); white-space: nowrap; display: inline-block;">{{ $recent->discount_percent }}% OFF</span>
                                 @endif
                             </div>
                             <a href="{{ route('products.show', $recent->slug) }}" class="btn-outline-card" style="width: auto; display: inline-flex; padding: 6px 14px;">

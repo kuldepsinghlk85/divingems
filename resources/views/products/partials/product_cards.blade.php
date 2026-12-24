@@ -10,11 +10,11 @@
             @if($product->subtitle)
                 <div class="product-card-subtitle">({{ $product->subtitle }})</div>
             @endif
-            <div class="product-card-price">
-                {{ $product->formatted_price }}
+            <div class="product-card-price" style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
+                <span style="font-size: 1.45rem; font-weight: 700; color: #141414;">{{ $product->formatted_price }}</span>
                 @if($product->has_discount)
-                    <span style="font-size: 0.85rem; color: #8C867B; text-decoration: line-through; margin-left: 6px; font-weight: 400;">₹{{ number_format($product->price, 0) }}</span>
-                    <span style="font-size: 0.68rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle;">{{ $product->discount_percent }}% OFF</span>
+                    <span style="font-size: 1rem; color: #8A8175; text-decoration: line-through; font-weight: 500;">₹{{ number_format($product->price, 0) }}</span>
+                    <span style="font-size: 0.85rem; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg, #B91C1C 0%, #DC2626 100%); padding: 4px 10px; border-radius: 5px; letter-spacing: 0.04em; box-shadow: 0 2px 6px rgba(185, 28, 28, 0.28); white-space: nowrap; display: inline-block;">{{ $product->discount_percent }}% OFF</span>
                 @endif
             </div>
             <div class="product-card-actions">
