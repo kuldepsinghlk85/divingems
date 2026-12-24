@@ -36,11 +36,19 @@ class AdminProductController extends Controller
             });
         }
 
-        $products = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
+        $perPageInput = $request->input('per_page', '15');
+        $totalCount = (clone $query)->count();
+        if ($perPageInput === 'all') {
+            $perPage = max(1, $totalCount);
+        } else {
+            $perPage = in_array((int) $perPageInput, [12, 15, 30, 50, 100], true) ? (int) $perPageInput : 15;
+        }
+
+        $products = $query->orderBy('id', 'desc')->paginate($perPage)->withQueryString();
         $categories = Category::whereNull('parent_id')->where('is_active', true)->with('subcategories')->orderBy('display_order')->get();
         $allCategories = Category::where('is_active', true)->orderBy('display_order')->orderBy('name')->get();
 
-        return view('admin.products.index', compact('products', 'categories', 'allCategories'));
+        return view('admin.products.index', compact('products', 'categories', 'allCategories', 'perPageInput'));
     }
 
     public function create()
@@ -97,13 +105,15 @@ class AdminProductController extends Controller
         $this->saveRattiConfig($product, $request);
 
         $catIds = $request->input('categories', []);
-        if ($request->filled('primary_category_id')) {
-            array_unshift($catIds, (int) $request->input('primary_category_id'));
+        $primaryCatId = $request->filled('primary_category_id') ? (int) $request->input('primary_category_id') : null;
+        if ($primaryCatId) {
+            array_unshift($catIds, $primaryCatId);
         }
         $catIds = array_values(array_unique(array_filter(array_map('intval', (array) $catIds))));
         if (!empty($catIds)) {
             $product->categories()->sync($catIds);
         }
+        $product->setPrimaryCategory($primaryCatId ?: ($catIds[0] ?? null));
         if (!empty($request->zodiac_signs)) {
             $product->zodiacSigns()->sync($request->zodiac_signs);
         }
@@ -244,11 +254,13 @@ class AdminProductController extends Controller
         $this->saveRattiConfig($product, $request);
 
         $catIds = $request->input('categories', []);
-        if ($request->filled('primary_category_id')) {
-            array_unshift($catIds, (int) $request->input('primary_category_id'));
+        $primaryCatId = $request->filled('primary_category_id') ? (int) $request->input('primary_category_id') : null;
+        if ($primaryCatId) {
+            array_unshift($catIds, $primaryCatId);
         }
         $catIds = array_values(array_unique(array_filter(array_map('intval', (array) $catIds))));
         $product->categories()->sync($catIds);
+        $product->setPrimaryCategory($primaryCatId ?: ($catIds[0] ?? null));
         $product->zodiacSigns()->sync($request->input('zodiac_signs', []));
 
         // Specifications update
@@ -380,6 +392,10 @@ class AdminProductController extends Controller
             $existing = $product->categories->pluck('id')->toArray();
             $merged = array_values(array_unique(array_merge([$catId], $existing)));
             $product->categories()->sync($merged);
+            $product->setPrimaryCategory($catId);
+        } else {
+            $product->categories()->detach();
+            $product->setPrimaryCategory(null);
         }
 
         ActivityLog::log("Updated category for product: {$product->name}", 'Product', $product->id);

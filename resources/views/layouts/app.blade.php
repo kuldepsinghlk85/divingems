@@ -49,13 +49,6 @@
                             ->count();
                         return $cat;
                     })->filter(fn ($cat) => $cat->total_active_products > 0)->values();
-
-                    $navZodiacSigns = \App\Models\ZodiacSign::where('is_active', true)
-                        ->withCount(['products' => function ($q) {
-                            $q->where('is_active', true);
-                        }])
-                        ->orderBy('display_order')
-                        ->get();
                 @endphp
                 <ul class="nav-links">
                     <li class="nav-item">
@@ -69,21 +62,6 @@
                                 <a href="{{ route('collection.show', $navCat->slug) }}" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
                                     <span>{{ $navCat->name }}</span>
                                     <span style="font-size: 0.72rem; color: #A67C37; opacity: 0.9;">({{ $navCat->total_active_products }})</span>
-                                </a>
-                            @endforeach
-                        </div>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('collection.show', 'zodiac-bracelets') }}" class="nav-link {{ request()->is('collection/zodiac-bracelets*') ? 'active' : '' }}">
-                            Zodiac Bracelets
-                            <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
-                        </a>
-                        <div class="nav-dropdown" style="max-height: 360px; overflow-y: auto; min-width: 210px;">
-                            <a href="{{ route('collection.show', 'zodiac-bracelets') }}" style="font-weight: 600;">All Zodiac Signs</a>
-                            @foreach($navZodiacSigns as $nz)
-                                <a href="{{ route('collections', ['zodiac' => $nz->slug]) }}" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                                    <span>{{ $nz->symbol }} {{ $nz->name }}</span>
-                                    <span style="font-size: 0.72rem; color: #A67C37; opacity: 0.9;">({{ $nz->products_count }})</span>
                                 </a>
                             @endforeach
                         </div>

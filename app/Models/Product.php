@@ -67,6 +67,48 @@ class Product extends Model
         return $this->belongsToMany(Category::class, 'product_categories');
     }
 
+    public function getPrimaryCategoryIdAttribute(): ?int
+    {
+        $saved = StoreSetting::where('group_name', 'product_primary_category')
+            ->where('setting_key', 'product_' . $this->id)
+            ->value('setting_value');
+
+        $cats = $this->relationLoaded('categories') ? $this->categories : $this->categories()->get();
+
+        if ($saved !== null && $saved !== '') {
+            $savedId = (int) $saved;
+            if ($cats->contains('id', $savedId)) {
+                return $savedId;
+            }
+        }
+
+        return $cats->first()?->id;
+    }
+
+    public function getPrimaryCategoryAttribute(): ?Category
+    {
+        $primaryId = $this->primary_category_id;
+        if (!$primaryId) {
+            return null;
+        }
+        $cats = $this->relationLoaded('categories') ? $this->categories : $this->categories()->get();
+        return $cats->firstWhere('id', $primaryId);
+    }
+
+    public function setPrimaryCategory(?int $catId): void
+    {
+        if ($catId && $catId > 0) {
+            StoreSetting::updateOrCreate(
+                ['group_name' => 'product_primary_category', 'setting_key' => 'product_' . $this->id],
+                ['setting_value' => (string) $catId]
+            );
+        } else {
+            StoreSetting::where('group_name', 'product_primary_category')
+                ->where('setting_key', 'product_' . $this->id)
+                ->delete();
+        }
+    }
+
     public function zodiacSigns()
     {
         return $this->belongsToMany(ZodiacSign::class, 'product_zodiac_signs');

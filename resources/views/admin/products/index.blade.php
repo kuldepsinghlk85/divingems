@@ -34,6 +34,12 @@
                     <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                 @endforeach
             </select>
+            <select name="per_page" class="admin-select" style="max-width: 150px;" onchange="this.form.submit()" title="Products per page">
+                <option value="15" {{ ($perPageInput ?? '15') == '15' ? 'selected' : '' }}>15 per page</option>
+                <option value="30" {{ ($perPageInput ?? '15') == '30' ? 'selected' : '' }}>30 per page</option>
+                <option value="50" {{ ($perPageInput ?? '15') == '50' ? 'selected' : '' }}>50 per page</option>
+                <option value="all" {{ ($perPageInput ?? '15') === 'all' ? 'selected' : '' }}>All Products</option>
+            </select>
             <button type="submit" class="btn-admin-gold" style="padding: 9px 16px;">Filter</button>
             <a href="{{ route('admin.products.index') }}" class="btn-admin-white" style="padding: 9px 16px;">Reset</a>
         </form>
@@ -76,7 +82,7 @@
                         </td>
                         <td><code style="font-size: 0.8rem; background-color: #F5EFE6; padding: 2px 6px; border-radius: 3px;">{{ $p->sku ?: '—' }}</code></td>
                         <td>
-                            @php $pCatId = $p->categories->first()->id ?? ''; @endphp
+                            @php $pCatId = $p->primary_category_id ?? ''; @endphp
                             <form action="{{ route('admin.products.assign_category', $p->id) }}" method="POST" onsubmit="sessionStorage.setItem('prod_scroll_y', String(window.scrollY));">
                                 @csrf
                                 <select name="category_id" class="admin-select" style="padding: 4px 8px; font-size: 0.78rem; min-width: 155px;" onchange="sessionStorage.setItem('prod_scroll_y', String(window.scrollY)); this.form.submit()">
@@ -137,8 +143,25 @@
             </tbody>
         </table>
 
-        <div style="padding: 16px 20px; border-top: 1px solid var(--admin-border);">
-            {{ $products->links() }}
+        <div style="padding: 16px 20px; border-top: 1px solid var(--admin-border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div style="font-size: 0.84rem; color: #6B655C;">
+                Showing <strong>{{ $products->firstItem() ?? 0 }}</strong>–<strong>{{ $products->lastItem() ?? 0 }}</strong> of <strong>{{ $products->total() }}</strong> products
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                @if(($perPageInput ?? '15') !== 'all')
+                    {{ $products->links() }}
+                    <a href="{{ request()->fullUrlWithQuery(['per_page' => 'all', 'page' => 1]) }}" class="btn-admin-gold" style="padding: 6px 14px; font-size: 0.82rem; font-weight: 700;">
+                        All ({{ $products->total() }})
+                    </a>
+                @else
+                    <span style="font-size: 0.82rem; color: #7D561F; font-weight: 700; padding: 6px 12px; background: #FFFDF9; border: 1px solid #D4AF37; border-radius: 4px;">
+                        All {{ $products->total() }} Products Shown
+                    </span>
+                    <a href="{{ request()->fullUrlWithQuery(['per_page' => '15', 'page' => 1]) }}" class="btn-admin-white" style="padding: 6px 14px; font-size: 0.82rem;">
+                        Show 15 / page
+                    </a>
+                @endif
+            </div>
         </div>
     </div>
 

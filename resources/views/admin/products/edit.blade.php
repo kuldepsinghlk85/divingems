@@ -91,6 +91,41 @@
                                 <input type="text" name="sku" class="admin-input" value="{{ old('sku', $product->sku) }}">
                             </div>
                         </div>
+
+                        @php
+                            $selectedCats = $product->categories->pluck('id')->toArray();
+                            $primaryCatId = old('primary_category_id', $product->primary_category_id ?? ($selectedCats[0] ?? ''));
+                        @endphp
+                        <div class="admin-form-group" style="margin-top: 6px; padding: 14px 16px; background: #FFFDF9; border: 1.5px solid #D4AF37; border-radius: 6px;">
+                            <label class="admin-label" for="editPrimaryCategorySelect" style="color: #7D561F; font-weight: 700; margin-bottom: 6px;">
+                                📂 Primary Category (कैटेगरी चुनें / बदलें) *
+                            </label>
+                            <select name="primary_category_id" id="editPrimaryCategorySelect" class="admin-select" style="background: #FFFFFF; border-color: #D4AF37; font-weight: 600;" onchange="syncPrimaryCategorySelection(this)">
+                                <option value="">— Select Category —</option>
+                                @foreach($categories as $cat)
+                                    <option value="{{ $cat->id }}" {{ (string)$primaryCatId === (string)$cat->id ? 'selected' : '' }}>
+                                        {{ $cat->name }}{{ $cat->name_hindi ? ' (' . $cat->name_hindi . ')' : '' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div style="font-size: 11px; color: #78716C; margin-top: 5px;">
+                                यहाँ से प्रोडक्ट की मुख्य कैटेगरी बदलें और दाईं तरफ <strong>Save Product Changes</strong> बटन दबाएँ। अतिरिक्त कलेक्शन नीचे/बाईं ओर चेकबॉक्स से चुन सकते हैं।
+                            </div>
+                        </div>
+                        <script>
+                            function syncPrimaryCategorySelection(selectEl) {
+                                const val = selectEl.value;
+                                if (val) {
+                                    const cb = document.querySelector('input[name="categories[]"][value="' + val + '"]');
+                                    if (cb) cb.checked = true;
+                                }
+                                const badge = document.getElementById('sidebarPrimaryCatBadge');
+                                if (badge) {
+                                    const label = selectEl.options[selectEl.selectedIndex]?.text || 'Not Selected';
+                                    badge.textContent = val ? label : 'Not Selected';
+                                }
+                            }
+                        </script>
                     </div>
 
                     <!-- Pricing & Inventory -->
@@ -373,6 +408,29 @@
                     </button>
                 </div>
 
+                <!-- Collections (Prominent right below Publish Controls) -->
+                <div class="admin-card" style="margin-bottom: 24px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                        <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin: 0;">Category &amp; Collections</h3>
+                        <label style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: #8C6426; cursor: pointer;">
+                            <input type="checkbox" onchange="document.querySelectorAll('input[name=\'categories[]\']').forEach(cb => cb.checked = this.checked)">
+                            <span>Select All</span>
+                        </label>
+                    </div>
+                    <div style="margin-bottom: 10px; padding: 7px 10px; background: #FFFDF9; border: 1px solid #EAE0CE; border-radius: 4px; font-size: 0.8rem; color: #5C5449;">
+                        Primary: <strong id="sidebarPrimaryCatBadge" style="color: #7D561F;">{{ optional($categories->firstWhere('id', (int) $primaryCatId))->name ?? 'Not Selected' }}</strong>
+                    </div>
+                    <div style="font-size: 0.72rem; font-weight: 700; color: #78716C; text-transform: uppercase; margin-bottom: 6px;">Also Show In Collections:</div>
+                    <div style="display: flex; flex-direction: column; gap: 7px; max-height: 190px; overflow-y: auto; padding-right: 4px;">
+                        @foreach($categories as $cat)
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.86rem; cursor: pointer;">
+                                <input type="checkbox" name="categories[]" value="{{ $cat->id }}" {{ in_array($cat->id, $selectedCats) ? 'checked' : '' }}>
+                                <span>{{ $cat->name }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
                 <!-- Product Multi-Photo Slider Gallery Manager -->
                 <div class="admin-card" style="margin-bottom: 24px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #FAF7F2; padding-bottom: 8px;">
@@ -466,44 +524,6 @@
                             <iframe src="{{ $product->video_embed_url }}" style="width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
                         </div>
                     @endif
-                </div>
-
-                <!-- Collections -->
-                <div class="admin-card" style="margin-bottom: 24px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-                        <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; margin: 0;">Category &amp; Collections</h3>
-                        <label style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: #8C6426; cursor: pointer;">
-                            <input type="checkbox" onchange="document.querySelectorAll('input[name=\'categories[]\']').forEach(cb => cb.checked = this.checked)">
-                            <span>Select All</span>
-                        </label>
-                    </div>
-
-                    @php
-                        $selectedCats = $product->categories->pluck('id')->toArray();
-                        $primaryCatId = $selectedCats[0] ?? '';
-                    @endphp
-
-                    <div class="admin-form-group" style="margin-bottom: 14px;">
-                        <label class="admin-label">Primary Category</label>
-                        <select name="primary_category_id" id="editPrimaryCategorySelect" class="admin-select" onchange="if(this.value){ const cb = document.querySelector('input[name=\'categories[]\'][value=\'' + this.value + '\']'); if(cb) cb.checked = true; }">
-                            <option value="">— Select Category —</option>
-                            @foreach($categories as $cat)
-                                <option value="{{ $cat->id }}" {{ (string)$primaryCatId === (string)$cat->id ? 'selected' : '' }}>
-                                    {{ $cat->name }}{{ $cat->name_hindi ? ' (' . $cat->name_hindi . ')' : '' }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div style="font-size: 0.75rem; font-weight: 700; color: #78716C; text-transform: uppercase; margin-bottom: 6px;">Also Show In Collections:</div>
-                    <div style="display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;">
-                        @foreach($categories as $cat)
-                            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer;">
-                                <input type="checkbox" name="categories[]" value="{{ $cat->id }}" {{ in_array($cat->id, $selectedCats) ? 'checked' : '' }}>
-                                <span>{{ $cat->name }}</span>
-                            </label>
-                        @endforeach
-                    </div>
                 </div>
 
                 <!-- Zodiac Signs -->
