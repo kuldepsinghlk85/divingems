@@ -152,22 +152,49 @@
                         </div>
                     </div>
 
-                    <!-- Per-Ratti Gemstone Pricing -->
-                    <div style="margin-top: 16px; background: #FFFDF9; border: 1.5px solid #D4AF37; border-radius: 6px; padding: 14px 16px;">
-                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; color: #141414; cursor: pointer; margin-bottom: 10px;">
-                            <input type="checkbox" name="ratti_enabled" value="1" onchange="document.getElementById('createRattiFields').style.display = this.checked ? 'grid' : 'none';">
-                            <span>💎 Sell by Weight / Ratti (रत्ती के हिसाब से कीमत)</span>
+                    <!-- Dynamic Weight-Based (Ratti) Gemstone Pricing -->
+                    <div style="margin-top: 16px; background: #FFFDF9; border: 1.5px solid #D4AF37; border-radius: 6px; padding: 16px;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; color: #141414; cursor: pointer; margin-bottom: 10px;">
+                            <input type="checkbox" name="ratti_enabled" value="1" onchange="document.getElementById('createRattiFields').style.display = this.checked ? 'block' : 'none';">
+                            <span>💎 Enable Dynamic Weight-Based (Ratti) Pricing</span>
                         </label>
-                        <div id="createRattiFields" style="display: none; grid-template-columns: 1fr 1.5fr; gap: 14px;">
-                            <div class="admin-form-group" style="margin-bottom: 0;">
-                                <label class="admin-label">Price per Ratti (₹ / रत्ती)</label>
-                                <input type="number" step="0.01" name="price_per_ratti" class="admin-input" placeholder="e.g. 1500">
+                        <div id="createRattiFields" style="display: none;">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
+                                <div class="admin-form-group" style="margin-bottom: 0;">
+                                    <label class="admin-label">Base Weight (Ratti)</label>
+                                    <input type="number" step="0.25" min="0.25" name="ratti_base_weight" id="createRattiBaseWeight" value="5" class="admin-input" oninput="updateCreateRattiPreview()">
+                                </div>
+                                <div class="admin-form-group" style="margin-bottom: 0;">
+                                    <label class="admin-label">Base Price for Base Weight (₹)</label>
+                                    <input type="number" step="0.01" min="0" name="ratti_base_price" id="createRattiBasePrice" placeholder="e.g. 5000" class="admin-input" oninput="updateCreateRattiPreview()">
+                                </div>
+                                <div class="admin-form-group" style="margin-bottom: 0;">
+                                    <label class="admin-label">Min Weight (Ratti)</label>
+                                    <input type="number" step="0.25" min="0.25" name="ratti_min_weight" value="1" class="admin-input">
+                                </div>
+                                <div class="admin-form-group" style="margin-bottom: 0;">
+                                    <label class="admin-label">Max Weight (Ratti)</label>
+                                    <input type="number" step="0.25" min="0.25" name="ratti_max_weight" value="15" class="admin-input">
+                                </div>
+                                <div class="admin-form-group" style="margin-bottom: 0;">
+                                    <label class="admin-label">Weight Increment (Step)</label>
+                                    <input type="number" step="0.05" min="0.05" name="ratti_step" value="0.25" class="admin-input">
+                                </div>
                             </div>
-                            <div class="admin-form-group" style="margin-bottom: 0;">
-                                <label class="admin-label">Available Ratti Weights (comma-separated)</label>
-                                <input type="text" name="ratti_options" value="3, 4, 5, 5.25, 6, 6.25, 7, 7.25, 8, 9, 10, 11, 12" class="admin-input">
+                            <div id="createRattiPreview" style="margin-top: 10px; font-size: 0.82rem; color: #7D561F; background: #FAF7F2; border: 1px dashed #D4AF37; padding: 8px 12px; border-radius: 4px;">
+                                Formula: <strong>Price Per Ratti = Base Price / Base Weight</strong> (defaults to product fixed price if Base Price is blank).
                             </div>
                         </div>
+                        <script>
+                            function updateCreateRattiPreview() {
+                                const bw = parseFloat(document.getElementById('createRattiBaseWeight')?.value) || 5;
+                                const bp = parseFloat(document.getElementById('createRattiBasePrice')?.value) || 0;
+                                const out = document.getElementById('createRattiPreview');
+                                if (out && bp > 0 && bw > 0) {
+                                    out.innerHTML = 'Calculated Rate: <strong>₹' + (bp / bw).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' / Ratti</strong> (₹' + bp.toLocaleString('en-IN') + ' ÷ ' + bw + ' Ratti)';
+                                }
+                            }
+                        </script>
                     </div>
                 </div>
 

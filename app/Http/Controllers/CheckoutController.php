@@ -112,8 +112,22 @@ class CheckoutController extends Controller
                     throw new \Exception("Product {$product->name} is price on request and cannot be ordered online.");
                 }
 
-                if ($product->is_per_ratti && !empty($item['ratti_weight'])) {
-                    $price = round(((float) $product->price_per_ratti) * (float) $item['ratti_weight'], 2);
+                $specsSnapshot = $product->specifications->pluck('spec_value', 'spec_key')->toArray();
+                $variantLabel = $item['size'] ?? 'Standard';
+
+                if ($product->is_per_ratti) {
+                    $cfg = $product->ratti_config;
+                    $rattiWeight = !empty($item['ratti_weight'])
+                        ? (float) $item['ratti_weight']
+                        : (float) $cfg['base_weight'];
+                    $rattiWeight = max((float) $cfg['min_weight'], min((float) $cfg['max_weight'], round($rattiWeight, 2)));
+                    $price = $product->calculateRattiPrice($rattiWeight);
+                    $cleanWeight = rtrim(rtrim(number_format($rattiWeight, 2, '.', ''), '0'), '.');
+                    $variantLabel = $cleanWeight . ' Ratti';
+                    $specsSnapshot['Selected Weight'] = $cleanWeight . ' Ratti';
+                    $specsSnapshot['Price Per Ratti'] = '₹' . number_format((float) $cfg['price_per_ratti'], 2);
+                    $specsSnapshot['Base Weight'] = $cfg['base_weight'] . ' Ratti';
+                    $specsSnapshot['Base Price'] = '₹' . number_format((float) $cfg['base_price'], 2);
                 } else {
                     $price = (float) ($product->sale_price ?: $product->price);
                 }
@@ -123,11 +137,11 @@ class CheckoutController extends Controller
                 $itemsToCreate[] = [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
-                    'variant_name' => $item['size'] ?? 'Standard',
+                    'variant_name' => $variantLabel,
                     'price' => $price,
                     'quantity' => $item['quantity'],
                     'subtotal' => $lineTotal,
-                    'specifications_snapshot' => $product->specifications->pluck('spec_value', 'spec_key')->toArray(),
+                    'specifications_snapshot' => $specsSnapshot,
                 ];
             }
 

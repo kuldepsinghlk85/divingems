@@ -270,6 +270,9 @@
                                                 <span style="font-size: 12px; color: #999; text-decoration: line-through;">
                                                     ₹{{ number_format($product->price, 0) }}
                                                 </span>
+                                                <span style="font-size: 10px; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; white-space: nowrap;">
+                                                    {{ $product->discount_percent }}% OFF
+                                                </span>
                                             @endif
                                         @endif
                                     </div>
@@ -343,6 +346,9 @@
                                             @if($product->has_discount)
                                                 <span style="font-size: 12px; color: #999; text-decoration: line-through;">
                                                     ₹{{ number_format($product->price, 0) }}
+                                                </span>
+                                                <span style="font-size: 10px; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; white-space: nowrap;">
+                                                    {{ $product->discount_percent }}% OFF
                                                 </span>
                                             @endif
                                         @endif
@@ -611,6 +617,9 @@
                                         @if($product->has_discount)
                                             <span style="font-size: 12px; color: #999; text-decoration: line-through;">
                                                 ₹{{ number_format($product->price, 0) }}
+                                            </span>
+                                            <span style="font-size: 10px; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; white-space: nowrap;">
+                                                {{ $product->discount_percent }}% OFF
                                             </span>
                                         @endif
                                     </div>

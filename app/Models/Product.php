@@ -116,18 +116,54 @@ class Product extends Model
 
     public function getRattiConfigAttribute(): array
     {
+        $existingFixedPrice = (!empty($this->sale_price) && (float) $this->sale_price > 0 && (float) $this->sale_price < (float) $this->price)
+            ? (float) $this->sale_price
+            : ((float) ($this->price ?? 0));
+
+        $defaults = [
+            'enabled' => false,
+            'base_weight' => 5.0,
+            'base_price' => $existingFixedPrice > 0 ? $existingFixedPrice : null,
+            'price_per_ratti' => $existingFixedPrice > 0 ? round($existingFixedPrice / 5, 2) : null,
+            'min_weight' => 1.0,
+            'max_weight' => 15.0,
+            'step' => 0.25,
+        ];
+
         $raw = StoreSetting::get("product_ratti_{$this->id}", '');
         if (!$raw) {
-            return ['enabled' => false, 'price_per_ratti' => null, 'options' => []];
+            return $defaults;
         }
         $decoded = json_decode((string) $raw, true);
         if (!is_array($decoded)) {
-            return ['enabled' => false, 'price_per_ratti' => null, 'options' => []];
+            return $defaults;
         }
+
+        $baseWeight = isset($decoded['base_weight']) && (float) $decoded['base_weight'] > 0
+            ? (float) $decoded['base_weight']
+            : 5.0;
+
+        $basePrice = isset($decoded['base_price']) && (float) $decoded['base_price'] > 0
+            ? (float) $decoded['base_price']
+            : ($existingFixedPrice > 0 ? $existingFixedPrice : null);
+
+        // Formula: Price Per Ratti = Base Price / Base Weight (never trust stale price_per_ratti if base_price & base_weight exist)
+        $pricePerRatti = ($basePrice !== null && $basePrice > 0 && $baseWeight > 0)
+            ? round($basePrice / $baseWeight, 2)
+            : (isset($decoded['price_per_ratti']) && (float) $decoded['price_per_ratti'] > 0 ? (float) $decoded['price_per_ratti'] : null);
+
+        $minWeight = isset($decoded['min_weight']) && (float) $decoded['min_weight'] > 0 ? (float) $decoded['min_weight'] : 1.0;
+        $maxWeight = isset($decoded['max_weight']) && (float) $decoded['max_weight'] >= $minWeight ? (float) $decoded['max_weight'] : max(15.0, $baseWeight);
+        $step = isset($decoded['step']) && (float) $decoded['step'] > 0 ? (float) $decoded['step'] : 0.25;
+
         return [
-            'enabled' => !empty($decoded['enabled']),
-            'price_per_ratti' => isset($decoded['price_per_ratti']) && (float) $decoded['price_per_ratti'] > 0 ? (float) $decoded['price_per_ratti'] : null,
-            'options' => is_array($decoded['options'] ?? null) ? array_values($decoded['options']) : [],
+            'enabled' => !empty($decoded['enabled']) && $pricePerRatti !== null && $pricePerRatti > 0,
+            'base_weight' => $baseWeight,
+            'base_price' => $basePrice,
+            'price_per_ratti' => $pricePerRatti,
+            'min_weight' => $minWeight,
+            'max_weight' => $maxWeight,
+            'step' => $step,
         ];
     }
 
@@ -142,16 +178,26 @@ class Product extends Model
         return $this->ratti_config['price_per_ratti'] ?? null;
     }
 
-    public function getRattiOptionsAttribute(): array
+    public function getRattiBaseWeightAttribute(): float
     {
-        $opts = $this->ratti_config['options'] ?? [];
-        return !empty($opts) ? $opts : [3, 4, 5, 5.25, 6, 6.25, 7, 7.25, 8, 9, 10, 11, 12];
+        return (float) ($this->ratti_config['base_weight'] ?? 5.0);
+    }
+
+    public function getRattiBasePriceAttribute(): ?float
+    {
+        return $this->ratti_config['base_price'] ?? null;
+    }
+
+    public function calculateRattiPrice(float $weight): float
+    {
+        $ppr = (float) ($this->price_per_ratti ?? 0);
+        return round($ppr * $weight, 2);
     }
 
     public function getEffectivePriceAttribute(): ?float
     {
-        if ($this->is_per_ratti && $this->price_per_ratti) {
-            return $this->price_per_ratti;
+        if ($this->is_per_ratti && $this->ratti_base_price) {
+            return (float) $this->ratti_base_price;
         }
         if ($this->price_type === 'on_request' || empty($this->price)) {
             return null;
@@ -174,10 +220,19 @@ class Product extends Model
             && (float) $this->sale_price < (float) $this->price;
     }
 
+    public function getDiscountPercentAttribute(): int
+    {
+        if (!$this->has_discount || empty($this->price) || (float) $this->price <= 0) {
+            return 0;
+        }
+        return (int) round((((float) $this->price - (float) $this->sale_price) / (float) $this->price) * 100);
+    }
+
     public function getFormattedPriceAttribute(): string
     {
-        if ($this->is_per_ratti && $this->price_per_ratti) {
-            return '₹' . number_format($this->price_per_ratti, 0) . ' / Ratti';
+        if ($this->is_per_ratti && $this->ratti_base_price) {
+            $bw = rtrim(rtrim(number_format($this->ratti_base_weight, 2, '.', ''), '0'), '.');
+            return '₹' . number_format($this->ratti_base_price, 0) . " ({$bw} Ratti)";
         }
         $effective = $this->effective_price;
         if (is_null($effective)) {

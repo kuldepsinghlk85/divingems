@@ -49,7 +49,16 @@
                                             <a href="{{ route('products.show', $item['slug']) }}" style="font-family: var(--font-serif); font-size: 1.15rem; font-weight: 500; display: block;">
                                                 {{ $item['name'] }}
                                             </a>
-                                            <span style="font-size: 0.8rem; color: #78716C;">Size: {{ $item['size'] }}</span>
+                                            @if(!empty($item['ratti_weight']))
+                                                <span style="font-size: 0.8rem; color: #7D561F; font-weight: 600;">
+                                                    Weight: {{ $item['size'] }}
+                                                    @if(!empty($item['price_per_ratti']))
+                                                        (₹{{ number_format((float) $item['price_per_ratti'], 2) }} / Ratti)
+                                                    @endif
+                                                </span>
+                                            @else
+                                                <span style="font-size: 0.8rem; color: #78716C;">Size: {{ $item['size'] }}</span>
+                                            @endif
                                         </div>
                                     </td>
                                     <td style="padding: 16px 0; font-family: var(--font-serif); font-size: 1.1rem; color: #7D561F;">

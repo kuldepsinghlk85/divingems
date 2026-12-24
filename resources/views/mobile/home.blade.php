@@ -339,6 +339,7 @@
                                     {{ $product->formatted_price }}
                                     @if($product->has_discount)
                                         <span style="font-size: 0.72rem; color: #999; text-decoration: line-through; margin-left: 4px; font-weight: 400;">₹{{ number_format((float) $product->price, 0) }}</span>
+                                        <span style="font-size: 0.62rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 1px 4px; border-radius: 3px; margin-left: 3px;">{{ $product->discount_percent }}% OFF</span>
                                     @endif
                                 </div>
                             </div>
@@ -408,6 +409,7 @@
                                 {{ $product->formatted_price }}
                                 @if($product->has_discount)
                                     <span style="font-size: 0.72rem; color: #999; text-decoration: line-through; margin-left: 4px; font-weight: 400;">₹{{ number_format((float) $product->price, 0) }}</span>
+                                    <span style="font-size: 0.62rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 1px 4px; border-radius: 3px; margin-left: 3px;">{{ $product->discount_percent }}% OFF</span>
                                 @endif
                             </div>
                         </div>

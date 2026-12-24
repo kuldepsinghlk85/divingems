@@ -33,11 +33,28 @@
             <!-- Navigation Links -->
             <nav>
                 @php
-                    $navCategories = \App\Models\Category::whereNull('parent_id')
+                    $allActiveCats = \App\Models\Category::whereNull('parent_id')
                         ->where('is_active', true)
                         ->where('slug', '!=', 'gold-silver')
+                        ->with(['subcategories' => function ($q) {
+                            $q->where('is_active', true)->orderBy('display_order');
+                        }])
                         ->orderBy('display_order')
-                        ->take(8)
+                        ->get();
+
+                    $navCategories = $allActiveCats->map(function ($cat) {
+                        $catIds = array_merge([$cat->id], $cat->subcategories->pluck('id')->toArray());
+                        $cat->total_active_products = \App\Models\Product::where('is_active', true)
+                            ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $catIds))
+                            ->count();
+                        return $cat;
+                    })->filter(fn ($cat) => $cat->total_active_products > 0)->values();
+
+                    $navZodiacSigns = \App\Models\ZodiacSign::where('is_active', true)
+                        ->withCount(['products' => function ($q) {
+                            $q->where('is_active', true);
+                        }])
+                        ->orderBy('display_order')
                         ->get();
                 @endphp
                 <ul class="nav-links">
@@ -46,10 +63,13 @@
                             Collections
                             <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
                         </a>
-                        <div class="nav-dropdown">
-                            <a href="{{ route('collections') }}">All Collections</a>
+                        <div class="nav-dropdown" style="max-height: 360px; overflow-y: auto; min-width: 240px;">
+                            <a href="{{ route('collections') }}" style="font-weight: 600;">All Collections</a>
                             @foreach($navCategories as $navCat)
-                                <a href="{{ route('collection.show', $navCat->slug) }}">{{ $navCat->name }}</a>
+                                <a href="{{ route('collection.show', $navCat->slug) }}" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                                    <span>{{ $navCat->name }}</span>
+                                    <span style="font-size: 0.72rem; color: #A67C37; opacity: 0.9;">({{ $navCat->total_active_products }})</span>
+                                </a>
                             @endforeach
                         </div>
                     </li>
@@ -58,12 +78,14 @@
                             Zodiac Bracelets
                             <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
                         </a>
-                        <div class="nav-dropdown">
-                            <a href="{{ route('collections', ['zodiac' => 'scorpio']) }}">Scorpio</a>
-                            <a href="{{ route('collections', ['zodiac' => 'aries']) }}">Aries</a>
-                            <a href="{{ route('collections', ['zodiac' => 'leo']) }}">Leo</a>
-                            <a href="{{ route('collections', ['zodiac' => 'pisces']) }}">Pisces</a>
-                            <a href="{{ route('collection.show', 'zodiac-bracelets') }}">All 12 Zodiacs</a>
+                        <div class="nav-dropdown" style="max-height: 360px; overflow-y: auto; min-width: 210px;">
+                            <a href="{{ route('collection.show', 'zodiac-bracelets') }}" style="font-weight: 600;">All Zodiac Signs</a>
+                            @foreach($navZodiacSigns as $nz)
+                                <a href="{{ route('collections', ['zodiac' => $nz->slug]) }}" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                    <span>{{ $nz->symbol }} {{ $nz->name }}</span>
+                                    <span style="font-size: 0.72rem; color: #A67C37; opacity: 0.9;">({{ $nz->products_count }})</span>
+                                </a>
+                            @endforeach
                         </div>
                     </li>
                     <li class="nav-item">

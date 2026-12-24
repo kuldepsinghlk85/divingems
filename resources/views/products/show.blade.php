@@ -119,15 +119,21 @@
                 <!-- Price or Price on request -->
                 @php
                     $isPerRatti = $product->is_per_ratti;
-                    $pricePerRatti = $isPerRatti ? (float) $product->price_per_ratti : 0;
-                    $rattiOptions = $isPerRatti ? $product->ratti_options : [];
-                    $defaultRatti = $isPerRatti ? (float) ($rattiOptions[0] ?? 5) : 0;
+                    $rattiCfg = $product->ratti_config;
+                    $rattiBaseWeight = $isPerRatti ? (float) ($rattiCfg['base_weight'] ?? 5) : 5;
+                    $rattiBasePrice = $isPerRatti ? (float) ($rattiCfg['base_price'] ?? 0) : 0;
+                    $pricePerRatti = $isPerRatti ? (float) ($rattiCfg['price_per_ratti'] ?? 0) : 0;
+                    $rattiMinWeight = $isPerRatti ? (float) ($rattiCfg['min_weight'] ?? 1) : 1;
+                    $rattiMaxWeight = $isPerRatti ? (float) ($rattiCfg['max_weight'] ?? 15) : 15;
+                    $rattiStep = $isPerRatti ? (float) ($rattiCfg['step'] ?? 0.25) : 0.25;
+                    $defaultRatti = $rattiBaseWeight;
+                    $fmtDefaultRatti = rtrim(rtrim(number_format($defaultRatti, 2, '.', ''), '0'), '.');
                 @endphp
                 <div class="product-price-label" style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
                     @if($isPerRatti)
                         <span id="displayTotalPrice">₹{{ number_format($pricePerRatti * $defaultRatti, 0) }}</span>
                         <span style="font-size: 0.92rem; color: #8A6418; font-weight: 600;">
-                            (₹{{ number_format($pricePerRatti, 0) }} / Ratti &times; <span id="displaySelectedRatti">{{ $defaultRatti }}</span> Ratti)
+                            for <span id="displaySelectedRatti">{{ $fmtDefaultRatti }}</span> Ratti
                         </span>
                     @else
                         <span>{{ $product->formatted_price }}</span>
@@ -135,11 +141,14 @@
                             <span style="font-size: 1.05rem; color: #8C867B; text-decoration: line-through; font-weight: 400;">
                                 ₹{{ number_format($product->price, 0) }}
                             </span>
+                            <span style="font-size: 0.78rem; font-weight: 700; color: #166534; background: #DCFCE7; border: 1px solid #BBF7D0; padding: 3px 9px; border-radius: 4px; letter-spacing: 0.03em;">
+                                {{ $product->discount_percent }}% OFF
+                            </span>
                         @endif
                     @endif
                 </div>
 
-                <!-- Size / Variant / Ratti Weight Selector -->
+                <!-- Size / Variant / Dynamic Ratti Weight Selector -->
                 @php
                     $haystack = strtolower($product->name . ' ' . $product->slug . ' ' . $product->categories->pluck('name')->implode(' '));
                     $hasBeadSpec = $product->specifications->contains(function ($s) {
@@ -150,7 +159,7 @@
                     $isNonBracelet = str_contains($haystack, 'mala') || str_contains($haystack, 'pyramid') || str_contains($haystack, 'bag') || str_contains($haystack, 'yantra') || str_contains($haystack, 'ring') || str_contains($haystack, 'pendant');
                     $isBracelet = str_contains($haystack, 'bracelet') || ($hasBeadSpec && !$isNonBracelet);
                     if ($isPerRatti) {
-                        $sizes = collect(array_map(fn($r) => (object)['id' => null, 'size' => $r . ' Ratti', 'ratti' => $r], $rattiOptions));
+                        $sizes = collect([(object)['id' => null, 'size' => $fmtDefaultRatti . ' Ratti']]);
                     } elseif ($isBracelet) {
                         $sizes = collect([
                             (object)['id' => $product->variants->first()->id ?? null, 'size' => '8 mm'],
@@ -165,33 +174,87 @@
                     $defaultSize = $sizes->first()->size ?? '8 mm';
                 @endphp
                 <div class="variant-selector-group">
-                    <div class="variant-label">{{ $isPerRatti ? 'Select Weight (रत्ती / Ratti):' : 'Size:' }}</div>
                     @if($isPerRatti)
-                        <div style="margin-bottom: 10px;">
-                            <select id="rattiWeightDropdown" class="form-input" style="max-width: 240px; padding: 8px 12px; font-weight: 600;" onchange="selectRattiWeight(parseFloat(this.value))">
-                                @foreach($rattiOptions as $rVal)
-                                    <option value="{{ $rVal }}" {{ (float)$rVal === $defaultRatti ? 'selected' : '' }}>
-                                        {{ $rVal }} Ratti — ₹{{ number_format($pricePerRatti * (float)$rVal, 0) }}
-                                    </option>
-                                @endforeach
-                            </select>
+                        <div style="font-size: 0.85rem; color: #7D561F; font-weight: 600; margin-bottom: 8px;">
+                            Price will be calculated based on the selected weight (Ratti).
+                        </div>
+                        <div style="background: #FAF7F2; border: 1px solid #EAE0CE; border-left: 3px solid #A67C37; border-radius: 6px; padding: 14px 16px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                                <div>
+                                    <div class="variant-label" style="margin-bottom: 6px;">Weight (Ratti):</div>
+                                    <div class="quantity-control" style="display: inline-flex; align-items: center;">
+                                        <button type="button" class="quantity-btn" onclick="stepRattiWeight(-1)" aria-label="Decrease Ratti">−</button>
+                                        <input type="number" id="rattiWeightInput" class="quantity-input" value="{{ number_format($defaultRatti, 2, '.', '') }}" min="{{ $rattiMinWeight }}" max="{{ $rattiMaxWeight }}" step="{{ $rattiStep }}" style="width: 78px; text-align: center; font-weight: 700;" oninput="onRattiInputChange(this.value)" onblur="clampRattiWeight()">
+                                        <button type="button" class="quantity-btn" onclick="stepRattiWeight(1)" aria-label="Increase Ratti">+</button>
+                                    </div>
+                                    <div style="font-size: 0.72rem; color: #78716C; margin-top: 4px;">
+                                        Min: {{ $rattiMinWeight }} &bull; Max: {{ $rattiMaxWeight }} Ratti &bull; Step: {{ $rattiStep }}
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.84rem; color: #44403C; line-height: 1.65; text-align: right;">
+                                    <div>Default Weight: <strong>{{ $fmtDefaultRatti }} Ratti</strong></div>
+                                    <div>Price per Ratti: <strong style="color: #7D561F;">₹{{ number_format($pricePerRatti, 2) }}</strong></div>
+                                    <div>Calculated Price: <strong id="rattiSummaryCalcPrice" style="color: #141414; font-size: 1rem;">₹{{ number_format($pricePerRatti * $defaultRatti, 2) }}</strong></div>
+                                </div>
+                            </div>
                         </div>
                         <script>
                             const __pricePerRatti = {{ $pricePerRatti }};
-                            function selectRattiWeight(ratti) {
-                                if (!ratti || ratti <= 0) return;
-                                const total = Math.round(ratti * __pricePerRatti);
+                            const __rattiMin = {{ $rattiMinWeight }};
+                            const __rattiMax = {{ $rattiMaxWeight }};
+                            const __rattiStep = {{ $rattiStep }};
+
+                            function formatRattiClean(val) {
+                                return parseFloat(val.toFixed(2)).toString();
+                            }
+
+                            function updateRattiUi(ratti) {
+                                const total = ratti * __pricePerRatti;
+                                const cleanRatti = formatRattiClean(ratti);
                                 const dispPrice = document.getElementById('displayTotalPrice');
                                 const dispRatti = document.getElementById('displaySelectedRatti');
+                                const summaryCalc = document.getElementById('rattiSummaryCalcPrice');
                                 const rattiInp = document.getElementById('selectedRattiInput');
                                 const sizeInp = document.getElementById('selectedSizeInput');
-                                if (dispPrice) dispPrice.textContent = '₹' + total.toLocaleString('en-IN');
-                                if (dispRatti) dispRatti.textContent = ratti;
-                                if (rattiInp) rattiInp.value = ratti;
-                                if (sizeInp) sizeInp.value = ratti + ' Ratti';
+
+                                if (dispPrice) dispPrice.textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+                                if (dispRatti) dispRatti.textContent = cleanRatti;
+                                if (summaryCalc) summaryCalc.textContent = '₹' + total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                                if (rattiInp) rattiInp.value = ratti.toFixed(2);
+                                if (sizeInp) sizeInp.value = cleanRatti + ' Ratti';
+                            }
+
+                            function stepRattiWeight(dir) {
+                                const input = document.getElementById('rattiWeightInput');
+                                if (!input) return;
+                                let current = parseFloat(input.value);
+                                if (isNaN(current)) current = {{ $defaultRatti }};
+                                let next = Math.round((current + dir * __rattiStep) * 100) / 100;
+                                next = Math.max(__rattiMin, Math.min(__rattiMax, next));
+                                input.value = next.toFixed(2);
+                                updateRattiUi(next);
+                            }
+
+                            function onRattiInputChange(val) {
+                                const parsed = parseFloat(val);
+                                if (isNaN(parsed) || parsed <= 0) return;
+                                const bounded = Math.max(__rattiMin, Math.min(__rattiMax, parsed));
+                                updateRattiUi(bounded);
+                            }
+
+                            function clampRattiWeight() {
+                                const input = document.getElementById('rattiWeightInput');
+                                if (!input) return;
+                                let parsed = parseFloat(input.value);
+                                if (isNaN(parsed) || parsed < __rattiMin) parsed = __rattiMin;
+                                if (parsed > __rattiMax) parsed = __rattiMax;
+                                parsed = Math.round(parsed * 100) / 100;
+                                input.value = parsed.toFixed(2);
+                                updateRattiUi(parsed);
                             }
                         </script>
                     @else
+                        <div class="variant-label">Size:</div>
                         <div class="variant-pills-row" id="sizeSelectorRow">
                             @foreach($sizes as $idx => $v)
                                 <button type="button" 
@@ -512,6 +575,7 @@
                             {{ $rel->formatted_price }}
                             @if($rel->has_discount)
                                 <span style="font-size: 0.85rem; color: #8C867B; text-decoration: line-through; margin-left: 6px; font-weight: 400;">₹{{ number_format($rel->price, 0) }}</span>
+                                <span style="font-size: 0.68rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle;">{{ $rel->discount_percent }}% OFF</span>
                             @endif
                         </div>
                         <div class="product-card-actions">
@@ -548,6 +612,7 @@
                                 {{ $recent->formatted_price }}
                                 @if($recent->has_discount)
                                     <span style="font-size: 0.82rem; color: #8C867B; text-decoration: line-through; margin-left: 6px; font-weight: 400;">₹{{ number_format($recent->price, 0) }}</span>
+                                    <span style="font-size: 0.68rem; font-weight: 700; color: #166534; background: #DCFCE7; padding: 2px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle;">{{ $recent->discount_percent }}% OFF</span>
                                 @endif
                             </div>
                             <a href="{{ route('products.show', $recent->slug) }}" class="btn-outline-card" style="width: auto; display: inline-flex; padding: 6px 14px;">

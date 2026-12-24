@@ -39,7 +39,12 @@
                             <tr>
                                 <td>
                                     <strong style="color: #1F1D1A; display: block;">{{ $item->product_name }}</strong>
-                                    <span style="font-size: 0.78rem; color: #78716C;">Size: {{ $item->variant_name ?: 'Standard' }}</span>
+                                    <span style="font-size: 0.78rem; color: #78716C;">
+                                        {{ str_contains($item->variant_name ?? '', 'Ratti') ? 'Weight' : 'Size' }}: <strong>{{ $item->variant_name ?: 'Standard' }}</strong>
+                                        @if(!empty($item->specifications_snapshot['Price Per Ratti']))
+                                            &bull; {{ $item->specifications_snapshot['Price Per Ratti'] }} / Ratti
+                                        @endif
+                                    </span>
                                 </td>
                                 <td>₹{{ number_format($item->price, 2) }}</td>
                                 <td>{{ $item->quantity }}</td>

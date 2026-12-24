@@ -115,18 +115,33 @@ class ProductController extends Controller
             ]);
         }
 
-        $categories = Category::whereNull('parent_id')
+        $rawCategories = Category::whereNull('parent_id')
             ->where('is_active', true)
             ->where('slug', '!=', 'gold-silver')
             ->with(['subcategories' => function($q) {
                 $q->where('is_active', true)->orderBy('display_order');
             }])
+            ->orderBy('display_order')
+            ->get();
+
+        $categories = $rawCategories->map(function ($cat) {
+            $catIds = array_merge([$cat->id], $cat->subcategories->pluck('id')->toArray());
+            $cat->products_count = Product::where('is_active', true)
+                ->whereHas('categories', fn($q) => $q->whereIn('categories.id', $catIds))
+                ->count();
+            return $cat;
+        })->filter(function ($cat) use ($currentCategory, $request) {
+            return $cat->products_count > 0
+                || ($currentCategory && $currentCategory->id === $cat->id)
+                || $request->input('category') === $cat->slug;
+        })->values();
+
+        $zodiacSigns = ZodiacSign::where('is_active', true)
             ->withCount(['products' => function($q) {
                 $q->where('is_active', true);
             }])
             ->orderBy('display_order')
             ->get();
-        $zodiacSigns = ZodiacSign::where('is_active', true)->orderBy('display_order')->get();
 
         return view('products.index', compact(
             'products',

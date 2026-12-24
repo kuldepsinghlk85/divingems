@@ -276,7 +276,7 @@
                                    class="filter-zodiac-btn {{ $isZodiacActive ? 'active' : '' }}" 
                                    title="{{ $z->name }}">
                                     <span class="filter-zodiac-symbol">{{ $z->symbol }}</span>
-                                    <span>{{ $z->name }}</span>
+                                    <span>{{ $z->name }} <small style="opacity:0.75;">({{ $z->products_count }})</small></span>
                                 </a>
                             @endforeach
                         </div>

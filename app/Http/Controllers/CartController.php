@@ -69,13 +69,19 @@ class CartController extends Controller
         $variant = null;
         $size = $request->size;
         $rattiWeight = null;
+        $pricePerRatti = null;
 
         if ($product->is_per_ratti) {
+            $cfg = $product->ratti_config;
             $rattiWeight = $request->filled('ratti_weight')
                 ? (float) $request->ratti_weight
-                : (float) ($product->ratti_options[0] ?? 5);
-            $price = round(((float) $product->price_per_ratti) * $rattiWeight, 2);
-            $size = $rattiWeight . ' Ratti';
+                : (float) $cfg['base_weight'];
+
+            $rattiWeight = max((float) $cfg['min_weight'], min((float) $cfg['max_weight'], round($rattiWeight, 2)));
+            $pricePerRatti = (float) $cfg['price_per_ratti'];
+            $price = $product->calculateRattiPrice($rattiWeight);
+            $cleanWeight = rtrim(rtrim(number_format($rattiWeight, 2, '.', ''), '0'), '.');
+            $size = $cleanWeight . ' Ratti';
         } else {
             if ($request->filled('variant_id')) {
                 $variant = ProductVariant::find($request->variant_id);
@@ -91,10 +97,14 @@ class CartController extends Controller
         }
 
         $cart = session()->get('cart', []);
-        $cartKey = $product->id . '-' . ($size ?: 'standard');
+        $cartKey = $product->id . '-' . ($product->is_per_ratti ? ('ratti-' . number_format((float) $rattiWeight, 2, '.', '')) : ($size ?: 'standard'));
 
         if (isset($cart[$cartKey])) {
             $cart[$cartKey]['quantity'] += $quantity;
+            if ($product->is_per_ratti) {
+                $cart[$cartKey]['price'] = (float) $price;
+                $cart[$cartKey]['price_per_ratti'] = $pricePerRatti;
+            }
         } else {
             $cart[$cartKey] = [
                 'product_id' => $product->id,
@@ -104,6 +114,7 @@ class CartController extends Controller
                 'quantity' => $quantity,
                 'size' => $size ?: 'Standard',
                 'ratti_weight' => $rattiWeight,
+                'price_per_ratti' => $pricePerRatti,
                 'image' => $product->main_image_url,
             ];
         }

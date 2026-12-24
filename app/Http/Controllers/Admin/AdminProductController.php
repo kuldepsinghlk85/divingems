@@ -85,16 +85,16 @@ class AdminProductController extends Controller
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active', true);
 
-        if ($request->boolean('ratti_enabled') && (float) $request->input('price_per_ratti', 0) > 0) {
+        if ($request->boolean('ratti_enabled')) {
             $data['price_type'] = 'fixed';
-            if (empty($data['price'])) {
-                $data['price'] = (float) $request->input('price_per_ratti');
+            if (empty($data['price']) && (float) $request->input('ratti_base_price', 0) > 0) {
+                $data['price'] = (float) $request->input('ratti_base_price');
             }
         }
 
         $product = Product::create($data);
 
-        $this->saveRattiConfig($product->id, $request);
+        $this->saveRattiConfig($product, $request);
 
         $catIds = $request->input('categories', []);
         if ($request->filled('primary_category_id')) {
@@ -232,16 +232,16 @@ class AdminProductController extends Controller
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
 
-        if ($request->boolean('ratti_enabled') && (float) $request->input('price_per_ratti', 0) > 0) {
+        if ($request->boolean('ratti_enabled')) {
             $data['price_type'] = 'fixed';
-            if (empty($data['price'])) {
-                $data['price'] = (float) $request->input('price_per_ratti');
+            if (empty($data['price']) && (float) $request->input('ratti_base_price', 0) > 0) {
+                $data['price'] = (float) $request->input('ratti_base_price');
             }
         }
 
         $product->update($data);
 
-        $this->saveRattiConfig($product->id, $request);
+        $this->saveRattiConfig($product, $request);
 
         $catIds = $request->input('categories', []);
         if ($request->filled('primary_category_id')) {
@@ -387,26 +387,47 @@ class AdminProductController extends Controller
         return back()->with('success', "Category updated for {$product->name}.");
     }
 
-    protected function saveRattiConfig(int $productId, Request $request): void
+    protected function saveRattiConfig(Product $product, Request $request): void
     {
         $enabled = $request->boolean('ratti_enabled');
-        $pricePerRatti = (float) $request->input('price_per_ratti', 0);
-        $rawOpts = (string) $request->input('ratti_options', '3, 4, 5, 5.25, 6, 6.25, 7, 7.25, 8, 9, 10, 11, 12');
-
-        $options = [];
-        foreach (explode(',', $rawOpts) as $part) {
-            $val = trim($part);
-            if ($val !== '' && is_numeric($val) && (float) $val > 0) {
-                $options[] = (float) $val;
-            }
+        $baseWeight = (float) $request->input('ratti_base_weight', 5);
+        if ($baseWeight <= 0) {
+            $baseWeight = 5.0;
         }
-        $options = array_values(array_unique($options));
-        sort($options);
 
-        \App\Models\StoreSetting::set("product_ratti_{$productId}", json_encode([
-            'enabled' => $enabled && $pricePerRatti > 0,
-            'price_per_ratti' => $pricePerRatti > 0 ? $pricePerRatti : null,
-            'options' => !empty($options) ? $options : [3, 4, 5, 5.25, 6, 6.25, 7, 7.25, 8, 9, 10, 11, 12],
+        $fallbackPrice = (!empty($product->sale_price) && (float) $product->sale_price > 0 && (float) $product->sale_price < (float) $product->price)
+            ? (float) $product->sale_price
+            : (float) ($product->price ?? 0);
+
+        $basePrice = $request->filled('ratti_base_price') && (float) $request->input('ratti_base_price') > 0
+            ? (float) $request->input('ratti_base_price')
+            : $fallbackPrice;
+
+        $minWeight = (float) $request->input('ratti_min_weight', 1);
+        if ($minWeight <= 0) {
+            $minWeight = 1.0;
+        }
+
+        $maxWeight = (float) $request->input('ratti_max_weight', 15);
+        if ($maxWeight < $minWeight) {
+            $maxWeight = max(15.0, $baseWeight);
+        }
+
+        $step = (float) $request->input('ratti_step', 0.25);
+        if ($step <= 0) {
+            $step = 0.25;
+        }
+
+        $pricePerRatti = ($basePrice > 0 && $baseWeight > 0) ? round($basePrice / $baseWeight, 2) : null;
+
+        \App\Models\StoreSetting::set("product_ratti_{$product->id}", json_encode([
+            'enabled' => $enabled && $pricePerRatti !== null && $pricePerRatti > 0,
+            'base_weight' => $baseWeight,
+            'base_price' => $basePrice > 0 ? $basePrice : null,
+            'price_per_ratti' => $pricePerRatti,
+            'min_weight' => $minWeight,
+            'max_weight' => $maxWeight,
+            'step' => $step,
         ]));
     }
 

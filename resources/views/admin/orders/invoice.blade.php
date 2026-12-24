@@ -122,7 +122,12 @@
                         <td>
                             <strong>{{ $item->product_name }}</strong>
                         </td>
-                        <td>{{ $item->variant_name ?: 'Standard' }}</td>
+                        <td>
+                            {{ $item->variant_name ?: 'Standard' }}
+                            @if(!empty($item->specifications_snapshot['Price Per Ratti']))
+                                <div style="font-size: 0.74rem; color: #7D561F;">({{ $item->specifications_snapshot['Price Per Ratti'] }} / Ratti)</div>
+                            @endif
+                        </td>
                         <td>₹{{ number_format($item->price, 2) }}</td>
                         <td>{{ $item->quantity }}</td>
                         <td style="text-align: right; font-weight: 600;">₹{{ number_format($item->subtotal, 2) }}</td>

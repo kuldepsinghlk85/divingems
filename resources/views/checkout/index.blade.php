@@ -247,7 +247,17 @@
                                     <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" style="width: 44px; height: 35px; object-fit: cover; border-radius: 2px;">
                                     <div>
                                         <div style="font-weight: 500;">{{ $item['name'] }}</div>
-                                        <div style="font-size: 0.78rem; color: #777;">Qty: {{ $item['quantity'] }} &bull; {{ $item['size'] }}</div>
+                                        <div style="font-size: 0.78rem; color: #777;">
+                                            Qty: {{ $item['quantity'] }} &bull;
+                                            @if(!empty($item['ratti_weight']))
+                                                <strong>Weight: {{ $item['size'] }}</strong>
+                                                @if(!empty($item['price_per_ratti']))
+                                                    (₹{{ number_format((float) $item['price_per_ratti'], 2) }}/Ratti)
+                                                @endif
+                                            @else
+                                                {{ $item['size'] }}
+                                            @endif
+                                        </div>
                                     </div>
                                 </div>
                                 <div style="font-family: var(--font-serif); font-weight: 600;">
