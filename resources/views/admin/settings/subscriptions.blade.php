@@ -97,7 +97,7 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 15px;">
                 <div class="admin-form-group">
                     <label class="admin-label">WhatsApp Phone Number *</label>
-                    <input type="text" name="phone" class="admin-input" placeholder="e.g. +91 98765 43210" required>
+                    <input type="text" name="phone" class="admin-input" placeholder="e.g. +91 9194269505" required>
                 </div>
 
                 <div class="admin-form-group">

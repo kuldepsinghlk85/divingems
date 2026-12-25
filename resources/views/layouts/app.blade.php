@@ -372,7 +372,7 @@
 
                 <div class="form-group">
                     <label class="form-label">Phone / WhatsApp Number</label>
-                    <input type="text" name="phone" class="form-input" placeholder="e.g. +91 98765 43210">
+                    <input type="text" name="phone" class="form-input" placeholder="e.g. +91 9194269505">
                 </div>
 
                 <div class="form-group">

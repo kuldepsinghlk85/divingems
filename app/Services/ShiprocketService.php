@@ -1398,6 +1398,6 @@ class ShiprocketService
         if (strlen($digits) > 10) {
             $digits = substr($digits, -10);
         }
-        return strlen($digits) === 10 ? $digits : '9876543210';
+        return strlen($digits) === 10 ? $digits : '9194269505';
     }
 }

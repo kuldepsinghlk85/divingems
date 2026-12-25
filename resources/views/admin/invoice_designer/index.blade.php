@@ -249,7 +249,7 @@
                         <div>
                             <strong style="color: #78716C; text-transform: uppercase; font-size: 9px;">BILLED TO:</strong>
                             <div style="font-weight: 700; color: #141414; font-size: 12px; margin-top: 2px;">Rajesh Kumar</div>
-                            <div style="color: #57534E;">📞 +91 98765 43210</div>
+                            <div style="color: #57534E;">📞 +91 9194269505</div>
                             <div style="color: #57534E;">Sector 15, Rohini, New Delhi - 110085</div>
                         </div>
 
