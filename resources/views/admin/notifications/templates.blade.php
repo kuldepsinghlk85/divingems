@@ -23,7 +23,12 @@
         <a href="{{ route('admin.templates', ['tab' => 'order_confirmation']) }}" 
            class="btn-admin-white" 
            style="font-size: 13px; padding: 8px 18px; border-radius: 4px; {{ $currentTab === 'order_confirmation' ? 'background: #16A34A; color: #fff; border-color: #16A34A;' : '' }}">
-            ✉ ऑर्डर कन्फर्मेशन
+            ✉ ऑर्डर कन्फर्मेशन (Customer)
+        </a>
+        <a href="{{ route('admin.templates', ['tab' => 'admin_new_order']) }}" 
+           class="btn-admin-white" 
+           style="font-size: 13px; padding: 8px 18px; border-radius: 4px; {{ $currentTab === 'admin_new_order' ? 'background: #16A34A; color: #fff; border-color: #16A34A;' : '' }}">
+            🔔 नया ऑर्डर अलर्ट (Admin)
         </a>
         <a href="{{ route('admin.templates', ['tab' => 'status_update']) }}" 
            class="btn-admin-white" 

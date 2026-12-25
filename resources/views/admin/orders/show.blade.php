@@ -89,6 +89,87 @@
                 </div>
             </div>
 
+            <!-- WhatsApp & Email Order Notifications Box -->
+            <div class="admin-card" style="border: 1.5px solid #BBF7D0; background: #FCFFFD;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #DCFCE7; padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; margin: 0; color: #14532D;">
+                            💬 WhatsApp &amp; Email Notifications
+                        </h3>
+                        <span style="font-size: 0.78rem; color: #57534E;">
+                            @if(!empty($notifyLog['dispatched_at']))
+                                Last processed: <strong>{{ $notifyLog['dispatched_at'] }}</strong>
+                            @else
+                                Not dispatched yet for this order.
+                            @endif
+                        </span>
+                    </div>
+                    <form action="{{ route('admin.orders.resend_notifications', $order->id) }}" method="POST" style="margin: 0;">
+                        @csrf
+                        <button type="submit" class="btn-admin-gold" style="font-size: 0.78rem; padding: 6px 12px;">
+                            🔄 Resend All (WA + Email)
+                        </button>
+                    </form>
+                </div>
+
+                @php
+                    $channels = [
+                        ['label' => 'Customer WhatsApp', 'target' => $order->customer_phone ?: '—', 'data' => $notifyLog['customer_whatsapp'] ?? null],
+                        ['label' => 'Admin WhatsApp', 'target' => $adminPhone ?? '—', 'data' => $notifyLog['admin_whatsapp'] ?? null],
+                        ['label' => 'Customer Email', 'target' => $order->customer_email ?: '—', 'data' => $notifyLog['customer_email'] ?? null],
+                        ['label' => 'Admin Email', 'target' => $adminEmail ?? '—', 'data' => $notifyLog['admin_email'] ?? null],
+                    ];
+                @endphp
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px;">
+                    @foreach($channels as $ch)
+                        @php
+                            $st = $ch['data']['status'] ?? 'pending';
+                            $bg = match($st) {
+                                'sent' => '#DCFCE7',
+                                'ready_manual' => '#FEF3C7',
+                                'failed' => '#FEE2E2',
+                                default => '#F3F4F6',
+                            };
+                            $fg = match($st) {
+                                'sent' => '#166534',
+                                'ready_manual' => '#92400E',
+                                'failed' => '#991B1B',
+                                default => '#4B5563',
+                            };
+                        @endphp
+                        <div style="border: 1px solid #EAE0CE; background: #FFF; border-radius: 5px; padding: 10px 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                <strong style="font-size: 0.82rem; color: #1C1917;">{{ $ch['label'] }}</strong>
+                                <span style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; background: {{ $bg }}; color: {{ $fg }}; padding: 2px 6px; border-radius: 3px;">
+                                    {{ str_replace('_', ' ', $st) }}
+                                </span>
+                            </div>
+                            <div style="font-size: 0.78rem; color: #78716C; word-break: break-word;">{{ $ch['target'] }}</div>
+                            @if(!empty($ch['data']['message']))
+                                <div style="font-size: 0.72rem; color: #8A8175; margin-top: 3px;">{{ $ch['data']['message'] }}</div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    @if(!empty($customerWhatsAppUrl))
+                        <a href="{{ $customerWhatsAppUrl }}" target="_blank" rel="noopener" style="background: #16A34A; color: #FFF; text-decoration: none; font-size: 0.82rem; font-weight: 700; padding: 7px 14px; border-radius: 4px;">
+                            💬 Send Customer WhatsApp Copy
+                        </a>
+                    @endif
+                    @if(!empty($adminWhatsAppUrl))
+                        <a href="{{ $adminWhatsAppUrl }}" target="_blank" rel="noopener" style="background: #141414; color: #D4AF37; text-decoration: none; font-size: 0.82rem; font-weight: 700; padding: 7px 14px; border-radius: 4px;">
+                            🔔 Send Admin WhatsApp Alert
+                        </a>
+                    @endif
+                    <a href="{{ route('admin.notifications.index') }}" class="btn-admin-white" style="font-size: 0.82rem; padding: 7px 14px;">
+                        ⚙ Configure WhatsApp API
+                    </a>
+                </div>
+            </div>
+
             <!-- Shiprocket Fulfillment & Live Tracking Console -->
             @php
                 $activeShipment = $order->shipments->where('type', 'forward')->whereNotIn('shipment_status', ['CANCELLED', 'CANCELED'])->first();

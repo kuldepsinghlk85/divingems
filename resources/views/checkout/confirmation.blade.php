@@ -14,9 +14,27 @@
             <h1 style="font-family: var(--font-serif); font-size: 2.6rem; font-weight: 400; margin: 6px 0 16px;">
                 Thank You, {{ $order->customer_name }}
             </h1>
-            <p style="font-size: 0.95rem; color: #555; line-height: 1.6; margin-bottom: 24px;">
-                Your sacred order <strong style="color: #1C1917;">{{ $order->order_number }}</strong> has been recorded and is being prepared with spiritual reverence. A confirmation has been sent to <strong>{{ $order->customer_email }}</strong>.
+            <p style="font-size: 0.95rem; color: #555; line-height: 1.6; margin-bottom: 18px;">
+                Your sacred order <strong style="color: #1C1917;">{{ $order->order_number }}</strong> has been recorded and is being prepared with spiritual reverence. A confirmation copy has been processed for <strong>{{ $order->customer_email }}</strong> and WhatsApp <strong>{{ $order->customer_phone }}</strong>.
             </p>
+
+            @if(!empty($customerWhatsAppUrl))
+                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px; padding: 14px 18px; margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; text-align: left;">
+                    <div>
+                        <div style="font-size: 0.88rem; font-weight: 700; color: #166534;">💬 Order Confirmation on WhatsApp</div>
+                        <div style="font-size: 0.78rem; color: #15803D;">
+                            @if(($notifyLog['customer_whatsapp']['status'] ?? '') === 'sent')
+                                Confirmation sent automatically to {{ $order->customer_phone }}.
+                            @else
+                                Tap below to view &amp; save your confirmed order copy on WhatsApp.
+                            @endif
+                        </div>
+                    </div>
+                    <a href="{{ $customerWhatsAppUrl }}" target="_blank" rel="noopener" style="background: #16A34A; color: #FFFFFF; text-decoration: none; font-size: 0.82rem; font-weight: 700; padding: 8px 16px; border-radius: 5px; white-space: nowrap;">
+                        Open on WhatsApp →
+                    </a>
+                </div>
+            @endif
 
             <div style="background-color: #FFFFFF; border: 1px solid #DFD5C4; padding: 20px; border-radius: 4px; text-align: left; margin-bottom: 24px;">
                 <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #EFE8DC; padding-bottom: 8px; margin-bottom: 12px; font-size: 0.88rem;">

@@ -14,6 +14,7 @@ use App\Models\UserAddress;
 use App\Models\OrderQuery;
 use App\Models\OrderQueryMessage;
 use App\Services\ShiprocketService;
+use App\Services\OrderNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -80,7 +81,7 @@ class CheckoutController extends Controller
         ];
     }
 
-    public function process(Request $request, ShiprocketService $shiprocket, \App\Services\CashfreeService $cashfree)
+    public function process(Request $request, ShiprocketService $shiprocket, \App\Services\CashfreeService $cashfree, OrderNotificationService $notifier)
     {
         $cart = session()->get('cart', []);
         if (empty($cart)) {
@@ -260,6 +261,13 @@ class CheckoutController extends Controller
             return redirect()->route('payment.cashfree.pay', ['orderNumber' => $cleanNo]);
         }
 
+        // Dispatch Order Notifications (Customer WhatsApp + Admin WhatsApp + Customer Email + Admin Email + In-App Alert)
+        try {
+            $notifier->dispatchNewOrderNotifications($order);
+        } catch (\Throwable $e) {
+            Log::warning('Order notifications failed on checkout: ' . $e->getMessage());
+        }
+
         // Auto-push to Shiprocket if configured in Delivery Settings (non-blocking)
         if ($shiprocket->isEnabled() && (bool) StoreSetting::get('shiprocket_auto_push', 0)) {
             try {
@@ -306,7 +314,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function cashfreeReturn(Request $request, \App\Services\CashfreeService $cashfree, ShiprocketService $shiprocket)
+    public function cashfreeReturn(Request $request, \App\Services\CashfreeService $cashfree, ShiprocketService $shiprocket, OrderNotificationService $notifier)
     {
         $orderNumber = ltrim((string) $request->query('order_number', ''), '#');
         $cfOrderId = (string) $request->query('cf_order_id', '');
@@ -333,6 +341,12 @@ class CheckoutController extends Controller
                         'created_by' => 'Cashfree PG',
                     ]);
 
+                    try {
+                        $notifier->dispatchNewOrderNotifications($order);
+                    } catch (\Throwable $e) {
+                        Log::warning('Order notifications failed after Cashfree return: ' . $e->getMessage());
+                    }
+
                     if ($shiprocket->isEnabled() && (bool) StoreSetting::get('shiprocket_auto_push', 0)) {
                         try {
                             if ((bool) StoreSetting::get('shiprocket_auto_assign_awb', 0)) {
@@ -356,7 +370,7 @@ class CheckoutController extends Controller
             ->with('error', 'Payment was not completed or is pending verification. You can retry below.');
     }
 
-    public function cashfreeWebhook(Request $request, \App\Services\CashfreeService $cashfree)
+    public function cashfreeWebhook(Request $request, \App\Services\CashfreeService $cashfree, OrderNotificationService $notifier)
     {
         $rawBody = $request->getContent();
         $timestamp = (string) $request->header('x-webhook-timestamp', '');
@@ -384,17 +398,26 @@ class CheckoutController extends Controller
                     'comment' => 'Cashfree webhook confirmed payment (' . $cfOrderId . ')',
                     'created_by' => 'Cashfree Webhook',
                 ]);
+
+                try {
+                    $notifier->dispatchNewOrderNotifications($order);
+                } catch (\Throwable $e) {
+                    Log::warning('Order notifications failed on Cashfree webhook: ' . $e->getMessage());
+                }
             }
         }
 
         return response()->json(['success' => true], 200);
     }
 
-    public function confirmation(string $orderNumber)
+    public function confirmation(string $orderNumber, OrderNotificationService $notifier)
     {
         $order = Order::where('order_number', '#' . $orderNumber)->with(['items', 'latestShipment'])->firstOrFail();
         $bankDetails = $this->getBankAndPaymentDetails();
-        return view('checkout.confirmation', compact('order', 'bankDetails'));
+        $notifyLog = $notifier->getOrderLog($order->id);
+        $customerWhatsAppUrl = $notifier->buildWhatsAppUrl($order->customer_phone, $notifier->buildCustomerMessage($order));
+        $adminWhatsAppUrl = $notifier->buildWhatsAppUrl($notifier->getAdminPhone(), $notifier->buildAdminMessage($order));
+        return view('checkout.confirmation', compact('order', 'bankDetails', 'notifyLog', 'customerWhatsAppUrl', 'adminWhatsAppUrl'));
     }
 
     /**

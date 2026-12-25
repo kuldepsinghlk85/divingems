@@ -8,6 +8,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\ActivityLog;
 use App\Models\StoreSetting;
 use App\Services\ShiprocketService;
+use App\Services\OrderNotificationService;
 use Illuminate\Http\Request;
 
 class AdminOrderController extends Controller
@@ -49,7 +50,7 @@ class AdminOrderController extends Controller
         return view('admin.orders.index', compact('orders'));
     }
 
-    public function show(int $id, ShiprocketService $shiprocket)
+    public function show(int $id, ShiprocketService $shiprocket, OrderNotificationService $notifier)
     {
         $order = Order::with(['items.product', 'statusHistories', 'user', 'shipments', 'queries.messages'])->findOrFail($id);
         $srDefaults = [
@@ -61,7 +62,30 @@ class AdminOrderController extends Controller
             'breadth' => StoreSetting::get('shiprocket_default_breadth', '12'),
             'height' => StoreSetting::get('shiprocket_default_height', '8'),
         ];
-        return view('admin.orders.show', compact('order', 'srDefaults'));
+        $notifyLog = $notifier->getOrderLog($order->id);
+        $customerWhatsAppUrl = $notifier->buildWhatsAppUrl($order->customer_phone, $notifier->buildCustomerMessage($order));
+        $adminWhatsAppUrl = $notifier->buildWhatsAppUrl($notifier->getAdminPhone(), $notifier->buildAdminMessage($order));
+        $adminEmail = $notifier->getAdminEmail();
+        $adminPhone = $notifier->getAdminPhone();
+        return view('admin.orders.show', compact('order', 'srDefaults', 'notifyLog', 'customerWhatsAppUrl', 'adminWhatsAppUrl', 'adminEmail', 'adminPhone'));
+    }
+
+    public function resendNotifications(int $id, OrderNotificationService $notifier)
+    {
+        $order = Order::with('items')->findOrFail($id);
+        $log = $notifier->dispatchNewOrderNotifications($order, true);
+
+        ActivityLog::log("Resent WhatsApp & Email notifications for {$order->order_number}", 'Order', $order->id);
+
+        $summary = sprintf(
+            'Customer Email: %s | Admin Email: %s | Customer WA: %s | Admin WA: %s',
+            $log['customer_email']['status'] ?? '—',
+            $log['admin_email']['status'] ?? '—',
+            $log['customer_whatsapp']['status'] ?? '—',
+            $log['admin_whatsapp']['status'] ?? '—'
+        );
+
+        return back()->with('success', "Notifications processed for {$order->order_number}. ({$summary})");
     }
 
     public function updateStatus(Request $request, int $id)

@@ -166,6 +166,7 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+    Route::post('/orders/{id}/resend-notifications', [AdminOrderController::class, 'resendNotifications'])->name('orders.resend_notifications');
     Route::get('/orders/{id}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
 
     // Delivery & Shiprocket Logistics Module
@@ -263,6 +264,7 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])->name('notifications.read_all');
     Route::post('/notifications/clear', [AdminNotificationController::class, 'clearAll'])->name('notifications.clear');
     Route::post('/notifications/settings', [AdminNotificationController::class, 'updateSettings'])->name('notifications.settings');
+    Route::post('/notifications/test', [AdminNotificationController::class, 'sendTest'])->name('notifications.test');
     Route::get('/templates', [AdminNotificationController::class, 'templates'])->name('templates');
     Route::post('/templates', [AdminNotificationController::class, 'updateTemplate'])->name('templates.update');
     Route::post('/templates/reset', [AdminNotificationController::class, 'resetTemplate'])->name('templates.reset');
