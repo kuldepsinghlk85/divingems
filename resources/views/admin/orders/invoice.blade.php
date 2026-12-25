@@ -161,7 +161,7 @@
 
         <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #E8E1D5; text-align: center; font-size: 0.8rem; color: #78716C;">
             Thank you for patronizing DIVINGEMS. May this consecrated piece bring balance, clarity, and grace.<br>
-            For support or certifications, contact <strong>care@divingems.com</strong>.
+            For support or certifications, contact <strong>divingems@gmail.com</strong>.
         </div>
 
         <div class="no-print" style="margin-top: 30px; text-align: center;">

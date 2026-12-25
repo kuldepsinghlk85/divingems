@@ -37,7 +37,7 @@
 
                 <div class="admin-form-group">
                     <label class="admin-label">Official Concierge Email</label>
-                    <input type="email" name="contact_email" value="{{ $settings['contact_email'] ?? 'care@divingems.com' }}" class="admin-input">
+                    <input type="email" name="contact_email" value="{{ $settings['contact_email'] ?? 'divingems@gmail.com' }}" class="admin-input">
                 </div>
 
                 <div class="admin-form-group">
